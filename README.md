@@ -1,6 +1,6 @@
 # Altura del Paraná en Puerto Barranqueras
 
-**App:** https://sergio-v69.github.io/barranqueras/ — pronóstico de altura, alerta aguas arriba, Canal 16 (cota MOP) y simulador de caudales. Se instala en el celular desde el navegador: en Android, menú ⋮ → «Instalar app» (o «Agregar a pantalla principal»); en iPhone, Safari → Compartir → «Agregar a inicio». Funciona sin conexión con los últimos datos descargados.
+**App:** https://sergio-v69.github.io/Altura_Barranqueras-/ — pronóstico de altura, alerta aguas arriba, Canal 16 (cota MOP) y simulador de caudales. Se instala en el celular desde el navegador: en Android, menú ⋮ → «Instalar app» (o «Agregar a pantalla principal»); en iPhone, Safari → Compartir → «Agregar a inicio». Funciona sin conexión con los últimos datos descargados.
 
 **Actualización automática:** `.github/workflows/actualizar.yml` corre dos veces por día (11:37 y 18:07, hora argentina): baja los datos del INA y la ONS, recalcula machine learning, regenera `docs/data.json` y el Excel de pronósticos (`docs/Pronosticos_Barranqueras.xlsx`) y guarda los cambios. Se puede correr a mano en la pestaña *Actions* → «Actualizar datos de Barranqueras» → *Run workflow*.
 
