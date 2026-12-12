@@ -5,6 +5,9 @@ on:
     - cron: "37 14 * * *"   # 11:37 hora argentina (después de la lectura de Prefectura)
     - cron: "7 21 * * *"    # 18:07 hora argentina
   workflow_dispatch: {}
+  push:
+    branches: [main]
+    paths: ['.github/workflows/actualizar.yml', 'servidor/**', 'app_movil/fuente/**']
 
 permissions:
   contents: write

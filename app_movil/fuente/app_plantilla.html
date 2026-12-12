@@ -351,6 +351,8 @@ async function serieINA(diaria, cruda, desde){
   return out;
 }
 async function directoINA(){
+  const hoyL=new Date(Date.now()-3*3600e3).toISOString().slice(0,10);
+  if((Date.parse(hoyL)-Date.parse(D.fechas[t0]))/864e5>7) return 0;   // con más de una semana sin datos, completar con caudales viejos daría un pronóstico falso
   const desde=addDays(D.fechas[t0],-2);
   const [H,QG,QP]=await Promise.all([serieINA(26262,20,desde),serieINA(26605,857,desde).catch(()=>({})),serieINA(26652,904,desde).catch(()=>({}))]);
   const nuevos=Object.keys(H).filter(f=>f>D.fechas[t0]).sort();
@@ -498,6 +500,9 @@ function renderHoy(){
   const o=META.obs_hasta||{};
   $('q3').innerHTML=[['Itaipú','--itaipu',cur.it,o.QI],['Iguazú','--iguazu',cur.ig,o.QG],['Paraguay','--paraguay',cur.py,o.QP]].map(([n,c,v,fo])=>`<div style="border-color:var(${c})"><small>${n}</small><b class="num">${nf.format(Math.round(v))}</b><small>m³/s${fo?' · al '+dl(fo):''}</small></div>`).join('');
   $('tSen').innerHTML='<tr><th>Punto</th><th>Último</th><th>Llega en</th></tr>'+(META.senales||[]).map(x=>`<tr><td>${x.n.replace(' (altura, m)','')}<small>${x.rama}</small></td><td class="num">${x.n.includes('altura')?fmt(x.v)+' m':nf.format(Math.round(x.v))}<small>${dl(x.f)}</small></td><td>${x.lag.replace(' (remanso)','')}</td></tr>`).join('');
+  {const hoyL=new Date(Date.now()-3*3600e3).toISOString().slice(0,10), atraso=Math.round((Date.parse(hoyL)-Date.parse(f))/864e5);
+   let av=document.getElementById('avisoViejo'); if(!av){av=document.createElement('div');av.id='avisoViejo';av.style.cssText='margin:10px 14px 0;padding:10px 12px;border-radius:10px;border-left:5px solid var(--crit);background:color-mix(in srgb,var(--crit) 14%,var(--panel));font-size:13.5px;line-height:1.4';const a=document.getElementById('alertaAA');a.parentNode.insertBefore(av,a)}
+   av.hidden=atraso<=3; av.innerHTML=`<b>Datos desactualizados:</b> la última altura cargada es del ${dl(f)}/${f.slice(0,4)} (hace ${atraso} días). El pronóstico no corresponde a la situación actual hasta que corra la actualización automática.`;}
   $('hdrSub').textContent=`Datos al ${dl(f)}`+(META.generado?` · act. ${META.generado.slice(8,10)}/${META.generado.slice(5,7)} ${META.generado.slice(11,16)}`:'');
   $('iDatos').textContent=`Última altura: ${fmt(h)} m del ${dl(f)}. Itaipú al ${o.QI?dl(o.QI):'–'}, Iguazú al ${o.QG?dl(o.QG):'–'}, Paraguay al ${o.QP?dl(o.QP):'–'}. Machine learning emitido ${META.ml_emision?dl(META.ml_emision):'–'}; INA oficial ${META.ina_emision?dl(META.ina_emision):'–'}.`;
 }
