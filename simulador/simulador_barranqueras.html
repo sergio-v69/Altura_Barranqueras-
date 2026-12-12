@@ -1,0 +1,1024 @@
+<title>Simulador Barranqueras</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Source+Sans+3:wght@400;600&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: banco de mando — controles a la izquierda, hidrograma y limnímetro a la derecha; resumen debajo */
+:root{
+  --bg:#f2f4f1; --panel:#ffffff; --ink:#14211e; --ink2:#55605c; --line:#d9ded9; --grid:#e6e9e5;
+  --accent:#16507a; --itaipu:#2a78d6; --iguazu:#eb6834; --paraguay:#1baf7a;
+  --warn:#c98500; --crit:#d23c3b; --low:#7a8b86; --band:rgba(42,120,214,.16); --sim:#16507a; --base:#9aa6a2; --m1:#4a3aa7; --mc:#b8336a; --mcband:rgba(184,51,106,.14); --ml:#0a7f3f; --ina:#eb6834; --yac:#4a3aa7; --yband:rgba(74,58,167,.14); --jupia:#8c564b; --pprim:#b0892a;
+  --f-display:"Barlow Condensed","Arial Narrow",system-ui,sans-serif;
+  --f-body:"Source Sans 3",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-mono:"JetBrains Mono",ui-monospace,"SFMono-Regular",Menlo,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#111816; --panel:#18211e; --ink:#e8eeeb; --ink2:#a5b1ac; --line:#2c3833; --grid:#24302b;
+  --accent:#7cb6e6; --itaipu:#3987e5; --iguazu:#d95926; --paraguay:#199e70;
+  --warn:#e0a128; --crit:#e66767; --low:#8fa09a; --band:rgba(57,135,229,.22); --sim:#7cb6e6; --base:#5d6b66; --m1:#9085e9; --mc:#e87ba4; --mcband:rgba(232,123,164,.18); --ml:#3fbf6f; --ina:#f08a4b; --yac:#9085e9; --yband:rgba(144,133,233,.2); --jupia:#d9a3a0; --pprim:#e0c060; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#111816; --panel:#18211e; --ink:#e8eeeb; --ink2:#a5b1ac; --line:#2c3833; --grid:#24302b;
+  --accent:#7cb6e6; --itaipu:#3987e5; --iguazu:#d95926; --paraguay:#199e70;
+  --warn:#e0a128; --crit:#e66767; --low:#8fa09a; --band:rgba(57,135,229,.22); --sim:#7cb6e6; --base:#5d6b66; --m1:#9085e9; --mc:#e87ba4; --mcband:rgba(232,123,164,.18); --ml:#3fbf6f; --ina:#f08a4b; --yac:#9085e9; --yband:rgba(144,133,233,.2); --jupia:#d9a3a0; --pprim:#e0c060; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.45}
+.wrap{max-width:1180px;margin:0 auto;padding-inline:clamp(16px,3vw,32px);padding-block:20px 40px;display:flex;flex-direction:column;gap:18px}
+header{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px;border-bottom:2px solid var(--ink);padding-bottom:10px}
+h1{font-family:var(--f-display);font-weight:700;font-size:clamp(28px,4vw,40px);letter-spacing:.01em;margin:0;line-height:1;text-wrap:balance}
+.sub{color:var(--ink2);font-size:14px;max-width:62ch;margin:4px 0 0}
+.stamp{font-family:var(--f-mono);font-size:12px;color:var(--ink2);text-align:right}
+.main{display:grid;grid-template-columns:minmax(260px,330px) minmax(0,1fr);gap:18px;align-items:start}
+@media (max-width:820px){.main{grid-template-columns:1fr}}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:16px;min-width:0}
+.ctl h2,.panel h2{font-family:var(--f-display);font-weight:600;font-size:17px;letter-spacing:.06em;text-transform:uppercase;margin:0 0 10px;color:var(--ink2)}
+.src{display:flex;flex-direction:column;gap:6px;padding-block:12px;border-top:1px solid var(--line)}
+.src:first-of-type{border-top:0;padding-top:0}
+.src .top{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.src label{font-weight:600;display:flex;align-items:center;gap:8px}
+.sw{width:10px;height:10px;border-radius:2px;display:inline-block}
+.val{display:flex;align-items:baseline;gap:4px}
+.val input{width:84px;font-family:var(--f-mono);font-size:14px;text-align:right;border:1px solid var(--line);border-radius:4px;padding:3px 6px;background:var(--bg);color:var(--ink)}
+.unit{font-size:12px;color:var(--ink2)}
+.meta{display:flex;justify-content:space-between;font-family:var(--f-mono);font-size:11px;color:var(--ink2)}
+.td{display:grid;grid-template-columns:1fr 1fr;gap:2px 14px;margin-top:4px}
+.src .td label{display:flex;flex-direction:column;align-items:stretch;gap:0;font-weight:400;font-size:12px;color:var(--ink2)}
+.td .lb{display:flex;justify-content:space-between}.td b{font-family:var(--f-mono);font-weight:600;color:var(--ink)}
+.td input[type=range]{height:18px}
+input[type=range]{width:100%;accent-color:var(--accent);height:22px}
+input[type=range].it{accent-color:var(--itaipu)} input[type=range].ig{accent-color:var(--iguazu)} input[type=range].py{accent-color:var(--paraguay)}
+.presets{display:flex;flex-wrap:wrap;gap:6px}
+button{font-family:var(--f-body);font-size:13px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:4px;padding:6px 9px;cursor:pointer}
+button:hover{border-color:var(--accent)} button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+button.on{background:var(--accent);color:var(--panel);border-color:var(--accent)}
+.chartbox{display:grid;grid-template-columns:minmax(0,1fr) 92px;gap:10px;align-items:stretch}
+@media (max-width:520px){.chartbox{grid-template-columns:minmax(0,1fr) 64px}}
+.chartbox.cotas{grid-template-columns:minmax(0,1fr) 118px}
+svg{display:block;width:100%;height:auto;font-family:var(--f-mono)}
+.lgq{display:inline-flex;align-items:center;gap:6px;font:inherit;font-size:12px;color:var(--ink2);background:none;border:1px solid transparent;border-radius:6px;padding:2px 6px;cursor:pointer}
+.lgq:hover{border-color:var(--grid)} .lgq b{color:var(--ink);font-weight:600} .lgq.off{opacity:.38} .lgq.off b{font-weight:400}
+.tipq{font-size:12px;color:var(--ink2);min-height:1.4em;margin-top:2px}
+.lgnote{font-size:11.5px;color:var(--ink2)}
+.escq{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--ink2);margin-top:12px;flex-wrap:wrap}
+.escq button{font:inherit;font-size:12px;padding:3px 10px;border-radius:999px;border:1px solid var(--grid);background:var(--panel);color:var(--ink2);cursor:pointer}
+.escq button.on{background:var(--ink);color:var(--panel);border-color:var(--ink)}
+.aa{border-radius:10px;padding:10px 14px;margin:10px 0 14px;font-size:13.5px;line-height:1.45;border:1px solid var(--grid);border-left-width:5px;background:var(--panel);color:var(--ink)}
+.aa .aat{display:block;font-size:14.5px;margin-bottom:2px}
+.aa .aai{font-size:12.5px;margin-top:4px;color:var(--ink2)} .aa .aai b{color:var(--ink)}
+.aa .aap{font-size:11.5px;margin-top:3px;color:var(--ink2)}
+.aa.n0{border-left-color:var(--paraguay)} .aa.n0 .aat{color:var(--paraguay)}
+.aa.n1{border-left-color:var(--warn)} .aa.n1 .aat{color:var(--warn)}
+.aa.n2{border-left-color:var(--warn);background:color-mix(in srgb,var(--warn) 12%,var(--panel))} .aa.n2 .aat{color:var(--warn)}
+.aa.n3{border-left-color:var(--crit);background:color-mix(in srgb,var(--crit) 12%,var(--panel))} .aa.n3 .aat{color:var(--crit)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:12px;color:var(--ink2);margin-top:6px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.ln{width:18px;height:0;border-top:2px solid}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+@media (max-width:820px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.kpi{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px 14px;display:flex;flex-direction:column;gap:2px;min-width:0}
+.kpi .k{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink2)}
+.kpi .v{font-family:var(--f-display);font-weight:700;font-size:30px;line-height:1.05;font-variant-numeric:tabular-nums}
+.kpi .d{font-size:12.5px;color:var(--ink2)}
+.pill{display:inline-block;font-size:11.5px;font-weight:600;padding:2px 8px;border-radius:999px;border:1px solid currentColor;width:max-content;margin-top:4px}
+.st-ok{color:var(--paraguay)} .st-warn{color:var(--warn)} .st-crit{color:var(--crit)} .st-low{color:var(--low)}
+.lower{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:18px}
+@media (max-width:820px){.lower{grid-template-columns:1fr}}
+.stack{display:flex;height:22px;border-radius:3px;overflow:hidden;gap:2px;background:var(--panel)}
+.stack div{height:100%}
+.rows{display:grid;grid-template-columns:auto 1fr auto;gap:6px 12px;font-size:13.5px;margin-top:10px;align-items:center}
+.rows .n{font-family:var(--f-mono);text-align:right;font-variant-numeric:tabular-nums}
+.note{font-size:13px;color:var(--ink2);max-width:72ch}
+.note p{margin:0 0 8px}
+.eq{font-family:var(--f-mono);font-size:12.5px;background:var(--bg);border:1px solid var(--line);border-radius:4px;padding:10px;overflow-x:auto;white-space:pre;color:var(--ink)}
+.warnbox{border:1px solid var(--warn);color:var(--ink);background:transparent;border-radius:4px;padding:8px 10px;font-size:13px}
+.row2{display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:13px}
+select{font-family:var(--f-body);font-size:13px;border:1px solid var(--line);border-radius:4px;padding:4px 6px;background:var(--bg);color:var(--ink)}
+.chk{display:flex;align-items:center;gap:6px;font-size:13px}
+.methods{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.mchip{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);border-radius:999px;padding:4px 10px 4px 8px;font-size:12.5px;cursor:pointer;background:var(--bg);user-select:none}
+.mchip input{margin:0;accent-color:var(--accent)}
+.mchip .k{width:16px;height:0;border-top:3px solid;display:inline-block}
+.mchip.off{opacity:.55}
+.cmp{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}
+@media (max-width:820px){.cmp{grid-template-columns:1fr}}
+.cmp .wide{grid-column:1/-1}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+table.mt{width:100%;border-collapse:collapse;font-size:13px}
+table.mt th,table.mt td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:right;font-variant-numeric:tabular-nums}
+table.mt th:first-child,table.mt td:first-child{text-align:left}
+table.mt th{font-weight:600;color:var(--ink2);font-size:12px;letter-spacing:.03em}
+.tablewrap{overflow-x:auto}
+.best{font-weight:700;color:var(--ml)}
+input[type=range].yy{accent-color:var(--yac)}
+.fsbtn{position:absolute;top:10px;right:10px;width:34px;height:34px;padding:0;display:grid;place-items:center;color:var(--ink2);background:var(--panel)}
+.fsbtn:hover{color:var(--ink)} .fsbtn~h2{padding-right:44px} .fsbtn svg{width:18px!important;height:18px!important}
+.panel.fs{position:fixed;inset:0;z-index:50;margin:0;border:0;border-radius:0;overflow:auto;background:var(--panel);padding:18px clamp(16px,3vw,40px)}
+.panel.fs svg#chart,.panel.fs svg#gauge,.panel.fs svg#chartYP{max-height:calc(100vh - 210px)}
+.panel.fs svg#chartYQ{max-height:calc(60vh - 120px)}
+@media (max-width:600px){.panel.fs #gauge{display:none}.panel.fs .chartbox{grid-template-columns:1fr}}
+.panel:fullscreen{background:var(--panel)} .panel::backdrop{background:var(--panel)}
+.hint{font-size:12.5px;color:var(--ink2);margin:6px 0 0}
+.gt-bar{display:flex;justify-content:flex-end;gap:6px;margin:0 0 4px}
+.gt-b{display:inline-flex;align-items:center;gap:5px;font:inherit;font-size:12px;line-height:1;padding:5px 9px;border-radius:999px;border:1px solid var(--grid,#ccc);background:var(--panel,#fff);color:var(--ink2,#555);cursor:pointer}
+.gt-b svg{width:16px!important;height:16px!important;flex:none;display:inline-block;max-height:none}.gt-b{white-space:nowrap}
+.gt-b:hover{color:var(--ink,#111);border-color:var(--ink2,#888)}
+.gt-b:focus-visible{outline:2px solid var(--accent,#16507a);outline-offset:2px}
+@media (max-width:520px){.gt-bar .gt-b span{display:none}.gt-b{padding:6px 8px}}
+.gt-fs{position:fixed;inset:0;z-index:200;background:var(--panel,#fff);display:flex;flex-direction:column;padding:12px clamp(10px,2vw,28px) 16px}
+.gt-fs-bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px;color:var(--ink,#111)}
+.gt-fs-bar b{font-size:16px}.gt-fs-bar>span{font-size:12px;color:var(--ink2,#666);flex:1}
+.gt-fs-svg{flex:1;width:100%;height:auto;min-height:0;max-height:calc(100vh - 70px)}
+.gt-toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);opacity:0;pointer-events:none;z-index:300;background:var(--ink,#111);color:var(--panel,#fff);padding:9px 16px;border-radius:999px;font-size:13px;transition:opacity .2s,transform .2s;max-width:90vw;text-align:center}
+.gt-toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+.canalctl{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:4px 0 10px;font-size:13px}.canalctl input{width:80px;font:inherit;padding:4px 8px;border:1px solid var(--grid);border-radius:6px;background:var(--panel);color:var(--ink)}.canalctl small{color:var(--ink2)}
+.refx{font-size:13px}.refx table td:last-child{min-width:280px}.refx summary{cursor:pointer;font-weight:600;color:var(--ink)}.refx table{font-size:12px}.refx td{vertical-align:top}
+</style>
+<div class="wrap">
+<header>
+  <div>
+    <h1>Simulador de altura · Puerto Barranqueras</h1>
+    <p class="sub">Mové los caudales de Itaipú, del Iguazú y del Paraguay y mirá cómo responde el Paraná en Barranqueras durante los próximos 30 días. Modelo M5 en cascada (Itaipú + Iguazú → Yacyretá → Barranqueras, más el caudal del Paraguay), calibrado con datos ONS e INA/PNA hasta 2025.</p>
+  </div>
+  <div class="stamp" id="stamp"></div>
+</header>
+<div id="alertaAA" aria-live="polite"></div>
+<section class="panel" aria-label="Próximos 5 días" id="sec5">
+  <h2>Próximos 5 días en Barranqueras (m, escala PNA)</h2>
+  <svg id="ch5" viewBox="0 0 760 290" role="img" aria-label="Altura pronosticada para los próximos 5 días"></svg>
+  <div class="legend"><span><i class="ln" style="border-color:var(--ink)"></i>Observada</span><span><i class="ln" style="border-color:var(--sim);border-top-width:3px"></i>M5 (caudales medidos de hoy sostenidos)</span><span><i class="ln" style="border-color:var(--sim);border-top:7px solid var(--band)"></i>Rango 90 %</span><span><i class="ln" style="border-color:var(--ml);border-top-style:dashed"></i>Machine learning</span><span><i style="display:inline-block;width:9px;height:9px;background:var(--ina);transform:rotate(45deg)"></i>INA oficial</span></div>
+  <p class="hint" id="ch5Nota"></p>
+  <div class="tablewrap"><table class="mt" id="tbl5"></table></div>
+</section>
+<section class="panel" aria-label="Pronóstico para el Canal 16" id="secCanal">
+  <h2>Canal 16 — nivel pronosticado (cota MOP)</h2>
+  <div class="canalctl"><label for="canalDes">Desnivel puerto − canal 16</label> <input type="number" id="canalDes" step="0.05" min="-3" max="3" value="0.50" inputmode="decimal"> <span>m</span> <small>(positivo: el canal está por debajo del puerto)</small></div>
+  <svg id="chCanal" viewBox="0 0 760 300" role="img" aria-label="Cota MOP pronosticada en el canal 16"></svg>
+  <div class="legend"><span><i class="ln" style="border-color:var(--ink)"></i>Hoy (medido)</span><span><i class="ln" style="border-color:var(--sim);border-top-width:3px"></i>M5</span><span><i class="ln" style="border-color:var(--sim);border-top:7px solid var(--band)"></i>Rango 90 %</span><span><i class="ln" style="border-color:var(--ml);border-top-style:dashed"></i>Machine learning</span><span><i style="display:inline-block;width:9px;height:9px;background:var(--ina);transform:rotate(45deg)"></i>INA oficial</span></div>
+  <p class="hint" id="chCanalNota"></p>
+  <div class="tablewrap"><table class="mt" id="tblCanal"></table></div>
+</section>
+
+<div class="main">
+  <section class="panel ctl" aria-label="Caudales de entrada">
+    <h2>Caudales futuros</h2>
+    <div class="src">
+      <div class="top"><label for="rIt"><span class="sw" style="background:var(--itaipu)"></span>Itaipú (descarga)</label>
+        <span class="val"><input id="nIt" type="number" min="3000" max="65000" step="100" aria-label="Itaipú en m³/s"><span class="unit">m³/s</span></span></div>
+      <input id="rIt" class="it" type="range" min="3000" max="65000" step="100" list="dlIt">
+      <div class="meta"><span id="oIt"></span><span>alerta 20.000 · vertedero 62.200</span></div>
+      <div class="td">
+        <label><span class="lb">Tarda en cambiar <b id="vRIt"></b></span><input id="rRIt" class="it" type="range" min="1" max="10" step="1" aria-label="Itaipú: días que tarda en cambiar en el origen"></label>
+        <label><span class="lb">Se mantiene <b id="vDIt"></b></span><input id="rDIt" class="it" type="range" min="1" max="30" step="1" aria-label="Itaipú: días que se mantiene el caudal en el origen"></label>
+      </div>
+    </div>
+    <div class="src">
+      <div class="top"><label for="rIg"><span class="sw" style="background:var(--iguazu)"></span>Iguazú (Andresito)</label>
+        <span class="val"><input id="nIg" type="number" min="200" max="47000" step="100" aria-label="Iguazú en m³/s"><span class="unit">m³/s</span></span></div>
+      <input id="rIg" class="ig" type="range" min="200" max="47000" step="100" list="dlIg">
+      <div class="meta"><span id="oIg"></span><span>alerta 5.000 · récord 46.300 (2014)</span></div>
+      <div class="td">
+        <label><span class="lb">Tarda en cambiar <b id="vRIg"></b></span><input id="rRIg" class="ig" type="range" min="1" max="10" step="1" aria-label="Iguazú: días que tarda en cambiar en el origen"></label>
+        <label><span class="lb">Se mantiene <b id="vDIg"></b></span><input id="rDIg" class="ig" type="range" min="1" max="30" step="1" aria-label="Iguazú: días que se mantiene el caudal en el origen"></label>
+      </div>
+    </div>
+    <div class="src">
+      <div class="top"><label for="rPy"><span class="sw" style="background:var(--paraguay)"></span>Paraguay (Pto. Pilcomayo)</label>
+        <span class="val"><input id="nPy" type="number" min="500" max="16000" step="50" aria-label="Paraguay en m³/s"><span class="unit">m³/s</span></span></div>
+      <input id="rPy" class="py" type="range" min="500" max="16000" step="50" list="dlPy">
+      <div class="meta"><span id="oPy"></span><span>máx. Pilcomayo 12.579 (1983) · ref. 16.000</span></div>
+      <div class="td">
+        <label><span class="lb">Tarda en cambiar <b id="vRPy"></b></span><input id="rRPy" class="py" type="range" min="1" max="10" step="1" aria-label="Paraguay: días que tarda en cambiar en el origen"></label>
+        <label><span class="lb">Se mantiene <b id="vDPy"></b></span><input id="rDPy" class="py" type="range" min="1" max="30" step="1" aria-label="Paraguay: días que se mantiene el caudal en el origen"></label>
+      </div>
+    </div>
+    <p class="hint" style="margin:8px 0 0">Las barras describen el caudal <b>en el origen</b> (Itaipú, Andresito, Pilcomayo): «tarda en cambiar» es lo que demora en pasar al valor nuevo y «se mantiene», cuánto dura antes de volver al actual (30 = sostenido). El viaje hasta Barranqueras lo calcula el modelo: las marcas del gráfico muestran cuándo llega la mitad del efecto (~5,4 días; ~6,3 con la calibración El Niño) y el 95 % (~13 días; ~17 con El Niño). El Paraguay suma su caudal en el mismo día.</p>
+    <div class="src">
+      <h2 style="margin-bottom:6px">Escenarios</h2>
+      <div class="presets" id="presets"></div>
+    </div>
+        <p class="hint" style="margin-top:10px"><a href="#secRefx">Ver referencias de crecidas extremas y capacidades de vertedero ↓</a></p>
+<datalist id="dlIt"><option value="20000" label="alerta"></option><option value="62200" label="vertedero"></option></datalist><datalist id="dlIg"><option value="5000"></option><option value="31800"></option><option value="46300"></option></datalist><datalist id="dlPy"><option value="12579"></option><option value="16000"></option></datalist><datalist id="dlYY"><option value="25000"></option><option value="30000"></option><option value="38700"></option><option value="95000"></option></datalist>
+  </section>
+
+  <section class="panel" aria-label="Hidrograma de Barranqueras" style="position:relative">
+    <button type="button" class="fsbtn" aria-label="Ver en pantalla completa" title="Ver en pantalla completa"></button>
+    <h2>Altura en Barranqueras (m, escala PNA)</h2>
+    <div class="chartbox">
+      <svg id="chart" viewBox="0 0 760 380" role="img" aria-label="Altura observada y simulada en Barranqueras"></svg>
+      <svg id="gauge" viewBox="0 0 92 380" role="img" aria-label="Limnímetro con la altura máxima simulada"></svg>
+    </div>
+    <div class="legend">
+      <span><i class="ln" style="border-color:var(--ink)"></i>Observada (PNA)</span>
+      <span><i class="ln" style="border-color:var(--base);border-top-style:dashed"></i>Sin cambios de caudal (M5)</span>
+    </div>
+    <div class="methods" role="group" aria-label="Métodos visibles en el gráfico">
+      <label class="mchip" title="Parámetros calibrados solo con episodios El Niño (ONI ≥ +0,5)"><input id="mNino" type="checkbox" checked><i class="k" style="border-color:var(--warn)"></i>Calibración El Niño</label>
+      <label class="mchip"><input id="mM1b" type="checkbox" checked><i class="k" style="border-color:var(--sim)"></i>M5 cascada Yacyretá</label>
+      <label class="mchip"><input id="mBand" type="checkbox" checked><i class="k" style="border-color:var(--sim);border-top:7px solid var(--band)"></i>Error M5 (P5–P95)</label>
+      <label class="mchip"><input id="mMC" type="checkbox" checked><i class="k" style="border-color:var(--mc);border-top:7px solid var(--mcband)"></i>Montecarlo (200 juegos)</label>
+      <label class="mchip"><input id="mM1" type="checkbox"><i class="k" style="border-color:var(--m1);border-top-style:dashed"></i>M1 ecuación original</label>
+      <label class="mchip"><input id="mML" type="checkbox" checked><i class="k" style="border-color:var(--ml);border-top-style:dotted"></i>Machine learning 1–7 d</label>
+      <label class="mchip"><input id="mINA" type="checkbox" checked><i style="width:9px;height:9px;background:var(--ina);display:inline-block;transform:rotate(45deg)"></i>INA oficial</label>
+    </div>
+    <p class="hint">Cotas absolutas en el sistema <b>MOP</b> (cero del Riachuelo, el de las defensas del Gran Resistencia): <b>cota MOP = 41,59 + H</b>. Alerta 6,00 m = 47,59 MOP · evacuación 6,50 m = 48,09 MOP · aguas bajas 1,93 m = 43,52 MOP.</p>
+    <p class="hint">La zona sombreada (más de 6 días) es un <b>escenario</b>: a ese plazo la altura depende de la lluvia que todavía no cayó y la ecuación ya no supera a repetir la altura de hoy. M5 (con calibración El Niño o general), M1 y Montecarlo responden a las barras de caudal. Machine learning e INA son pronósticos emitidos el 02/10 con los caudales reales y no cambian con las barras.</p>
+  </section>
+</div>
+
+<div class="kpis" id="kpis"></div>
+<div id="warn"></div>
+
+<section class="panel" aria-label="Altura con Yacyretá y Paraguay" style="position:relative">
+  <button type="button" class="fsbtn" aria-label="Ver en pantalla completa" title="Ver en pantalla completa"></button>
+  <h2>Altura con los caudales de Yacyretá y del Paraguay</h2>
+  <p class="hint" style="margin:-4px 0 12px">Cálculo directo con el nivel 1 de M5: el caudal que sale de Yacyretá (medido hasta hoy) y el del Paraguay en Pto. Pilcomayo. Sirve para usar los caudales que anuncia la EBY o los rangos del informe semanal del INA, sin pasar por Itaipú ni el Iguazú.</p>
+  <div class="main" style="gap:18px">
+    <div class="ctl">
+      <div class="src">
+        <div class="top"><label for="rYY"><span class="sw" style="background:var(--yac)"></span>Yacyretá (efluente)</label>
+          <span class="val"><input id="nYY" type="number" min="5000" max="95000" step="100" aria-label="Yacyretá en m³/s"><span class="unit">m³/s</span></span></div>
+        <input id="rYY" class="yy" type="range" min="5000" max="95000" step="100" list="dlYY">
+        <div class="meta"><span id="oYY"></span><span>alerta 25.000 · evac. 30.000 · vertedero 95.000</span></div>
+        <div class="td">
+          <label><span class="lb">Tarda en cambiar <b id="vRYY"></b></span><input id="rRYY" class="yy" type="range" min="1" max="10" step="1" aria-label="Yacyretá: días que tarda en cambiar"></label>
+          <label><span class="lb">Se mantiene <b id="vDYY"></b></span><input id="rDYY" class="yy" type="range" min="1" max="30" step="1" aria-label="Yacyretá: días que se mantiene el caudal"></label>
+        </div>
+      </div>
+      <div class="src">
+        <div class="top"><label for="rYP"><span class="sw" style="background:var(--paraguay)"></span>Paraguay (Pto. Pilcomayo)</label>
+          <span class="val"><input id="nYP" type="number" min="500" max="16000" step="50" aria-label="Paraguay en m³/s"><span class="unit">m³/s</span></span></div>
+        <input id="rYP" class="py" type="range" min="500" max="16000" step="50" list="dlPy">
+        <div class="meta"><span id="oYP"></span><span>máx. Pilcomayo 12.579 (1983) · ref. 16.000</span></div>
+        <div class="td">
+          <label><span class="lb">Tarda en cambiar <b id="vRYP"></b></span><input id="rRYP" class="py" type="range" min="1" max="10" step="1" aria-label="Paraguay: días que tarda en cambiar"></label>
+          <label><span class="lb">Se mantiene <b id="vDYP"></b></span><input id="rDYP" class="py" type="range" min="1" max="30" step="1" aria-label="Paraguay: días que se mantiene el caudal"></label>
+        </div>
+      </div>
+      <div class="src">
+        <h2 style="margin-bottom:6px">Escenarios</h2>
+        <div class="presets" id="presetsYP"></div>
+        <label class="chk" style="margin-top:8px"><input type="checkbox" id="ypLink"> Copiar el Paraguay del gráfico de arriba</label>
+      </div>
+    </div>
+    <div style="min-width:0">
+      <svg id="chartYP" viewBox="0 0 760 330" role="img" aria-label="Altura en Barranqueras calculada con Yacyretá y Paraguay"></svg>
+      <div class="legend">
+        <span><i class="ln" style="border-color:var(--ink)"></i>Observada (PNA)</span>
+        <span><i class="ln" style="border-color:var(--yac);border-top-width:3px"></i>Yacyretá + Paraguay</span>
+        <span><i class="ln" style="border-color:var(--yac);border-top:7px solid var(--yband)"></i>Error P5–P95</span>
+        <span><i class="ln" style="border-color:var(--sim);border-top-style:dashed"></i>M5 cascada (gráfico de arriba)</span>
+      </div>
+      <div class="escq" id="escYQ"><b style="color:var(--ink)">Caudales</b> · escala: <button type="button" data-m="auto">automática</button><button type="button" data-m="lin">lineal</button><button type="button" data-m="log">logarítmica</button></div>
+      <svg id="chartYQ" viewBox="0 0 760 240" role="img" aria-label="Caudales de Yacyretá, Paraguay y represas aguas arriba" style="margin-top:4px"></svg>
+      <div class="tipq" id="tipYQ"></div>
+      <div class="legend" id="legYQ"></div>
+      <div class="kpis" id="kpisYP" style="margin-top:10px"></div>
+      <p class="hint" id="hintYP"></p>
+    </div>
+  </div>
+</section>
+
+<section class="panel" aria-label="Referencias de crecidas extremas" id="secRefx">
+      <details class="refx" open>
+        <summary>Referencias de crecidas extremas y capacidades de vertedero</summary>
+        <div class="tablewrap"><table class="mt">
+          <tr><th>Punto</th><th>Caudal máximo (récord)</th><th>Fecha del pico</th><th>Duración / permanencia</th><th>Capacidad máxima del vertedero</th><th>Contraste con la base del proyecto</th></tr>
+          <tr><td>Itaipú (río Paraná)</td><td class="num">62.200 m³/s (afluente total)</td><td>09/07/1983</td><td>Más de 30.000 m³/s durante 273 días seguidos (1982–1983)</td><td class="num">62.200 m³/s (diseño del aliviadero)</td><td>El pico de 1983 en Corrientes, aguas abajo y con el Paraguay incluido, fue 45.832 m³/s (18/07/1983): en Itaipú no pudo superarlo. 62.200 coincide con la capacidad de diseño del vertedero. Corrientes superó 30.000 m³/s durante 300 días en 1982–83.</td></tr>
+          <tr><td>Río Iguazú (Cataratas)</td><td class="num">46.300 m³/s</td><td>09/06/2014</td><td>Pico torrencial; evento severo de 3 a 5 días</td><td>No tiene (río libre)</td><td>Coherente: Andresito sin dato el 9 y 10/06/2014; Salto Caxias 21.400 m³/s el 08/06 y Yacyretá 38.700 m³/s el 11/06. Máximo medido en Andresito en la base: 31.758 m³/s (30/10/2023).</td></tr>
+          <tr><td>Yacyretá (río Paraná)</td><td class="num">53.000 m³/s</td><td>1905 (registro histórico)</td><td>Niveles críticos más de 250 días en la crecida de 1983</td><td class="num">95.000 m³/s (Brazo Principal + Aña Cuá)</td><td>El máximo de 1905 en Corrientes fue 50.043 m³/s (05/06/1905), Paraguay incluido: en el sitio de Yacyretá tuvo que ser menor. Máximo erogado en la base (desde 1994): 38.700 m³/s (11/06/2014).</td></tr>
+          <tr><td>Río Paraguay (Asunción)</td><td class="num">16.000 m³/s</td><td>29/05/1983</td><td>Más de 6 meses en descender (efecto esponja del Pantanal)</td><td>No tiene (río libre)</td><td>La fecha coincide, pero en Puerto Pilcomayo (aguas abajo de Asunción) el máximo fue 12.579 m³/s (30/05/1983).</td></tr>
+        </table></div>
+        <p class="hint">Valores provistos por el usuario (29/10/2026). Los controles llegan hasta estos valores para poder simular escenarios extremos; por encima de 39.200 m³/s de caudal total en Barranqueras (máximo de la calibración) la altura es una extrapolación de la curva.</p>
+      </details>
+</section>
+<section class="panel" aria-label="Señales aguas arriba">
+  <h2>Señales aguas arriba (último dato)</h2>
+  <div class="tablewrap"><table class="mt" id="tblSen"></table></div>
+  <p class="hint">Retardos operativos hacia Barranqueras; Barranqueras está prácticamente en fase diaria con Corrientes. Itaipú, Porto Primavera y Jupiá anticipan lo que después llega a Yacyretá.</p>
+</section>
+
+<section class="panel" aria-label="Pico simulado por método">
+  <h2>Resultado de cada método para este escenario</h2>
+  <div class="tablewrap"><table class="mt" id="tblEsc"></table></div>
+</section>
+
+<div class="cmp">
+  <section class="panel">
+    <h2>Error de pronóstico según horizonte</h2>
+    <svg id="cHz" viewBox="0 0 520 300" role="img" aria-label="RMSE por horizonte para cada método"></svg>
+    <p class="hint">Validación 2019–2026: cada año se pronosticó con modelos entrenados solo con años anteriores. Menos es mejor.</p>
+  </section>
+  <section class="panel">
+    <h2>Picos anuales: observado vs. Montecarlo</h2>
+    <svg id="cPk" viewBox="0 0 520 300" role="img" aria-label="Picos anuales observados y modelados"></svg>
+    <p class="hint">Altura máxima de cada año. La línea roja es la alerta de 6,00 m. 2026 es parcial.</p>
+  </section>
+  <section class="panel wide">
+    <h2>Validación 2019–2026: simulación solo con caudales</h2>
+    <div class="tabs" id="vTabs"></div>
+    <svg id="cVal" viewBox="0 0 1060 300" role="img" aria-label="Serie observada y simulada 2019 a 2026"></svg>
+    <div class="tablewrap" style="margin-top:8px"><table class="mt" id="tblVal"></table></div>
+  </section>
+</div>
+
+<div class="lower">
+  <section class="panel">
+    <h2>De dónde viene el agua (régimen sostenido)</h2>
+    <div class="stack" id="stack"></div>
+    <div class="rows" id="rows"></div>
+    <p class="note" style="margin-top:12px" id="sens"></p>
+  </section>
+  <section class="panel note">
+    <h2>Cómo calcula cada método</h2>
+    <p><b>M5</b> (línea azul) es la ecuación principal: tránsito en cascada Itaipú + Iguazú → Yacyretá → Barranqueras, más el caudal del Paraguay. <b>Montecarlo</b> (rosa) corre 200 juegos de parámetros seleccionados por GLUE entre 10.000 simulaciones, cada uno con su error AR(1): el abanico es el rango 5–95 % y da la probabilidad de alerta. <b>M1</b> (violeta) es la ecuación original, para comparar. <b>Machine learning</b> (verde) es LightGBM con alturas aguas arriba, el más preciso a 1–7 días.</p>
+<div class="eq">Nivel 2  Yacyretá:    Q_Y(t) = Musk[Q_Itaipú(t)], K = 1,45 d  +  1,383·Musk[Q_Iguazú(t)], K = 1,57 d  +  603
+Nivel 1  Barranqueras: Q_t(t) = Musk[Q_Y(t−2)], K = 3,34 d  +  Q_Paraguay(t)
+                       H(t)  = 1,371 + 4,516·ln(Q_t/10.000) + corrección del día</div>
+    <p style="margin-top:10px">El control directo de Barranqueras es <b>el caudal que sale de Yacyretá más el del Paraguay</b>: el modelo usa Yacyretá medido hasta hoy y, hacia adelante, el cambio que producen Itaipú y el Iguazú (las barras). Itaipú, Porto Primavera y Jupiá son señales anticipatorias aguas arriba y no se suman dos veces con Yacyretá. Desde la auditoría del 06/10/2026 el Paraguay se suma completo al caudal total, sin término de remanso aparte: con los dos términos los parámetros no se podían separar y cambiaban de un año a otro; la forma simple rinde igual o mejor y su curva (a = 1,37, b = 4,52) coincide con la curva altura–caudal de Corrientes 2011–2026 (1,17 y 4,52).</p><p>Validación con recalibración anual 2019–2026: RMSE <b>0,43 m</b> solo con caudales (M1b 0,47 m; M1 original 0,62 m) y <b>0,29 m</b> con Yacyretá medido. Pronóstico con Yacyretá medido: 8 cm a 1 día, 14 cm a 3 días y 20 cm a 4 días; desde el día 7 ya no supera a la persistencia, así que más allá de 5–6 días la curva es un escenario, no un pronóstico. Las bandas P5–P95 salen del error real de esos pronósticos. Porto Primavera y Jupiá no mejoraron el pronóstico porque Itaipú regula su descarga; se muestran como señal de alerta temprana. El caudal medido en Puerto Bermejo (serie 35887) no se usa: tiene años en cero (2007–2015) y termina en agosto de 2025.</p><p><b>Calibración El Niño</b> (activada por defecto: ONI de NOAA +2,16 en jul–sep 2026, El Niño fuerte en curso): misma ecuación calibrada solo con los episodios El Niño 2006–2026. K Yacyretá→Barranqueras 4,81 d, K Itaipú→Yacyretá 1,32 d, Iguazú 1,279·Musk(K 2,18 d) + 968; H = 1,391 + 4,594·ln(Q_t/10.000). Evaluada dejando cada episodio afuera: error 0,43 m en días de El Niño. Con El Niño la onda viaja más lento: mitad del efecto de Itaipú a ~6,3 días y 95 % a ~17 días (calibración general: 5,4 y 13 días).</p>
+  </section>
+</div>
+</div>
+
+<script>
+const D = {"fechas": ["2026-05-01", "2026-05-02", "2026-05-03", "2026-05-04", "2026-05-05", "2026-05-06", "2026-05-07", "2026-05-08", "2026-05-09", "2026-05-10", "2026-05-11", "2026-05-12", "2026-05-13", "2026-05-14", "2026-05-15", "2026-05-16", "2026-05-17", "2026-05-18", "2026-05-19", "2026-05-20", "2026-05-21", "2026-05-22", "2026-05-23", "2026-05-24", "2026-05-25", "2026-05-26", "2026-05-27", "2026-05-28", "2026-05-29", "2026-05-30", "2026-05-31", "2026-06-01", "2026-06-02", "2026-06-03", "2026-06-04", "2026-06-05", "2026-06-06", "2026-06-07", "2026-06-08", "2026-06-09", "2026-06-10", "2026-06-11", "2026-06-12", "2026-06-13", "2026-06-14", "2026-06-15", "2026-06-16", "2026-06-17", "2026-06-18", "2026-06-19", "2026-06-20", "2026-06-21", "2026-06-22", "2026-06-23", "2026-06-24", "2026-06-25", "2026-06-26", "2026-06-27", "2026-06-28", "2026-06-29", "2026-06-30", "2026-07-01", "2026-07-02", "2026-07-03", "2026-07-04", "2026-07-05", "2026-07-06", "2026-07-07", "2026-07-08", "2026-07-09", "2026-07-10", "2026-07-11", "2026-07-12", "2026-07-13", "2026-07-14", "2026-07-15", "2026-07-16", "2026-07-17", "2026-07-18", "2026-07-19", "2026-07-20", "2026-07-21", "2026-07-22", "2026-07-23", "2026-07-24", "2026-07-25", "2026-07-26", "2026-07-27", "2026-07-28", "2026-07-29", "2026-07-30", "2026-07-31", "2026-08-01", "2026-08-02", "2026-08-03", "2026-08-04", "2026-08-05", "2026-08-06", "2026-08-07", "2026-08-08", "2026-08-09", "2026-08-10", "2026-08-11", "2026-08-12", "2026-08-13", "2026-08-14", "2026-08-15", "2026-08-16", "2026-08-17", "2026-08-18", "2026-08-19", "2026-08-20", "2026-08-21", "2026-08-22", "2026-08-23", "2026-08-24", "2026-08-25", "2026-08-26", "2026-08-27", "2026-08-28", "2026-08-29", "2026-08-30", "2026-08-31", "2026-09-01", "2026-09-02", "2026-09-03", "2026-09-04", "2026-09-05", "2026-09-06", "2026-09-07", "2026-09-08", "2026-09-09", "2026-09-10", "2026-09-11", "2026-09-12", "2026-09-13", "2026-09-14", "2026-09-15", "2026-09-16", "2026-09-17", "2026-09-18", "2026-09-19", "2026-09-20", "2026-09-21", "2026-09-22", "2026-09-23", "2026-09-24", "2026-09-25", "2026-09-26", "2026-09-27", "2026-09-28", "2026-09-29", "2026-09-30", "2026-10-01", "2026-10-02"], "QI": [8325.0, 7561.0, 6900.0, 7848.0, 8396.0, 8486.0, 8377.0, 7626.0, 6492.0, 6488.0, 7737.0, 8666.0, 9232.0, 9170.0, 8849.0, 8067.0, 7353.0, 8360.0, 9337.0, 9724.0, 9701.0, 8932.0, 8079.0, 7482.0, 7453.0, 7578.0, 7705.0, 7768.0, 7655.0, 7252.0, 6801.0, 7600.0, 7838.0, 7532.0, 7432.0, 7696.0, 7017.0, 6273.0, 7460.0, 7884.0, 8214.0, 7911.0, 7900.0, 7645.0, 7036.0, 8009.0, 8471.0, 8504.0, 8608.0, 8205.0, 7769.0, 7381.0, 8156.0, 7913.0, 7507.0, 7731.0, 7495.0, 8477.0, 8655.0, 9450.0, 9680.0, 9853.0, 10076.0, 10128.0, 9215.0, 8306.0, 8238.0, 8524.0, 7731.0, 7684.0, 8183.0, 7621.0, 7091.0, 8115.0, 8569.0, 8526.0, 8016.0, 7746.0, 7094.0, 6577.0, 7719.0, 8264.0, 8005.0, 8315.0, 7677.0, 7276.0, 7006.0, 7896.0, 8675.0, 9460.0, 9276.0, 8718.0, 8022.0, 7428.0, 8543.0, 8850.0, 8976.0, 9163.0, 9034.0, 8091.0, 7747.0, 8786.0, 9033.0, 8951.0, 9100.0, 8880.0, 8133.0, 7916.0, 9098.0, 9436.0, 9689.0, 9384.0, 8642.0, 7562.0, 6919.0, 7772.0, 8160.0, 8467.0, 8400.0, 8318.0, 7471.0, 7283.0, 8071.0, 8620.0, 9327.0, 8873.0, 8836.0, 8169.0, 7435.0, 7995.0, 8828.0, 9298.0, 9216.0, 9305.0, 9047.0, 10110.0, 11215.0, 12203.0, 12308.0, 12529.0, 12670.0, 13657.0, 12663.0, 11378.0, 10677.0, 11026.0, 11600.0, 12152.0, 12271.0, 11845.0, 11424.0, 10746.0, 12273.0, 12771.0, 11201.0], "QG": [1020.0, 745.0, 727.0, 533.0, 672.0, 500.0, 602.0, 484.0, 567.0, 584.0, 619.0, 500.0, 492.0, 468.0, 550.0, 628.0, 584.0, 420.0, 584.0, 745.0, 602.0, 517.0, 654.0, 420.0, 533.0, 1257.0, 1191.0, 979.0, 1257.0, 690.0, 821.0, 1041.0, 1010.0, 938.0, 1020.0, 821.0, 999.0, 1257.0, 938.0, 1020.0, 840.0, 1561.0, 1465.0, 1147.0, 850.0, 1041.0, 1147.0, 1191.0, 1257.0, 619.0, 879.0, 1465.0, 821.0, 1488.0, 2274.0, 1660.0, 1812.0, 1735.0, 1864.0, 4255.0, 6017.0, 5413.0, 7756.0, 4258.0, 4108.0, 3998.0, 3640.0, 3535.0, 3853.0, 3710.0, 2906.0, 2657.0, 3710.0, 4448.0, 3364.0, 4108.0, 3002.0, 2274.0, 2274.0, 3115.0, 2419.0, 1970.0, 2106.0, 9049.0, 10727.0, 8365.0, 7121.0, 4919.0, 4220.0, 3781.0, 3518.0, 3432.0, 3640.0, 2024.0, 1104.0, 1890.0, 1970.0, 1348.0, 4486.0, 4220.0, 2567.0, 1917.0, 3131.0, 3034.0, 2106.0, 1812.0, 2120.0, 2906.0, 3501.0, 2433.0, 1997.0, 3398.0, 2232.0, 2303.0, 1191.0, 1235.0, 1417.0, 1441.0, 5371.0, 3432.0, 2106.0, 2051.0, 1126.0, 1943.0, 8521.0, 7957.0, 6150.0, 6285.0, 3640.0, 2719.0, 2537.0, 3331.0, 3605.0, 6239.0, 11198.0, 8916.0, 7881.0, 6673.0, 5604.0, 6421.0, 4939.0, 4960.0, 3889.0, 3799.0, 4819.0, 5163.0, 5519.0, 5122.0, 4295.0, 2874.0, 2843.0, 2874.0, 3066.0, 4720.0, 7387.0], "QP": [3095.0, 3170.0, 3193.0, 3216.0, 3216.0, 3261.0, 3284.0, 3493.0, 3569.0, 3577.0, 3577.0, 3577.0, 3577.0, 3586.0, 3586.0, 3586.0, 3586.0, 3577.0, 3535.0, 3535.0, 3518.0, 3518.0, 3476.0, 3435.0, 3426.0, 3307.0, 3269.0, 3261.0, 3254.0, 3254.0, 3254.0, 3254.0, 3238.0, 3178.0, 3178.0, 3163.0, 3118.0, 3081.0, 3073.0, 3073.0, 3029.0, 3014.0, 2985.0, 2978.0, 2906.0, 2898.0, 2884.0, 2863.0, 2834.0, 2834.0, 2834.0, 2848.0, 2927.0, 2963.0, 2963.0, 2927.0, 2913.0, 2906.0, 2891.0, 2891.0, 2884.0, 2870.0, 2863.0, 2863.0, 2863.0, 2856.0, 2856.0, 2841.0, 2870.0, 2834.0, 2764.0, 2764.0, 2729.0, 2708.0, 2695.0, 2647.0, 2626.0, 2539.0, 2499.0, 2492.0, 2492.0, 2433.0, 2395.0, 2395.0, 2382.0, 2369.0, 2343.0, 2337.0, 2331.0, 2305.0, 2299.0, 2286.0, 2286.0, 2274.0, 2267.0, 2261.0, 2249.0, 2236.0, 2224.0, 2205.0, 2193.0, 2187.0, 2187.0, 2193.0, 2211.0, 2205.0, 2199.0, 2187.0, 2162.0, 2144.0, 2144.0, 2096.0, 2096.0, 2090.0, 2084.0, 2084.0, 1984.0, 1949.0, 1926.0, 1886.0, 1880.0, 1863.0, 1852.0, 1841.0, 1824.0, 1808.0, 1791.0, 1780.0, 1769.0, 1753.0, 1737.0, 1720.0, 1704.0, 1694.0, 1683.0, 1667.0, 1651.0, 1604.0, 1589.0, 1584.0, 1579.0, 1568.0, 1579.0, 1579.0, 1573.0, 1584.0, 1579.0, 1573.0, 1563.0, 1563.0, 1563.0, 1563.0, 1573.0, 1599.0, 1599.0], "H": [2.62, 2.67, 2.73, 2.66, 2.56, 2.44, 2.55, 2.73, 2.83, 2.87, 2.83, 2.61, 2.47, 2.5, 2.51, 2.61, 2.71, 2.62, 2.36, 2.22, 2.33, 2.52, 2.74, 2.76, 2.7, 2.53, 2.33, 2.28, 2.38, 2.58, 2.6, 2.51, 2.33, 2.17, 2.22, 2.29, 2.42, 2.5, 2.4, 2.22, 2.06, 2.06, 2.22, 2.3, 2.51, 2.55, 2.43, 2.24, 2.22, 2.36, 2.58, 2.72, 2.65, 2.46, 2.33, 2.41, 2.6, 2.76, 2.83, 2.86, 2.88, 3.11, 3.37, 3.64, 3.88, 4.08, 4.09, 4.08, 4.02, 3.93, 3.78, 3.77, 3.65, 3.56, 3.3, 3.08, 3.11, 3.18, 3.17, 3.18, 3.19, 3.14, 3.11, 3.22, 3.26, 3.46, 3.59, 3.66, 3.69, 3.7, 3.72, 3.74, 3.71, 3.62, 3.39, 3.22, 3.14, 3.21, 3.18, 3.1, 3.15, 3.2, 3.33, 3.37, 3.29, 3.2, 3.11, 3.02, 2.9, 2.66, 2.5, 2.75, 3.05, 3.12, 3.09, 3.05, 2.9, 2.78, 2.77, 2.65, 2.54, 2.62, 2.64, 2.51, 2.36, 2.4, 2.7, 2.92, 3.14, 3.26, 3.32, 3.29, 3.16, 3.04, 3.0, 3.07, 3.24, 3.54, 3.71, 3.89, 3.97, 4.09, 4.29, 4.35, 4.44, 4.48, 4.53, 4.45, 4.39, 4.34, 4.24, 4.26, 4.23, 4.17, 4.07], "par": {"lambda_Iguazu": 1.0583767007083802, "mu_Paraguay": 1.1065935335536332, "q0_m3s": -2471.6963943468168, "K_Muskingum_d": 4.094831512657837, "X_Muskingum": 2.3252295694388308e-26, "a_m": 2.4199954334458167, "b_m": 4.222982444158225}, "lags": {"Itaipu": 3, "Iguazu": 2, "Paraguay": 0}, "p05": [-0.204, -0.321, -0.45, -0.553, -0.659, -0.722, -0.787], "p95": [0.208, 0.324, 0.452, 0.55, 0.582, 0.611, 0.644], "qtmax": 34142.56045950628, "qtmin": 4469.889679860507, "QY": [9000, 8800, 7400, 9200, 10400, 10600, 10200, 10200, 8600, 7400, 9600, 8700, 9400, 10500, 9900, 7500, 7200, 8900, 9800, 10700, 10800, 10700, 8900, 8000, 8100, 9700, 9900, 10600, 9500, 8400, 7300, 8900, 9700, 9600, 10200, 9800, 8100, 7200, 8300, 8800, 10100, 10100, 10200, 10200, 8200, 8600, 10100, 11400, 11300, 10800, 8800, 8700, 9500, 11100, 11200, 11100, 10700, 10500, 10400, 13900, 14600, 16100, 16800, 16700, 15900, 15200, 14500, 14000, 14000, 14100, 13800, 11700, 11300, 11500, 13000, 11700, 13000, 12700, 12200, 11400, 12800, 12700, 13300, 14800, 14800, 14400, 14900, 14600, 14900, 15000, 14700, 12600, 12200, 11100, 13200, 13100, 12200, 11400, 13300, 14000, 14100, 13900, 13000, 12400, 12300, 12000, 10900, 9800, 11100, 14100, 14100, 12500, 12200, 12400, 11200, 12600, 11500, 10600, 11800, 12300, 10600, 10100, 10800, 12200, 13700, 14600, 15000, 15300, 14800, 13500, 13200, 13300, 13500, 15300, 16600, 18100, 18600, 18600, 18700, 19200, 19900, 20000, 20000, 20000, 19400, 18300, 17500, 17700, 18400, 17800, 17700, 16600, 16500, 17600, 18300], "QYa": [9500, 10500, 9100, 8100, 9200, 9900, 9800, 9900, 8800, 7800, 7600, 8600, 9800, 10000, 10000, 9700, 8800, 8700, 9200, 10000, 10800, 10700, 10000, 9500, 8700, 8600, 8900, 9300, 9500, 9300, 8800, 8300, 9000, 9300, 9200, 9100, 9200, 8700, 7900, 9000, 9400, 9900, 10400, 10400, 9700, 9300, 9500, 10400, 10700, 11100, 10500, 10000, 9700, 10400, 10700, 10600, 10300, 10000, 12700, 13400, 14600, 16100, 17300, 18000, 16800, 15200, 14100, 13500, 13400, 12400, 12100, 12200, 11600, 11900, 12800, 13000, 13200, 12100, 11300, 10700, 10200, 12500, 12700, 13900, 16800, 17200, 16200, 15100, 14000, 14000, 14100, 14300, 13600, 12700, 11700, 11500, 11800, 11800, 13100, 14000, 13200, 11900, 12100, 13400, 13200, 12700, 12400, 11300, 11300, 12800, 12800, 13300, 13500, 12200, 10800, 9500, 9700, 10300, 10900, 12800, 12600, 11000, 10300, 11300, 13900, 16800, 16500, 15500, 14600, 12800, 12200, 12000, 13500, 15300, 18300, 19600, 19300, 19400, 19000, 19100, 19300, 21100, 21500, 19400, 17900, 17200, 17500, 17900, 18200, 17800, 16600, 15700, 15900, 16800, 18600], "QBI": [628, 661, 592, 614, 789, 480, 374, 498, 554, 387, 618, 486, 336, 576, 689, 612, 361, 727, 777, 606, 593, 862, 347, 503, 1101, 1071, 854, 1095, 985, 552, 1112, 1090, 1061, 1063, 1149, 1172, 992, 991, 1109, 1171, 1509, 1481, 1121, 966, 894, 1477, 1255, 1631, 646, 940, 1305, 883, 1227, 2175, 1762, 1563, 2063, 1254, 2402, 4241, 4874, 5848, 4190, 3856, 3936, 3339, 3169, 3504, 3091, 2823, 2418, 3183, 3918, 3494, 3703, 3154, 2233, 2507, 2444, 2451, 2026, 2286, 5479, 7943, 7146, 6256, 4460, 3597, 3381, 3443, 3152, 3468, 2212, 1588, 1681, 1959, 1861, 4200, 3413, 3241, 2039, 3225, 3180, 2300, 1946, 2120, 2770, 3167, 2687, 2226, 3154, 2193, 1906, 1701, 1057, 1413, 1768, 4373, 3142, 2065, 1876, 1397, 2388, 6990, 6994, 5421, 4846, 4128, 3063, 2653, 3025, 3514, 5640, 8976, 7196, 6626, 5442, 4766, 5278, 4672, 3718, 3622, 3525, 4361, 4399, 4973, 4573, 3934, 3218, 2664, 3290, 3253, 4710, 6023, 5171], "QSC": [534, 573, 532, 548, 692, 624, 207, 470, 514, 235, 420, 333, 304, 637, 514, 524, 332, 561, 646, 665, 583, 738, 322, 359, 1002, 910, 775, 914, 824, 489, 900, 1006, 992, 1000, 892, 1152, 969, 865, 969, 1038, 1415, 1394, 789, 617, 719, 1361, 1230, 1167, 684, 711, 1241, 585, 1323, 1873, 1514, 1394, 1850, 1020, 1955, 3606, 4248, 5316, 3830, 3689, 3655, 3315, 3252, 3440, 3064, 2744, 2440, 3060, 3443, 3062, 3539, 3105, 2308, 2486, 2477, 2619, 1912, 2151, 5599, 7106, 6445, 5970, 4211, 3412, 3362, 3404, 3187, 3465, 2251, 1440, 1666, 1770, 2045, 4324, 3477, 3192, 1988, 3163, 3100, 2245, 1839, 2042, 2889, 3320, 2734, 2217, 3131, 2247, 1978, 1438, 1138, 1472, 1716, 4619, 3237, 2191, 1977, 1451, 2410, 6842, 6670, 5357, 5032, 4029, 3086, 2728, 3183, 3562, 5726, 8247, 6756, 6117, 5393, 4846, 5206, 4803, 3733, 3029, 3701, 4439, 4602, 4982, 4739, 4037, 3197, 2687, 3347, 3412, 4670, 5975, 4725], "QPP": [6068, 5302, 5214, 5707, 5704, 5806, 5357, 6586, 5271, 4751, 4978, 5021, 5351, 5534, 5696, 5300, 5809, 6697, 4743, 4599, 3964, 3959, 3947, 3965, 3956, 4126, 4281, 4365, 4525, 4542, 4551, 4543, 4229, 3980, 3965, 3970, 3986, 3976, 3979, 3962, 3967, 3968, 3979, 3962, 3956, 3959, 4264, 5503, 6865, 6584, 6309, 5702, 5606, 5145, 5356, 5230, 5369, 5103, 4756, 5159, 5206, 5062, 5132, 5020, 5050, 4752, 4950, 4997, 5055, 5046, 4861, 4995, 4876, 5062, 5001, 4768, 4768, 4749, 4736, 4731, 4264, 3953, 3949, 3957, 3974, 3973, 3974, 3964, 3973, 3982, 3974, 3965, 3949, 3945, 3954, 3950, 3950, 3964, 3958, 3954, 3950, 3956, 3959, 4044, 5107, 5049, 4769, 5075, 5075, 5125, 5410, 5304, 5335, 5158, 5113, 5193, 5189, 5270, 5155, 5101, 4907, 4942, 5140, 5582, 4994, 4965, 5231, 5018, 4969, 4772, 4782, 5051, 4875, 4974, 4920, 5323, 4907, 5107, 4976, 4827, 4955, 4864, 4829, 5585, 5330, 5267, 5316, 5015, 5051, 4967, 5416, 5250, 5484, 5566, 6369], "QJ": [4874, 4608, 4400, 4391, 4382, 4488, 6575, 5843, 4879, 4614, 4670, 4598, 4599, 5055, 4722, 4065, 4075, 4288, 4055, 3661, 3339, 3346, 3332, 3343, 3356, 3345, 3340, 3343, 3348, 3344, 3348, 3360, 3380, 3336, 3363, 3340, 3353, 3356, 3348, 3352, 3358, 3379, 3372, 3358, 3384, 3368, 3823, 4778, 4483, 4597, 4578, 4111, 4058, 4018, 4553, 4018, 4500, 4136, 4069, 4531, 4077, 4084, 4345, 4064, 4049, 4053, 4063, 4083, 4367, 4317, 4471, 4027, 4064, 4741, 5014, 4530, 4629, 4597, 4291, 4071, 4051, 3627, 3307, 3320, 3349, 3344, 3331, 3329, 3329, 3575, 3653, 3646, 3645, 3680, 3649, 3459, 3330, 3341, 3338, 3332, 3342, 3326, 3310, 4014, 4896, 4554, 4078, 4130, 4083, 4368, 4408, 4399, 4518, 4064, 4163, 4369, 4740, 4958, 4798, 4596, 4048, 4030, 4705, 4710, 4579, 4494, 4853, 4535, 4042, 4028, 4062, 4062, 4075, 4435, 4280, 4067, 4054, 4111, 4092, 4072, 4047, 4052, 4024, 4646, 4681, 4642, 4040, 4504, 4188, 4073, 4966, 4965, 4603, 4994, 4740]};
+const P = {lambda_Iguazu:1.2899842391894654, mu_Paraguay:0.20000000000000417, q0_m3s:2709.640256861596, K1:4.134818034951248, K2:4.929277029833039, a_m:0.2588950047586857, b_m:5.289755028566358, c_rem:4.426360855893419}, L = D.lags;
+const BP05=[-0.211, -0.348, -0.437, -0.489, -0.538, -0.589, -0.628, -0.671, -0.732, -0.796, -0.86, -0.945, -1.03, -1.081], BP95=[0.21, 0.34, 0.442, 0.5, 0.571, 0.663, 0.773, 0.859, 0.909, 0.955, 1.02, 1.111, 1.189, 1.272];
+const M5 = {"lags": {"Yacyreta": 2, "Itaipu": 0, "Iguazu": 0}, "n1": {"K": 3.341543, "mu": 1.0, "q0": 0.0, "a": 1.370904, "b": 4.515768, "c": 0.0}, "n2": {"K1": 1.45364, "K2": 1.56706, "lam": 1.382757, "q": 603.418649}, "BP05": [-0.126, -0.186, -0.216, -0.314, -0.472, -0.625, -0.734, -0.827, -0.839, -0.86, -0.917, -0.995, -1.073, -1.144], "BP95": [0.128, 0.186, 0.226, 0.345, 0.533, 0.758, 0.924, 1.028, 1.038, 1.063, 1.115, 1.213, 1.34, 1.432], "qtmax": 39206}; let YOFF = 0; const M5N = {"lags": {"Yacyreta": 2, "Itaipu": 0, "Iguazu": 0}, "n1": {"K": 4.806322, "mu": 1.0, "q0": 0.0, "a": 1.390716, "b": 4.594359, "c": 0.0}, "n2": {"K1": 1.320383, "K2": 2.181347, "lam": 1.278744, "q": 968.466982}, "BP05": [-0.109, -0.179, -0.226, -0.279, -0.377, -0.475, -0.567, -0.634, -0.712, -0.775, -0.852, -0.922, -1.008, -1.078], "BP95": [0.121, 0.18, 0.233, 0.299, 0.427, 0.571, 0.706, 0.795, 0.85, 0.932, 1.005, 1.091, 1.156, 1.238], "qtmax": 39206}; let M5A = M5N; const VIAJE = {todos:{it:[5.4, 13.4],ig:[5.6, 13.6]}, nino:{it:[6.3, 17.4],ig:[7.2, 18.8]}};
+const cf=K=>[0.5/(K+0.5),(K-0.5)/(K+0.5)];
+function hq(qt,qp){qt=Math.max(qt,1000);return P.a_m+P.b_m*Math.log(qt/1e4)+P.c_rem*qp/qt}
+const N = D.fechas.length, HZ = 30;
+const lastObsIt = D.fechas.indexOf('2026-10-02');   // Itaipú observado hasta 02/10 (ONS)
+const t0 = N-1;                                      // 02/10: última altura observada
+const cur = {it: D.QI[lastObsIt], ig: D.QG[t0], py: D.QP[t0]};
+const INA = [{f:'2026-10-06',m:4.33,lo:4.10,hi:4.90},{f:'2026-10-13',m:5.82,lo:5.20,hi:6.20}];
+const LV = {low:1.93, alert:6.0, evac:6.5};
+const Z0 = {mop:41.59, ign:41.25};   // cero de la escala PNA Barranqueras: cota MOP (cero del Riachuelo) e IGN/IGM (Datum Mar del Plata 1924)
+const cotas=h=>'MOP '+fmt(h+Z0.mop);
+const ML = [{"f": "2026-10-03", "m": 4.01, "lo": 3.9, "hi": 4.16}, {"f": "2026-10-04", "m": 4.04, "lo": 3.93, "hi": 4.31}, {"f": "2026-10-05", "m": 4.16, "lo": 4.0, "hi": 4.42}, {"f": "2026-10-06", "m": 4.36, "lo": 4.04, "hi": 4.71}, {"f": "2026-10-07", "m": 4.52, "lo": 4.1, "hi": 5.1}, {"f": "2026-10-08", "m": 4.59, "lo": 4.09, "hi": 5.37}, {"f": "2026-10-09", "m": 4.6, "lo": 3.93, "hi": 5.59}];
+const MCP = [[5.36659, 3.85318, 0.66782, 0.98923, 4.0, 1.0, 1.72292, 4.84065, 0.00351, -0.0231, 0.96072, 0.95527, 0.107], [6.53575, 4.40885, 1.51388, 1.13167, 4.0, 1.0, 1.36545, 5.0229, -0.24998, -0.8886, 0.50605, 0.95459, 0.10858], [5.64475, 5.9552, 1.28273, 0.76133, 4.0, 3.0, 1.40553, 5.20011, -0.50756, 1.20085, 1.183, 0.95208, 0.10961], [5.99951, 0.8717, 0.7284, 1.55771, 2.0, 4.0, 1.84659, 4.44076, 0.26702, -2.8286, 0.05995, 0.94634, 0.11653], [8.30301, 4.44496, 0.69243, 1.35486, 2.0, 3.0, 1.85951, 4.34033, 0.39224, -1.76913, 1.19168, 0.95512, 0.10655], [4.78205, 5.62904, 1.58112, 1.32424, 2.0, 4.0, 1.44443, 4.18955, 0.22938, -0.70082, 0.44178, 0.95363, 0.11107], [4.3852, 1.40282, 0.96476, 0.19839, 3.0, 3.0, 1.614, 5.22942, -0.46175, 3.27722, -0.11099, 0.94655, 0.11199], [4.66414, 4.78113, 1.49697, 1.7558, 3.0, 2.0, 1.50086, 3.82832, 0.34755, -1.95764, 0.67056, 0.95699, 0.10492], [6.69547, 0.84242, 0.8803, 0.79535, 3.0, 3.0, 1.37618, 5.14654, -0.52428, 1.79572, 0.62857, 0.94508, 0.11953], [5.26446, 7.7978, 0.80063, 1.04534, 4.0, 2.0, 1.57162, 4.68284, 0.10975, 0.38495, 1.24395, 0.95484, 0.10745], [4.36071, 2.1261, 0.76494, 1.94819, 2.0, 4.0, 1.43279, 5.06243, -0.16771, -4.07087, 0.3063, 0.95074, 0.11153], [8.12509, 2.08698, 0.77233, 1.27089, 2.0, 1.0, 1.43845, 5.35813, -0.45729, -0.73928, 0.08728, 0.95334, 0.11074], [6.30985, 6.45221, 1.43647, 0.31201, 2.0, 1.0, 1.29655, 5.34946, -0.68641, 3.19047, 0.18067, 0.95421, 0.10573], [4.71844, 1.39982, 0.84165, 0.49992, 4.0, 3.0, 1.37947, 5.97764, -1.1659, 2.56294, 0.5791, 0.9451, 0.11676], [7.03471, 8.72911, 1.14264, 0.25571, 3.0, 3.0, 1.56364, 4.26191, 0.3298, 3.48215, 1.58705, 0.95515, 0.10587], [6.43894, 3.85378, 0.65696, 1.26123, 2.0, 3.0, 1.45932, 5.6807, -0.69183, -0.84992, 1.36771, 0.95415, 0.10742], [5.86748, 4.6893, 1.10849, 0.1519, 2.0, 4.0, 1.48548, 4.77005, -0.29587, 3.9874, 0.42578, 0.95383, 0.10882], [7.96821, 8.43538, 1.12193, 0.74442, 2.0, 1.0, 1.49179, 4.86198, -0.20103, 1.35588, 1.64953, 0.95312, 0.10536], [3.63431, 5.39361, 1.09201, 1.27646, 2.0, 1.0, 1.67392, 4.63467, 0.11118, -1.75044, -0.61593, 0.95139, 0.10871], [7.18937, 1.23752, 0.65902, 0.50411, 2.0, 2.0, 1.95474, 4.78799, -0.20665, 1.61268, 0.07232, 0.95544, 0.11095], [7.06836, 6.48065, 0.75074, 1.48519, 3.0, 3.0, 1.38898, 5.96255, -0.78104, -2.74356, 2.13693, 0.95451, 0.10677], [6.63401, 4.26829, 1.20045, 0.99338, 2.0, 2.0, 1.1842, 5.51553, -0.51406, 0.20623, 0.29871, 0.95218, 0.10582], [3.99495, 0.695, 0.75696, 1.81733, 3.0, 1.0, 1.65252, 5.04711, -0.25288, -3.94481, -0.54532, 0.94521, 0.12038], [4.65851, 1.2563, 0.91469, 1.55735, 4.0, 4.0, 1.17942, 5.75357, -0.58756, -2.32386, 0.071, 0.94297, 0.1201], [2.05118, 3.87659, 1.20679, 0.33292, 3.0, 3.0, 1.52742, 5.10815, -0.55546, 2.83227, -0.3709, 0.94999, 0.11059], [3.06524, 1.82504, 1.06189, 0.85699, 2.0, 3.0, 1.32304, 5.18525, -0.40597, 1.30027, -0.77272, 0.94816, 0.11128], [8.7937, 4.49672, 1.08864, 0.70966, 4.0, 4.0, 1.4027, 5.53117, -0.84084, 1.40939, 1.97302, 0.94899, 0.11611], [7.3202, 7.34685, 0.92973, 0.37055, 5.0, 1.0, 1.4184, 5.49363, -0.8901, 3.36911, 2.18492, 0.95136, 0.11329], [6.40269, 2.66077, 1.79059, 0.98619, 2.0, 3.0, 0.88562, 4.99593, -0.34699, 2.01932, 0.12361, 0.954, 0.11259], [5.73969, 0.90931, 0.68636, 0.17596, 4.0, 3.0, 1.77268, 5.55708, -0.73661, 3.04108, 0.29976, 0.94701, 0.11787], [5.65759, 3.37325, 1.64841, 0.18358, 3.0, 3.0, 1.31156, 5.27326, -0.61173, 3.18575, 0.36969, 0.95305, 0.11064], [7.83202, 1.36967, 1.05709, 1.52474, 2.0, 3.0, 1.31742, 5.93334, -0.77258, -3.39342, -0.22054, 0.94735, 0.11449], [8.74182, 4.99862, 0.67537, 0.07694, 3.0, 3.0, 1.82575, 4.65559, 0.33014, 3.71686, 2.43544, 0.95414, 0.1078], [8.27447, 6.56269, 1.46122, 0.56805, 5.0, 2.0, 1.35724, 4.60265, -0.17057, 2.69973, 2.13292, 0.95292, 0.11247], [3.10876, 0.69493, 0.7512, 1.75335, 4.0, 3.0, 1.53175, 5.33186, -0.32524, -3.87891, -0.09539, 0.94036, 0.12219], [8.30301, 4.44496, 0.69243, 1.35486, 2.0, 3.0, 1.85951, 4.34033, 0.39224, -1.76913, 1.19168, 0.95512, 0.10655], [5.8797, 4.53712, 1.56515, 1.7892, 4.0, 1.0, 0.97971, 5.58835, -0.49398, -3.70547, 0.55453, 0.95412, 0.1084], [4.01326, 4.84529, 0.85002, 0.39307, 4.0, 2.0, 1.68973, 5.4447, -0.77655, 2.19137, 0.7554, 0.95298, 0.10835], [6.48947, 8.70549, 1.05216, 0.00272, 3.0, 1.0, 1.70004, 4.74504, -0.24115, 3.75466, 1.45813, 0.95546, 0.10306], [6.82848, 5.19495, 1.29873, 1.73148, 4.0, 1.0, 1.29049, 5.07265, -0.21123, -3.81383, 0.9914, 0.95311, 0.10722], [6.40164, 6.20415, 1.47969, 1.63612, 4.0, 1.0, 1.30489, 4.7797, -0.24677, -1.96601, 1.14675, 0.95553, 0.10646], [7.36833, 6.32632, 1.5507, 0.15998, 4.0, 1.0, 1.31363, 4.87993, -0.4623, 3.69442, 0.96969, 0.95625, 0.10655], [8.33704, 3.6655, 1.33572, 0.73361, 2.0, 4.0, 1.21705, 5.10129, -0.31489, 1.82493, 0.76191, 0.94913, 0.11346], [7.08747, 8.91775, 1.37704, 0.84104, 3.0, 3.0, 1.49662, 4.4763, 0.21058, 0.73483, 0.84591, 0.95684, 0.10588], [6.86194, 6.56939, 1.00925, 0.98529, 2.0, 1.0, 1.26161, 5.71548, -0.64448, 0.07034, 0.97061, 0.95208, 0.10564], [4.89772, 6.33744, 0.74953, 0.82377, 3.0, 3.0, 1.5547, 5.5223, -0.68404, 0.69378, 0.59388, 0.95625, 0.10488], [7.84649, 5.64409, 1.01091, 0.45454, 4.0, 2.0, 1.41969, 4.57929, 0.31162, 3.24983, 2.69235, 0.95317, 0.10973], [8.37192, 2.76027, 0.64649, 0.06241, 3.0, 1.0, 1.73576, 5.29107, -0.39142, 3.89222, 1.23119, 0.95476, 0.10721], [5.71214, 1.85423, 1.04896, 0.89359, 3.0, 3.0, 1.37213, 5.0718, -0.31028, 1.10953, 0.08304, 0.94988, 0.10977], [3.84836, 7.60649, 1.3857, 1.74524, 3.0, 1.0, 1.19522, 5.13621, -0.17819, -3.455, 0.15499, 0.95482, 0.10409], [4.6235, 1.05877, 1.23815, 1.47063, 5.0, 1.0, 1.45665, 4.47008, 0.16923, -1.61891, -0.34453, 0.93887, 0.13154], [7.53873, 1.77938, 0.70472, 1.25605, 3.0, 3.0, 1.70328, 4.81431, 0.06942, -1.32183, 0.3327, 0.95462, 0.10806], [7.06565, 2.9096, 0.64315, 0.3839, 2.0, 1.0, 1.87349, 4.31369, 0.38179, 2.51022, 0.87978, 0.95612, 0.10801], [7.97705, 6.0558, 1.22246, 1.48276, 5.0, 2.0, 1.30652, 4.97465, -0.31821, -1.38596, 2.10862, 0.95189, 0.11251], [2.62076, 0.9422, 1.01676, 0.55481, 4.0, 3.0, 1.62729, 4.55904, -0.04126, 2.18981, -0.59456, 0.94295, 0.12002], [4.73404, 2.09343, 1.25864, 1.41961, 3.0, 1.0, 1.39001, 4.41808, 0.183, -1.13952, -0.02278, 0.94835, 0.11362], [5.48415, 4.86987, 1.62471, 1.35084, 4.0, 2.0, 0.90201, 6.14609, -0.96606, -1.48206, 0.74045, 0.95468, 0.1084], [7.30208, 7.12886, 1.22857, 0.65484, 2.0, 1.0, 1.23017, 4.77937, -0.19066, 2.85444, 1.55182, 0.95482, 0.10629], [2.69847, 2.66105, 0.95002, 1.70297, 3.0, 1.0, 1.18246, 5.14019, -0.14708, -2.25584, -0.79043, 0.95137, 0.10947], [7.45941, 3.62603, 1.37218, 1.23487, 4.0, 4.0, 1.43441, 4.37942, 0.22003, -0.19023, 1.00783, 0.94914, 0.11751], [8.95057, 3.57484, 0.78828, 1.3303, 2.0, 2.0, 1.50897, 5.59025, -0.3653, -2.18354, 1.15522, 0.9533, 0.10651], [5.01385, 0.63691, 1.04431, 1.74288, 2.0, 4.0, 0.99507, 5.87778, -0.63221, -2.86683, -0.52711, 0.93781, 0.12422], [6.31482, 6.44484, 0.85586, 0.76474, 2.0, 1.0, 1.80741, 4.00211, 0.4571, 1.3829, 1.1343, 0.9563, 0.1059], [8.00636, 8.2202, 1.16009, 1.40867, 4.0, 1.0, 1.81176, 3.77782, 0.57705, -1.92944, 2.44785, 0.95449, 0.10705], [8.24139, 6.95179, 0.77358, 0.0485, 4.0, 1.0, 1.79073, 4.95612, -0.35435, 3.61988, 2.3183, 0.95444, 0.10656], [8.54967, 5.63991, 0.9421, 0.23654, 4.0, 3.0, 1.6663, 4.93099, -0.25224, 3.32643, 1.67127, 0.95288, 0.10897], [7.61523, 5.37395, 1.21232, 0.95205, 5.0, 1.0, 1.28537, 5.67039, -0.77551, 0.35797, 1.77312, 0.95024, 0.11338], [7.70329, 3.88721, 0.81556, 0.99131, 2.0, 4.0, 1.75287, 4.46426, 0.2308, -0.05277, 0.98291, 0.95245, 0.10942], [8.27447, 6.56269, 1.46122, 0.56805, 5.0, 2.0, 1.35724, 4.60265, -0.17057, 2.69973, 2.13292, 0.95292, 0.11247], [2.6104, 1.1063, 0.99044, 0.75534, 4.0, 3.0, 1.52305, 4.80027, -0.14097, 1.38659, -0.57849, 0.94242, 0.11905], [8.90574, 3.7697, 0.93831, 0.14142, 2.0, 2.0, 1.62326, 4.14928, 0.782, 3.77959, 1.11763, 0.95341, 0.10772], [4.73578, 6.17428, 1.18786, 0.4519, 4.0, 1.0, 1.39639, 5.29951, -0.23834, 2.16665, 0.74021, 0.95371, 0.10703], [8.43871, 7.10696, 1.39924, 1.55008, 2.0, 2.0, 1.2259, 5.25996, -0.35894, -2.79187, 1.56361, 0.95351, 0.1061], [3.35866, 5.17638, 0.86098, 1.59962, 3.0, 1.0, 1.26341, 6.37913, -1.14328, -3.42235, -0.41663, 0.95467, 0.10539], [8.34569, 7.21085, 0.66836, 0.7846, 4.0, 2.0, 1.60068, 4.86094, -0.00898, 1.57593, 2.30819, 0.95605, 0.10749], [5.684, 2.86835, 0.96178, 1.27036, 3.0, 4.0, 1.55307, 5.14223, -0.3848, -1.28534, 0.80362, 0.95019, 0.1108], [5.64694, 0.60403, 0.67637, 0.78204, 4.0, 3.0, 1.70909, 4.74957, 0.01886, 1.02648, 0.39175, 0.94487, 0.12106], [3.75621, 3.05618, 0.72873, 1.29935, 2.0, 4.0, 1.62158, 4.92211, -0.04999, -1.07394, 0.05715, 0.95128, 0.11109], [4.90195, 8.16626, 0.93661, 1.33746, 2.0, 1.0, 1.42386, 6.031, -0.9074, -2.2641, 0.11626, 0.95347, 0.10644], [6.66873, 6.13098, 1.27946, 0.51129, 4.0, 3.0, 1.51684, 4.78644, 0.02626, 1.94813, 1.37483, 0.95249, 0.1104], [4.8214, 7.45672, 1.08544, 1.53886, 3.0, 2.0, 1.05738, 5.89625, -0.78575, -2.02179, 0.52189, 0.95533, 0.10362], [8.74739, 4.75649, 0.90527, 1.48365, 2.0, 2.0, 1.31992, 5.61934, -0.58912, -2.05021, 1.7739, 0.95248, 0.10646], [4.85525, 6.07798, 1.09489, 1.5607, 3.0, 1.0, 1.63358, 4.62554, 0.28502, -3.3789, 0.3713, 0.95501, 0.104], [6.04025, 4.33089, 1.4114, 1.74554, 3.0, 1.0, 1.04175, 5.75376, -0.80546, -3.02018, 0.5429, 0.95487, 0.10572], [6.18239, 5.31326, 0.9418, 1.1788, 4.0, 4.0, 1.55947, 4.36105, 0.24455, 0.10487, 1.10547, 0.95308, 0.11187], [3.4931, 6.36206, 1.58144, 0.85141, 4.0, 1.0, 1.03622, 5.61393, -0.708, 1.24936, 0.12379, 0.95434, 0.10662], [5.74135, 5.38374, 1.24682, 1.63773, 5.0, 2.0, 1.55555, 4.21917, 0.10982, -1.75815, 1.36616, 0.9528, 0.11205], [4.91977, 1.47466, 0.79507, 0.49254, 3.0, 3.0, 1.82367, 4.97734, -0.37107, 1.67963, 0.23961, 0.9525, 0.1097], [7.52093, 5.50218, 1.45959, 1.93612, 4.0, 2.0, 1.53423, 4.12673, 0.39233, -4.37677, 1.48273, 0.95446, 0.10846], [3.70675, 3.38427, 0.79022, 0.36058, 3.0, 3.0, 1.76333, 4.67805, 0.18447, 2.67013, -0.028, 0.95435, 0.10579], [8.62664, 6.71413, 1.07583, 1.43455, 5.0, 2.0, 1.644, 4.30946, 0.36838, -1.97483, 2.54267, 0.95146, 0.11332], [8.6209, 8.63764, 1.03678, 1.28089, 3.0, 1.0, 1.54928, 4.81762, -0.15061, -1.25141, 2.1464, 0.95489, 0.10411], [4.36116, 5.76973, 1.28056, 1.09375, 5.0, 1.0, 1.18199, 5.10215, -0.25063, 0.52228, 0.26904, 0.95089, 0.11259], [2.20755, 0.87065, 0.99501, 1.00436, 3.0, 3.0, 1.44309, 5.19888, -0.43692, 0.50016, -0.73766, 0.94093, 0.11967], [7.42073, 4.42014, 1.71022, 1.15089, 5.0, 1.0, 1.48028, 4.07023, 0.40637, -0.26672, 1.11999, 0.95322, 0.11613], [2.86705, 5.18591, 1.30731, 0.03089, 4.0, 1.0, 1.30817, 5.60935, -0.7358, 3.99449, -0.41305, 0.95186, 0.10896], [7.19483, 5.02329, 1.21139, 0.56381, 2.0, 1.0, 1.35339, 5.0724, -0.54986, 2.57792, 0.94982, 0.95382, 0.10675], [5.54845, 6.5966, 0.93308, 0.58776, 5.0, 2.0, 1.60806, 4.70357, 0.11291, 2.05532, 1.05048, 0.95125, 0.11341], [6.84232, 3.46597, 0.64419, 0.73944, 3.0, 3.0, 1.88544, 4.21718, 0.55671, 1.24769, 1.10053, 0.95691, 0.10561], [7.793, 5.24486, 0.66194, 0.50353, 3.0, 3.0, 1.77336, 5.50781, -0.83337, 1.71766, 1.61653, 0.95709, 0.10521], [7.31501, 3.70339, 1.24762, 1.65515, 4.0, 1.0, 1.22928, 5.14506, -0.43968, -2.30772, 0.60537, 0.95482, 0.10871], [8.7131, 3.45431, 0.71295, 1.02517, 2.0, 4.0, 1.53654, 5.27586, -0.23317, -0.13083, 1.39563, 0.95133, 0.11018], [6.77382, 6.93108, 1.27739, 1.25654, 2.0, 3.0, 1.34361, 5.2206, -0.23497, -1.2933, 0.8751, 0.9531, 0.10699], [8.24397, 6.41189, 0.97757, 0.92424, 2.0, 3.0, 1.45098, 4.73503, 0.10347, 1.04906, 0.92978, 0.95388, 0.10652], [5.50225, 4.32179, 0.95706, 0.86869, 2.0, 4.0, 1.44734, 4.97173, -0.26888, 1.36239, 0.71994, 0.95145, 0.10948], [6.938, 8.14264, 0.93905, 0.95377, 4.0, 2.0, 1.34197, 5.46566, -0.67979, 0.71781, 2.25236, 0.95351, 0.10756], [5.75312, 3.07538, 1.06756, 1.10491, 2.0, 2.0, 1.23448, 5.58888, -0.56061, 0.02123, -0.13309, 0.95149, 0.1065], [2.61023, 4.69834, 0.9701, 0.16532, 4.0, 2.0, 1.53046, 4.86406, 0.0029, 3.80599, 0.04713, 0.95019, 0.10997], [4.89033, 2.51748, 0.6281, 1.81723, 2.0, 4.0, 1.51468, 5.80135, -0.55906, -5.12955, 0.01191, 0.95296, 0.1091], [2.93716, 7.88846, 1.01144, 0.84834, 3.0, 3.0, 1.4335, 5.37528, -0.54758, 1.03785, 0.03964, 0.95372, 0.10718], [8.48791, 4.99432, 1.25495, 1.08528, 4.0, 3.0, 1.39525, 4.84283, -0.34362, 0.41143, 1.71128, 0.95354, 0.11031], [5.5444, 6.82108, 1.34046, 1.39725, 3.0, 1.0, 1.40455, 4.76127, -0.1702, -1.55971, 0.80645, 0.95537, 0.10348], [6.64977, 6.18106, 1.23821, 0.31901, 3.0, 3.0, 1.53802, 4.36392, 0.19646, 3.31615, 1.21786, 0.95421, 0.10629], [8.624, 5.93281, 1.58906, 0.75466, 4.0, 1.0, 1.33256, 3.52433, 0.94713, 2.64212, 1.76374, 0.95685, 0.11005], [4.90951, 4.70416, 1.15449, 1.25635, 3.0, 3.0, 1.42516, 5.49754, -0.646, -1.5558, 0.7523, 0.95353, 0.10609], [5.71214, 1.85423, 1.04896, 0.89359, 3.0, 3.0, 1.37213, 5.0718, -0.31028, 1.10953, 0.08304, 0.94988, 0.10977], [7.16635, 4.30397, 1.27154, 0.11242, 2.0, 2.0, 1.38055, 4.9159, -0.48799, 4.36454, 0.59501, 0.95613, 0.10585], [7.32087, 4.44789, 0.76872, 0.86078, 3.0, 1.0, 1.79243, 4.40673, 0.26835, 0.50095, 1.80052, 0.95595, 0.10513], [7.44902, 7.43406, 1.29408, 0.56406, 2.0, 4.0, 1.51747, 4.53025, 0.02473, 2.0087, 1.44645, 0.95243, 0.10993], [2.56948, 1.33484, 1.2218, 1.48354, 5.0, 1.0, 1.15394, 5.34192, -0.57041, -1.06649, -0.62888, 0.94402, 0.12237], [5.16885, 2.47836, 1.10173, 1.23746, 5.0, 1.0, 1.69748, 4.25198, 0.18926, -0.6302, 0.49769, 0.94949, 0.11642], [5.49318, 4.62526, 1.06686, 1.55004, 4.0, 2.0, 1.49221, 4.13978, 0.57357, -1.68606, 1.16377, 0.95409, 0.10778], [3.81927, 0.94813, 0.77223, 1.60983, 4.0, 4.0, 1.36614, 5.68468, -0.55972, -3.10692, -0.04102, 0.94268, 0.12042], [6.69165, 2.60056, 1.57829, 0.46028, 3.0, 2.0, 1.42189, 4.3059, 0.41391, 2.59509, 0.54822, 0.95026, 0.11615], [8.62517, 5.09623, 1.51421, 0.90125, 3.0, 1.0, 1.09311, 4.61502, 0.22346, 1.95686, 1.36978, 0.95602, 0.1088], [2.91358, 4.64269, 1.10925, 0.87663, 3.0, 1.0, 1.23702, 4.94352, -0.10936, 1.61122, -0.4903, 0.95276, 0.10618], [8.75237, 5.85549, 0.81052, 1.39987, 3.0, 4.0, 1.33613, 5.83617, -0.72224, -2.13919, 1.60831, 0.95402, 0.10876], [3.83186, 8.43737, 0.84534, 1.66698, 3.0, 3.0, 1.39354, 5.4213, -0.39793, -3.06547, 0.57088, 0.95499, 0.10631], [6.66873, 6.13098, 1.27946, 0.51129, 4.0, 3.0, 1.51684, 4.78644, 0.02626, 1.94813, 1.37483, 0.95249, 0.1104], [7.48966, 6.98986, 0.69692, 0.7255, 3.0, 1.0, 1.86116, 4.2053, 0.43542, 1.50865, 1.79898, 0.95785, 0.10383], [6.93793, 5.7574, 1.31604, 1.88269, 2.0, 3.0, 1.75836, 4.17542, 0.12698, -4.2679, 1.33863, 0.95443, 0.10783], [5.49318, 4.62526, 1.06686, 1.55004, 4.0, 2.0, 1.49221, 4.13978, 0.57357, -1.68606, 1.16377, 0.95409, 0.10778], [8.34718, 4.08752, 0.99279, 1.20722, 3.0, 2.0, 1.50235, 5.14493, -0.2072, -1.03574, 1.52244, 0.95266, 0.10598], [5.41005, 5.18498, 0.78909, 0.16656, 3.0, 2.0, 1.56943, 4.98286, -0.32755, 3.95164, 0.79451, 0.95672, 0.10335], [6.44783, 7.35334, 1.24185, 0.38609, 5.0, 2.0, 1.48439, 4.79421, -0.05668, 2.91786, 1.96994, 0.94967, 0.11384], [4.12968, 6.52296, 0.77381, 1.86898, 3.0, 3.0, 1.82677, 4.80767, 0.06409, -5.45891, 0.06415, 0.95643, 0.10527], [6.60498, 3.88733, 0.75264, 1.52094, 5.0, 1.0, 1.88637, 4.85061, -0.06889, -3.38721, 1.44718, 0.95251, 0.11384], [7.51784, 6.54475, 1.58628, 1.32379, 2.0, 3.0, 1.24183, 3.96849, 0.3129, 0.66571, 1.30506, 0.9566, 0.10843], [7.99972, 6.87594, 0.64674, 0.0569, 2.0, 2.0, 1.95085, 5.00549, -0.12251, 3.08054, 1.53521, 0.95676, 0.10521], [5.29645, 4.79868, 1.78464, 0.99841, 2.0, 2.0, 1.20662, 4.14985, 0.1776, 1.64476, 0.70504, 0.95664, 0.10849], [2.93716, 7.88846, 1.01144, 0.84834, 3.0, 3.0, 1.4335, 5.37528, -0.54758, 1.03785, 0.03964, 0.95372, 0.10718], [4.25758, 5.02945, 1.58097, 0.36878, 2.0, 1.0, 1.1513, 4.93527, -0.20248, 3.24478, -0.31458, 0.95296, 0.10803], [3.74182, 1.66796, 1.68472, 1.85522, 4.0, 2.0, 0.92817, 5.36719, -0.45972, -3.23622, -0.81279, 0.94787, 0.11786], [7.3202, 7.34685, 0.92973, 0.37055, 5.0, 1.0, 1.4184, 5.49363, -0.8901, 3.36911, 2.18492, 0.95136, 0.11329], [4.46995, 4.85121, 0.84983, 0.3066, 4.0, 3.0, 1.73652, 4.21395, 0.4367, 3.20606, 1.04998, 0.954, 0.10941], [5.88219, 7.57535, 0.9389, 1.96336, 3.0, 4.0, 1.37253, 5.26212, -0.15496, -5.06322, 1.10311, 0.95449, 0.10816], [2.27229, 1.57587, 1.18197, 0.64165, 3.0, 2.0, 1.53196, 4.19174, 0.55563, 2.17595, -0.66478, 0.94428, 0.11784], [7.72027, 2.96386, 1.35046, 1.52895, 2.0, 4.0, 1.3837, 4.67783, 0.0156, -2.22739, 0.58649, 0.94764, 0.11527], [2.80865, 7.54712, 0.99958, 0.88655, 5.0, 2.0, 1.44091, 4.9664, -0.13438, 1.10483, 0.18596, 0.94726, 0.11793], [6.64999, 7.42634, 1.05443, 0.67885, 3.0, 1.0, 1.79299, 4.51777, 0.0644, 0.86101, 1.208, 0.95679, 0.1032], [7.03471, 8.72911, 1.14264, 0.25571, 3.0, 3.0, 1.56364, 4.26191, 0.3298, 3.48215, 1.58705, 0.95515, 0.10587], [2.98814, 6.63607, 1.35926, 1.42981, 4.0, 2.0, 1.61152, 3.88691, 0.46469, -1.2407, 0.60878, 0.95351, 0.10819], [3.26011, 0.62897, 1.49453, 0.30498, 4.0, 2.0, 1.39939, 4.93006, -0.29517, 2.92408, -0.71955, 0.92797, 0.13794], [4.45283, 1.11985, 1.69385, 0.75847, 3.0, 2.0, 1.23562, 4.71834, -0.24071, 1.86893, -0.56538, 0.94272, 0.12455], [8.72372, 4.57, 1.55187, 0.61603, 4.0, 1.0, 1.42442, 4.04535, 0.3365, 2.29379, 1.43026, 0.95449, 0.11141], [7.02007, 2.79178, 1.33398, 1.48458, 2.0, 3.0, 1.62955, 4.0574, 0.32689, -1.77918, 0.57181, 0.95033, 0.11182], [8.8666, 1.53815, 0.90195, 0.30452, 4.0, 3.0, 1.51757, 5.76962, -0.8949, 2.75501, 0.77574, 0.94734, 0.11826], [3.72631, 0.62151, 1.3741, 1.5017, 2.0, 2.0, 1.30085, 4.68226, -0.01603, -1.66815, -0.77606, 0.92835, 0.1368], [5.5444, 6.82108, 1.34046, 1.39725, 3.0, 1.0, 1.40455, 4.76127, -0.1702, -1.55971, 0.80645, 0.95537, 0.10348], [8.30223, 7.23586, 1.46334, 0.49436, 5.0, 2.0, 1.49634, 4.79565, -0.21283, 2.27324, 2.17924, 0.95207, 0.11276], [7.343, 3.97127, 1.1287, 1.27104, 4.0, 1.0, 1.70491, 3.88688, 0.53262, -0.50726, 1.46518, 0.95289, 0.10948], [8.98117, 8.71111, 0.97813, 0.72578, 4.0, 3.0, 1.54365, 5.437, -0.50281, 0.92187, 2.23796, 0.95372, 0.10957], [8.90448, 5.51899, 1.38883, 0.97577, 4.0, 2.0, 1.42333, 4.25701, 0.19182, 1.18137, 1.81586, 0.95456, 0.10832], [6.69847, 6.19974, 1.1382, 0.78991, 3.0, 4.0, 1.47151, 5.22285, -0.33717, 0.92196, 1.18274, 0.95231, 0.10936], [5.8797, 4.53712, 1.56515, 1.7892, 4.0, 1.0, 0.97971, 5.58835, -0.49398, -3.70547, 0.55453, 0.95412, 0.1084], [4.30598, 2.32034, 1.10179, 1.37078, 3.0, 2.0, 1.34342, 4.86095, -0.08442, -1.07902, -0.07153, 0.95077, 0.10766], [7.08842, 3.92826, 1.7476, 0.5221, 4.0, 3.0, 0.85865, 5.55106, -0.63576, 3.01078, 1.00078, 0.95279, 0.11569], [6.96118, 2.14577, 0.68001, 1.23891, 2.0, 4.0, 1.54074, 5.88123, -0.85885, -1.38586, 0.68624, 0.9519, 0.10995], [7.37685, 8.71229, 1.57804, 1.72618, 3.0, 3.0, 1.27472, 5.17082, -0.41986, -3.57747, 1.66005, 0.95619, 0.10676], [3.41431, 4.904, 1.08415, 1.79435, 4.0, 2.0, 1.78539, 4.46958, 0.07043, -4.29901, 0.27435, 0.9532, 0.10715], [7.18937, 1.23752, 0.65902, 0.50411, 2.0, 2.0, 1.95474, 4.78799, -0.20665, 1.61268, 0.07232, 0.95544, 0.11095], [5.99951, 0.8717, 0.7284, 1.55771, 2.0, 4.0, 1.84659, 4.44076, 0.26702, -2.8286, 0.05995, 0.94634, 0.11653], [7.47289, 2.39039, 1.17059, 1.76054, 3.0, 2.0, 1.37717, 4.81674, -0.02341, -3.41073, 0.71798, 0.94982, 0.11092], [8.09275, 7.0242, 0.91312, 0.12534, 4.0, 4.0, 1.61729, 4.52666, 0.29896, 3.93593, 2.15164, 0.95187, 0.11346], [7.67986, 7.09607, 1.34729, 1.30996, 2.0, 3.0, 1.2817, 4.55085, -0.03633, -0.01747, 2.04554, 0.95347, 0.10883], [6.69165, 2.60056, 1.57829, 0.46028, 3.0, 2.0, 1.42189, 4.3059, 0.41391, 2.59509, 0.54822, 0.95026, 0.11615], [6.48947, 8.70549, 1.05216, 0.00272, 3.0, 1.0, 1.70004, 4.74504, -0.24115, 3.75466, 1.45813, 0.95546, 0.10306], [2.68639, 6.64543, 1.15176, 0.96477, 4.0, 3.0, 1.32659, 4.87019, -0.01124, 1.07168, 0.16076, 0.95105, 0.11145], [5.46526, 2.91781, 0.69036, 0.67492, 4.0, 1.0, 1.58896, 5.88543, -1.02145, 1.34409, 0.54122, 0.95466, 0.10784], [3.70189, 2.69976, 1.09229, 1.76051, 2.0, 4.0, 1.54449, 4.94334, -0.17186, -3.9232, -0.08669, 0.94811, 0.11268], [8.17758, 1.96393, 0.99165, 0.35997, 2.0, 2.0, 1.46977, 5.92011, -1.19369, 2.53572, 0.3928, 0.95012, 0.11117], [7.82695, 3.62275, 1.2709, 1.26854, 2.0, 4.0, 1.40842, 4.74126, -0.21645, -0.58005, 1.44963, 0.94894, 0.11481], [6.28456, 4.84292, 1.73815, 1.24782, 3.0, 2.0, 1.05779, 5.00431, -0.22236, -0.55812, 0.87592, 0.9559, 0.1071], [4.39217, 5.54264, 1.19739, 0.56886, 4.0, 3.0, 1.5522, 4.43207, 0.11087, 2.38064, 0.92237, 0.95228, 0.10944], [4.00295, 1.37176, 0.69559, 0.85596, 4.0, 2.0, 1.55244, 5.19532, -0.42122, 1.12739, 0.06279, 0.95181, 0.11108], [6.66752, 5.52811, 1.01885, 0.5112, 3.0, 1.0, 1.44584, 5.08342, -0.07925, 2.23772, 0.88928, 0.95387, 0.104], [6.42899, 2.11056, 1.41041, 1.91511, 3.0, 3.0, 1.16405, 5.08099, -0.36586, -3.56886, 0.24775, 0.95036, 0.11238], [8.94198, 5.72846, 1.12064, 0.25566, 2.0, 2.0, 1.60179, 4.99363, -0.25411, 2.83132, 1.3877, 0.9525, 0.10591], [7.65838, 6.01912, 1.25281, 1.17058, 2.0, 3.0, 1.3297, 5.28864, -0.42145, -0.65963, 0.82595, 0.95296, 0.10673], [8.79113, 2.75022, 0.99253, 0.86446, 2.0, 3.0, 1.59529, 4.82842, -0.05644, 0.45054, 0.89404, 0.95004, 0.1103], [4.63452, 3.25852, 1.15247, 0.0938, 5.0, 3.0, 1.51742, 4.65241, -0.04951, 3.98279, 0.85295, 0.94641, 0.11779], [6.34187, 3.05146, 0.81313, 1.4346, 3.0, 1.0, 1.58602, 5.77161, -0.88061, -2.67753, 0.77109, 0.956, 0.10585], [3.81927, 0.94813, 0.77223, 1.60983, 4.0, 4.0, 1.36614, 5.68468, -0.55972, -3.10692, -0.04102, 0.94268, 0.12042], [6.46099, 2.88139, 1.01599, 1.37066, 2.0, 4.0, 1.33479, 4.69848, 0.11404, -0.62654, 0.29688, 0.95043, 0.11112], [6.16656, 7.37287, 1.37408, 0.92681, 3.0, 2.0, 1.51298, 4.95083, -0.35213, 0.07594, 1.13119, 0.95657, 0.10358], [4.13063, 1.93221, 1.23978, 0.23614, 2.0, 4.0, 1.37142, 5.63907, -0.92434, 3.22758, -0.29222, 0.94623, 0.11403], [4.61332, 6.41815, 1.43704, 1.39659, 3.0, 2.0, 0.8557, 5.35699, -0.53554, -0.0135, 0.87473, 0.9567, 0.10423], [2.86873, 2.63467, 0.84253, 0.63772, 4.0, 2.0, 1.5104, 5.1343, -0.36624, 2.16246, -0.07836, 0.95031, 0.10981], [6.79202, 3.94728, 1.50083, 1.13138, 4.0, 1.0, 1.27492, 4.80151, -0.32173, 0.27752, 1.06093, 0.9542, 0.11008], [3.59149, 6.27147, 1.22644, 0.39227, 4.0, 3.0, 1.37698, 4.9013, -0.10004, 2.9395, 0.1674, 0.95241, 0.10937]];
+const VX = {"f": ["2019-01-06", "2019-01-13", "2019-01-20", "2019-01-27", "2019-02-03", "2019-02-10", "2019-02-17", "2019-02-24", "2019-03-03", "2019-03-10", "2019-03-17", "2019-03-24", "2019-03-31", "2019-04-07", "2019-04-14", "2019-04-21", "2019-04-28", "2019-05-05", "2019-05-12", "2019-05-19", "2019-05-26", "2019-06-02", "2019-06-09", "2019-06-16", "2019-06-23", "2019-06-30", "2019-07-07", "2019-07-14", "2019-07-21", "2019-07-28", "2019-08-04", "2019-08-11", "2019-08-18", "2019-08-25", "2019-09-01", "2019-09-08", "2019-09-15", "2019-09-22", "2019-09-29", "2019-10-06", "2019-10-13", "2019-10-20", "2019-10-27", "2019-11-03", "2019-11-10", "2019-11-17", "2019-11-24", "2019-12-01", "2019-12-08", "2019-12-15", "2019-12-22", "2019-12-29", "2020-01-05", "2020-01-12", "2020-01-19", "2020-01-26", "2020-02-02", "2020-02-09", "2020-02-16", "2020-02-23", "2020-03-01", "2020-03-08", "2020-03-15", "2020-03-22", "2020-03-29", "2020-04-05", "2020-04-12", "2020-04-19", "2020-04-26", "2020-05-03", "2020-05-10", "2020-05-17", "2020-05-24", "2020-05-31", "2020-06-07", "2020-06-14", "2020-06-21", "2020-06-28", "2020-07-05", "2020-07-12", "2020-07-19", "2020-07-26", "2020-08-02", "2020-08-09", "2020-08-16", "2020-08-23", "2020-08-30", "2020-09-06", "2020-09-13", "2020-09-20", "2020-09-27", "2020-10-04", "2020-10-11", "2020-10-18", "2020-10-25", "2020-11-01", "2020-11-08", "2020-11-15", "2020-11-22", "2020-11-29", "2020-12-06", "2020-12-13", "2020-12-20", "2020-12-27", "2021-01-03", "2021-01-10", "2021-01-17", "2021-01-24", "2021-01-31", "2021-02-07", "2021-02-14", "2021-02-21", "2021-02-28", "2021-03-07", "2021-03-14", "2021-03-21", "2021-03-28", "2021-04-04", "2021-04-11", "2021-04-18", "2021-04-25", "2021-05-02", "2021-05-09", "2021-05-16", "2021-05-23", "2021-05-30", "2021-06-06", "2021-06-13", "2021-06-20", "2021-06-27", "2021-07-04", "2021-07-11", "2021-07-18", "2021-07-25", "2021-08-01", "2021-08-08", "2021-08-15", "2021-08-22", "2021-08-29", "2021-09-05", "2021-09-12", "2021-09-19", "2021-09-26", "2021-10-03", "2021-10-10", "2021-10-17", "2021-10-24", "2021-10-31", "2021-11-07", "2021-11-14", "2021-11-21", "2021-11-28", "2021-12-05", "2021-12-12", "2021-12-19", "2021-12-26", "2022-01-02", "2022-01-09", "2022-01-16", "2022-01-23", "2022-01-30", "2022-02-06", "2022-02-13", "2022-02-20", "2022-02-27", "2022-03-06", "2022-03-13", "2022-03-20", "2022-03-27", "2022-04-03", "2022-04-10", "2022-04-17", "2022-04-24", "2022-05-01", "2022-05-08", "2022-05-15", "2022-05-22", "2022-05-29", "2022-06-05", "2022-06-12", "2022-06-19", "2022-06-26", "2022-07-03", "2022-07-10", "2022-07-17", "2022-07-24", "2022-07-31", "2022-08-07", "2022-08-14", "2022-08-21", "2022-08-28", "2022-09-04", "2022-09-11", "2022-09-18", "2022-09-25", "2022-10-02", "2022-10-09", "2022-10-16", "2022-10-23", "2022-10-30", "2022-11-06", "2022-11-13", "2022-11-20", "2022-11-27", "2022-12-04", "2022-12-11", "2022-12-18", "2022-12-25", "2023-01-01", "2023-01-08", "2023-01-15", "2023-01-22", "2023-01-29", "2023-02-05", "2023-02-12", "2023-02-19", "2023-02-26", "2023-03-05", "2023-03-12", "2023-03-19", "2023-03-26", "2023-04-02", "2023-04-09", "2023-04-16", "2023-04-23", "2023-04-30", "2023-05-07", "2023-05-14", "2023-05-21", "2023-05-28", "2023-06-04", "2023-06-11", "2023-06-18", "2023-06-25", "2023-07-02", "2023-07-09", "2023-07-16", "2023-07-23", "2023-07-30", "2023-08-06", "2023-08-13", "2023-08-20", "2023-08-27", "2023-09-03", "2023-09-10", "2023-09-17", "2023-09-24", "2023-10-01", "2023-10-08", "2023-10-15", "2023-10-22", "2023-10-29", "2023-11-05", "2023-11-12", "2023-11-19", "2023-11-26", "2023-12-03", "2023-12-10", "2023-12-17", "2023-12-24", "2023-12-31", "2024-01-07", "2024-01-14", "2024-01-21", "2024-01-28", "2024-02-04", "2024-02-11", "2024-02-18", "2024-02-25", "2024-03-03", "2024-03-10", "2024-03-17", "2024-03-24", "2024-03-31", "2024-04-07", "2024-04-14", "2024-04-21", "2024-04-28", "2024-05-05", "2024-05-12", "2024-05-19", "2024-05-26", "2024-06-02", "2024-06-09", "2024-06-16", "2024-06-23", "2024-06-30", "2024-07-07", "2024-07-14", "2024-07-21", "2024-07-28", "2024-08-04", "2024-08-11", "2024-08-18", "2024-08-25", "2024-09-01", "2024-09-08", "2024-09-15", "2024-09-22", "2024-09-29", "2024-10-06", "2024-10-13", "2024-10-20", "2024-10-27", "2024-11-03", "2024-11-10", "2024-11-17", "2024-11-24", "2024-12-01", "2024-12-08", "2024-12-15", "2024-12-22", "2024-12-29", "2025-01-05", "2025-01-12", "2025-01-19", "2025-01-26", "2025-02-02", "2025-02-09", "2025-02-16", "2025-02-23", "2025-03-02", "2025-03-09", "2025-03-16", "2025-03-23", "2025-03-30", "2025-04-06", "2025-04-13", "2025-04-20", "2025-04-27", "2025-05-04", "2025-05-11", "2025-05-18", "2025-05-25", "2025-06-01", "2025-06-08", "2025-06-15", "2025-06-22", "2025-06-29", "2025-07-06", "2025-07-13", "2025-07-20", "2025-07-27", "2025-08-03", "2025-08-10", "2025-08-17", "2025-08-24", "2025-08-31", "2025-09-07", "2025-09-14", "2025-09-21", "2025-09-28", "2025-10-05", "2025-10-12", "2025-10-19", "2025-10-26", "2025-11-02", "2025-11-09", "2025-11-16", "2025-11-23", "2025-11-30", "2025-12-07", "2025-12-14", "2025-12-21", "2025-12-28", "2026-01-04", "2026-01-11", "2026-01-18", "2026-01-25", "2026-02-01", "2026-02-08", "2026-02-15", "2026-02-22", "2026-03-01", "2026-03-08", "2026-03-15", "2026-03-22", "2026-03-29", "2026-04-05", "2026-04-12", "2026-04-19", "2026-04-26", "2026-05-03", "2026-05-10", "2026-05-17", "2026-05-24", "2026-05-31", "2026-06-07", "2026-06-14", "2026-06-21", "2026-06-28", "2026-07-05", "2026-07-12", "2026-07-19", "2026-07-26", "2026-08-02", "2026-08-09", "2026-08-16", "2026-08-23", "2026-08-30", "2026-09-06", "2026-09-13", "2026-09-20", "2026-09-27", "2026-10-04"], "obs": [3.8, 3.61, 4.08, 4.34, 3.91, 3.32, 2.95, 2.86, 2.79, 2.7, 3.57, 3.56, 3.44, 3.42, 3.87, 3.95, 3.91, 4.45, 4.52, 5.28, 5.06, 5.15, 5.36, 5.29, 4.85, 4.07, 3.76, 3.51, 3.06, 2.97, 3.31, 2.68, 2.54, 2.28, 2.12, 2.17, 2.3, 2.48, 2.29, 2.02, 2.18, 1.82, 1.9, 1.91, 1.98, 2.23, 2.02, 1.87, 1.84, 1.89, 2.33, 2.46, 2.44, 2.56, 2.78, 3.01, 2.82, 2.94, 2.76, 2.92, 2.57, 2.42, 2.22, 2.11, 1.95, 1.37, 1.3, 1.08, 1.09, 1.15, 1.13, 0.88, 1.32, 1.72, 1.58, 1.41, 1.7, 1.42, 1.33, 1.61, 2.17, 1.46, 1.25, 0.99, 1.37, 1.34, 1.98, 2.1, 1.66, 1.47, 1.65, 1.78, 1.57, 1.52, 1.31, 1.2, 1.03, 0.94, 1.06, 1.29, 1.64, 1.95, 1.76, 1.66, 1.55, 1.1, 1.53, 2.27, 3.27, 4.33, 4.42, 3.7, 3.42, 2.99, 2.16, 2.11, 2.22, 2.47, 1.81, 1.58, 1.43, 1.4, 1.15, 1.05, 0.82, 1.0, 1.06, 0.65, 0.54, 0.4, 0.51, 0.41, 0.27, 0.41, 0.39, 0.35, 0.25, 0.35, 0.37, 0.62, 1.29, 1.0, 0.78, 0.57, 0.82, 1.56, 2.04, 2.19, 2.08, 1.84, 1.15, 1.25, 1.29, 1.3, 0.91, 0.83, 0.29, 0.25, 0.25, 0.31, 0.36, 0.49, 0.44, 0.72, 0.58, 0.85, 0.99, 1.2, 1.36, 1.97, 2.01, 3.44, 2.65, 2.4, 2.65, 2.17, 2.16, 1.97, 2.54, 3.44, 2.82, 2.61, 2.22, 1.77, 1.51, 1.53, 1.34, 1.23, 1.45, 1.63, 2.11, 1.95, 1.46, 1.53, 1.64, 1.83, 2.59, 3.25, 4.55, 4.76, 4.58, 4.28, 4.0, 3.91, 3.51, 3.07, 2.3, 2.3, 1.68, 1.08, 0.95, 1.92, 2.74, 2.88, 2.63, 3.19, 4.39, 5.05, 5.18, 4.5, 5.19, 5.34, 4.24, 3.2, 3.54, 4.37, 4.39, 4.04, 3.15, 2.7, 2.28, 2.02, 1.88, 2.5, 2.59, 2.33, 2.29, 3.1, 2.26, 1.97, 2.09, 2.27, 2.45, 2.65, 3.42, 3.09, 3.0, 3.21, 2.95, 3.14, 3.93, 4.49, 5.52, 6.91, 6.58, 6.33, 5.04, 4.85, 5.18, 4.58, 4.45, 3.79, 3.7, 3.58, 3.57, 2.8, 2.15, 1.71, 1.72, 1.89, 2.35, 2.22, 2.01, 2.06, 1.63, 1.64, 2.25, 3.15, 4.09, 4.29, 2.99, 2.45, 2.31, 2.04, 1.8, 1.76, 2.0, null, 1.52, 2.2, 1.92, 1.39, 1.42, 1.2, 1.15, 1.18, 1.04, 0.97, 0.92, 0.99, 1.51, 1.37, 1.29, 1.37, 1.18, 1.19, 1.41, 1.39, 1.69, 2.43, 3.88, 4.28, 3.29, 2.55, 1.85, 2.08, 2.25, 2.66, 2.5, 2.3, 2.18, 2.16, 1.96, 1.68, 1.41, 1.69, 1.88, 1.62, 1.51, 1.23, 1.78, 1.94, 2.37, 2.27, 2.3, 2.4, 2.45, 2.88, 2.84, 3.42, 2.63, 2.05, 1.91, 1.84, 1.96, 1.86, 1.74, 1.57, 1.83, 1.82, 1.71, 1.71, 1.75, 1.93, 2.52, 3.28, 2.69, 3.14, 3.4, 3.05, 3.16, 2.85, 2.85, 3.12, 3.6, 3.46, 3.18, 2.87, 2.75, 2.18, 1.94, 2.19, 1.84, 1.9, 1.89, 1.76, 1.75, 2.05, 2.58, 2.0, 2.45, 2.29, 2.49, 2.66, 2.61, 2.51, 2.49, 2.35, 2.25, 2.44, 2.58, 3.4, 3.9, 3.23, 3.28, 3.69, 3.2, 3.22, 2.87, 2.76, 2.67, 3.16, 3.82, 4.43, 4.19], "mc05": [3.5, 3.3, 3.73, 3.97, 3.84, 3.7, 3.32, 2.97, 3.05, 3.03, 3.2, 3.43, 3.46, 3.65, 3.99, 4.0, 3.6, 3.59, 3.63, 3.82, 3.73, 3.72, 4.15, 4.21, 3.74, 3.11, 2.98, 2.66, 2.21, 2.32, 2.34, 2.02, 1.85, 1.55, 1.48, 1.63, 1.72, 2.16, 2.06, 1.78, 2.12, 1.75, 1.91, 2.0, 1.91, 2.12, 1.97, 2.02, 1.93, 2.01, 2.35, 2.35, 2.15, 2.03, 2.34, 2.56, 2.34, 2.38, 2.34, 2.11, 1.88, 1.69, 1.63, 1.61, 1.2, 0.62, 0.18, -0.45, -0.09, 0.13, 0.1, -0.18, 0.21, 1.13, 0.99, 0.69, 0.8, 0.66, 0.46, 0.59, 0.91, 0.78, 0.58, 0.56, 0.65, 0.9, 1.67, 1.84, 1.29, 1.35, 1.44, 1.46, 1.51, 1.48, 0.99, 0.77, 0.57, 0.44, 0.78, 0.99, 1.07, 1.42, 1.32, 1.16, 0.71, 0.25, 0.95, 1.34, 2.32, 3.71, 3.92, 3.22, 2.73, 2.09, 1.59, 1.52, 1.38, 1.24, 0.41, 0.2, 0.14, 0.08, -0.2, -0.38, -0.53, -0.1, 0.14, -0.56, -0.77, -0.81, -0.76, -1.13, -0.99, -0.63, -0.87, -1.05, -1.08, -0.72, -0.73, -0.49, 0.46, 0.61, 0.21, -0.28, 0.04, 0.98, 1.49, 1.49, 1.45, 1.25, 0.44, 0.36, 0.59, 0.55, 0.0, -0.05, -0.48, -0.93, -0.92, -0.65, -0.25, -0.66, -0.59, -0.42, -0.64, -0.39, -0.17, 0.16, 0.34, 0.82, 0.91, 1.17, 0.75, 0.74, 1.02, 0.62, 1.06, 0.94, 1.17, 2.24, 1.9, 1.71, 1.39, 1.07, 0.91, 0.83, 0.77, 0.48, 0.65, 0.95, 1.51, 1.47, 1.16, 1.13, 1.25, 1.63, 2.23, 2.85, 3.85, 4.0, 3.93, 3.67, 3.59, 3.46, 3.03, 2.32, 2.11, 1.9, 1.36, 0.55, 0.31, 1.18, 2.28, 2.66, 2.63, 3.05, 4.08, 4.85, 4.93, 4.47, 5.04, 5.01, 3.92, 2.98, 3.05, 4.09, 4.03, 3.65, 2.86, 2.36, 1.96, 1.55, 1.28, 1.91, 2.11, 1.78, 1.59, 1.78, 1.37, 1.37, 1.39, 1.49, 1.84, 1.99, 1.94, 1.95, 2.11, 2.48, 2.39, 2.53, 3.97, 3.55, 4.78, 6.01, 5.11, 4.37, 3.44, 3.51, 3.62, 3.44, 2.83, 2.29, 2.28, 2.22, 2.36, 2.01, 1.46, 1.09, 0.82, 1.01, 1.21, 0.95, 0.87, 0.35, 0.12, 0.14, 0.01, 0.43, 1.08, 1.59, 0.78, 0.23, 0.34, 0.65, 0.46, 0.44, 0.55, 0.13, 0.13, 1.13, 0.69, 0.29, 0.15, -0.09, 0.02, -0.04, -0.16, -0.06, -0.06, 0.09, 0.45, 0.36, 0.13, 0.06, 0.25, 0.31, 0.43, 0.55, 0.89, 1.51, 2.71, 3.19, 2.7, 1.67, 1.15, 1.52, 1.61, 2.07, 1.99, 1.75, 1.62, 1.54, 1.35, 1.02, 0.92, 0.83, 1.13, 0.77, 0.64, 0.79, 1.53, 1.71, 1.9, 1.88, 1.89, 1.78, 2.01, 2.03, 1.88, 2.31, 1.51, 1.16, 0.93, 0.86, 0.74, 0.72, 0.48, 0.75, 0.8, 0.63, 0.68, 0.73, 0.55, 0.55, 1.07, 1.64, 1.35, 1.92, 2.17, 2.24, 2.28, 1.86, 1.9, 2.37, 2.51, 2.01, 1.68, 1.69, 1.83, 1.33, 1.3, 1.48, 1.2, 1.36, 1.2, 1.03, 1.27, 1.62, 1.86, 1.57, 1.51, 1.29, 1.52, 1.83, 1.83, 1.98, 1.97, 1.76, 1.59, 1.73, 1.9, 2.49, 3.17, 2.67, 2.29, 2.98, 2.38, 2.47, 2.32, 2.02, 2.15, 2.69, 3.47, 3.8, 3.56], "mc50": [4.12, 3.95, 4.4, 4.58, 4.44, 4.25, 3.91, 3.58, 3.72, 3.68, 3.79, 3.97, 4.03, 4.28, 4.59, 4.62, 4.26, 4.17, 4.23, 4.43, 4.36, 4.29, 4.73, 4.77, 4.4, 3.78, 3.63, 3.28, 2.9, 2.92, 2.93, 2.6, 2.41, 2.11, 2.02, 2.2, 2.35, 2.84, 2.71, 2.45, 2.68, 2.33, 2.5, 2.54, 2.5, 2.75, 2.66, 2.69, 2.61, 2.67, 2.94, 3.01, 2.81, 2.67, 2.93, 3.12, 2.9, 2.98, 2.99, 2.78, 2.55, 2.29, 2.23, 2.23, 1.84, 1.28, 0.87, 0.34, 0.61, 0.82, 0.77, 0.59, 0.93, 1.76, 1.62, 1.41, 1.49, 1.32, 1.09, 1.21, 1.57, 1.4, 1.14, 1.18, 1.31, 1.51, 2.27, 2.45, 1.93, 1.98, 2.09, 2.06, 2.13, 2.1, 1.61, 1.47, 1.33, 1.2, 1.4, 1.58, 1.67, 2.01, 1.93, 1.85, 1.38, 0.91, 1.54, 1.89, 2.91, 4.29, 4.48, 3.77, 3.32, 2.69, 2.18, 2.07, 1.94, 1.85, 1.09, 0.88, 0.86, 0.79, 0.58, 0.38, 0.25, 0.64, 0.91, 0.21, -0.04, -0.02, 0.02, -0.26, -0.21, 0.12, -0.08, -0.18, -0.25, 0.09, 0.09, 0.33, 1.17, 1.24, 0.95, 0.49, 0.74, 1.66, 2.07, 2.11, 2.1, 1.88, 1.11, 0.95, 1.17, 1.18, 0.75, 0.7, 0.26, -0.09, -0.1, 0.1, 0.49, 0.16, 0.23, 0.37, 0.17, 0.38, 0.57, 0.87, 1.01, 1.5, 1.57, 1.78, 1.42, 1.38, 1.7, 1.32, 1.78, 1.66, 1.89, 3.13, 2.75, 2.45, 2.06, 1.77, 1.61, 1.56, 1.44, 1.24, 1.43, 1.63, 2.2, 2.12, 1.76, 1.74, 1.87, 2.21, 2.84, 3.7, 4.73, 4.74, 4.62, 4.36, 4.16, 4.11, 3.62, 2.98, 2.76, 2.53, 1.94, 1.15, 0.97, 1.8, 2.86, 3.29, 3.26, 3.67, 4.76, 5.48, 5.59, 5.07, 5.62, 5.61, 4.56, 3.62, 3.62, 4.72, 4.65, 4.25, 3.49, 3.04, 2.62, 2.19, 1.94, 2.49, 2.68, 2.37, 2.27, 2.45, 1.98, 1.98, 1.96, 2.07, 2.39, 2.59, 2.54, 2.55, 2.72, 3.08, 3.05, 3.38, 5.02, 4.41, 6.08, 6.9, 5.92, 5.15, 4.07, 4.09, 4.23, 4.0, 3.5, 2.88, 2.86, 2.76, 2.93, 2.59, 2.09, 1.7, 1.46, 1.63, 1.82, 1.6, 1.58, 1.08, 0.74, 0.79, 0.78, 1.18, 1.78, 2.51, 1.52, 0.96, 1.14, 1.45, 1.24, 1.18, 1.28, 0.98, 0.97, 2.1, 1.54, 1.06, 0.91, 0.66, 0.72, 0.67, 0.54, 0.61, 0.65, 0.76, 1.12, 1.05, 0.82, 0.75, 0.96, 0.96, 1.06, 1.16, 1.55, 2.11, 3.49, 3.89, 3.36, 2.36, 1.82, 2.17, 2.25, 2.68, 2.55, 2.38, 2.26, 2.19, 1.96, 1.67, 1.55, 1.55, 1.71, 1.36, 1.26, 1.43, 2.17, 2.33, 2.53, 2.5, 2.52, 2.36, 2.56, 2.63, 2.51, 2.96, 2.17, 1.78, 1.59, 1.53, 1.46, 1.46, 1.25, 1.37, 1.44, 1.25, 1.33, 1.4, 1.23, 1.24, 1.89, 2.41, 1.99, 2.51, 2.78, 2.83, 2.91, 2.45, 2.5, 2.96, 3.07, 2.56, 2.3, 2.29, 2.43, 1.89, 1.89, 2.1, 1.81, 1.93, 1.81, 1.64, 1.89, 2.21, 2.45, 2.13, 2.11, 1.92, 2.13, 2.4, 2.43, 2.61, 2.61, 2.36, 2.23, 2.31, 2.52, 3.25, 3.85, 3.33, 3.09, 3.85, 3.16, 3.11, 3.04, 2.73, 2.91, 3.48, 4.32, 4.58, 4.3], "mc95": [4.7, 4.53, 4.98, 5.21, 4.98, 4.79, 4.52, 4.22, 4.29, 4.28, 4.41, 4.61, 4.66, 4.9, 5.24, 5.31, 4.89, 4.82, 4.83, 5.01, 4.92, 4.92, 5.51, 5.51, 5.0, 4.42, 4.24, 3.91, 3.48, 3.59, 3.55, 3.16, 2.99, 2.72, 2.64, 2.83, 3.01, 3.48, 3.31, 3.02, 3.31, 2.91, 3.09, 3.11, 3.12, 3.33, 3.23, 3.22, 3.17, 3.29, 3.6, 3.64, 3.41, 3.31, 3.58, 3.76, 3.53, 3.62, 3.63, 3.42, 3.15, 2.94, 2.88, 2.92, 2.48, 1.92, 1.58, 1.04, 1.35, 1.55, 1.49, 1.36, 1.69, 2.41, 2.29, 2.05, 2.07, 1.94, 1.74, 1.84, 2.19, 2.08, 1.86, 1.84, 1.92, 2.13, 2.85, 3.08, 2.55, 2.59, 2.72, 2.68, 2.76, 2.68, 2.18, 2.1, 2.0, 1.88, 2.03, 2.18, 2.24, 2.59, 2.51, 2.46, 1.98, 1.56, 2.19, 2.54, 3.49, 4.89, 5.05, 4.35, 3.93, 3.3, 2.87, 2.76, 2.6, 2.45, 1.76, 1.62, 1.58, 1.53, 1.34, 1.16, 1.06, 1.44, 1.68, 0.99, 0.82, 0.86, 0.88, 0.6, 0.62, 0.96, 0.81, 0.64, 0.56, 0.91, 0.89, 1.12, 1.91, 1.89, 1.58, 1.2, 1.44, 2.25, 2.67, 2.69, 2.65, 2.52, 1.76, 1.63, 1.82, 1.88, 1.47, 1.38, 0.98, 0.68, 0.68, 0.87, 1.19, 0.89, 0.97, 1.15, 0.99, 1.19, 1.36, 1.66, 1.76, 2.14, 2.21, 2.44, 2.12, 2.06, 2.34, 1.99, 2.45, 2.31, 2.63, 3.98, 3.45, 3.14, 2.68, 2.41, 2.26, 2.2, 2.09, 1.96, 2.13, 2.29, 2.83, 2.71, 2.36, 2.38, 2.47, 2.84, 3.43, 4.56, 5.67, 5.48, 5.26, 4.98, 4.77, 4.73, 4.19, 3.57, 3.33, 3.16, 2.63, 1.89, 1.65, 2.44, 3.5, 3.93, 3.85, 4.29, 5.44, 6.1, 6.22, 5.69, 6.25, 6.25, 5.26, 4.28, 4.31, 5.31, 5.2, 4.91, 4.06, 3.64, 3.24, 2.85, 2.57, 3.14, 3.26, 2.98, 2.99, 3.11, 2.55, 2.55, 2.55, 2.71, 3.0, 3.18, 3.11, 3.16, 3.38, 3.67, 3.63, 4.3, 6.04, 5.17, 7.43, 7.85, 6.71, 5.88, 4.79, 4.73, 4.85, 4.58, 4.09, 3.48, 3.45, 3.32, 3.52, 3.18, 2.7, 2.39, 2.12, 2.26, 2.41, 2.25, 2.19, 1.73, 1.41, 1.51, 1.57, 1.96, 2.5, 3.44, 2.31, 1.68, 1.92, 2.19, 2.0, 1.87, 2.0, 1.7, 1.68, 2.99, 2.39, 1.94, 1.79, 1.49, 1.54, 1.46, 1.22, 1.28, 1.3, 1.4, 1.74, 1.69, 1.53, 1.41, 1.58, 1.68, 1.8, 1.79, 2.1, 2.68, 4.33, 4.67, 4.06, 3.03, 2.53, 2.85, 2.91, 3.22, 3.18, 3.05, 2.9, 2.8, 2.6, 2.34, 2.17, 2.17, 2.37, 2.04, 1.92, 2.08, 2.77, 2.94, 3.15, 3.15, 3.13, 3.02, 3.2, 3.25, 3.14, 3.65, 2.8, 2.47, 2.3, 2.24, 2.17, 2.1, 1.84, 2.02, 2.11, 1.92, 1.94, 2.09, 1.97, 2.0, 2.7, 3.1, 2.68, 3.15, 3.41, 3.43, 3.47, 3.09, 3.14, 3.5, 3.61, 3.13, 2.89, 2.86, 2.99, 2.53, 2.51, 2.72, 2.42, 2.53, 2.41, 2.25, 2.46, 2.82, 3.01, 2.77, 2.81, 2.62, 2.73, 3.03, 3.04, 3.2, 3.18, 2.95, 2.81, 2.95, 3.16, 3.97, 4.6, 3.99, 3.86, 4.68, 3.86, 3.74, 3.65, 3.34, 3.64, 4.23, 5.15, 5.29, 5.03], "M1": [null, null, null, null, null, null, null, null, null, null, null, null, 4.01, 4.26, 4.58, 4.61, 4.23, 4.16, 4.23, 4.39, 4.29, 4.22, 4.73, 4.81, 4.41, 3.77, 3.63, 3.26, 2.85, 2.87, 2.87, 2.5, 2.34, 2.03, 1.94, 2.12, 2.27, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, 2.78, 2.64, 2.91, 3.11, 2.85, 2.9, 2.91, 2.72, 2.43, 2.2, 2.15, 2.14, 1.67, 1.03, 0.57, -0.1, 0.32, 0.58, 0.52, 0.27, 0.71, 1.63, 1.48, 1.18, 1.25, 1.15, 0.91, 1.01, 1.38, 1.22, 0.92, 0.93, 1.08, 1.29, 2.15, 2.33, 1.74, 1.8, 1.93, 1.91, 1.99, 1.91, 1.39, 1.19, 1.04, 0.9, 1.19, 1.37, 1.48, 1.82, 1.76, 1.67, 1.16, 0.61, 1.35, 1.74, 2.85, 4.3, 4.5, 3.75, 3.26, 2.57, 2.02, 1.96, 1.8, 1.7, 0.81, 0.64, 0.6, 0.51, 0.29, 0.07, -0.09, 0.4, 0.61, -0.24, -0.51, -0.51, -0.41, -0.78, -0.72, -0.3, -0.54, -0.69, -0.75, -0.35, -0.34, -0.02, 0.99, 1.01, 0.57, 0.03, 0.37, 1.42, 1.91, 1.96, 1.98, 1.74, 0.77, 0.66, 0.95, 0.94, 0.43, 0.32, -0.22, -0.68, -0.65, -0.35, 0.07, -0.29, -0.15, 0.02, -0.25, 0.05, 0.3, 0.62, 0.8, 1.28, 1.36, 1.56, 1.21, 1.18, 1.52, 1.13, 1.6, 1.49, 1.72, 3.03, 2.69, 2.32, 1.89, 1.57, 1.39, 1.33, 1.21, 0.95, 1.18, 1.4, 2.02, 1.96, 1.54, 1.53, 1.63, 2.0, 2.72, 3.55, 4.69, 4.82, 4.61, 4.36, 4.14, 4.07, 3.58, 2.83, 2.61, 2.4, 1.77, 0.87, 0.64, 1.66, 2.85, 3.3, 3.18, 3.63, 4.81, 5.5, 5.58, 5.06, 5.71, 5.66, 4.53, 3.53, 3.58, 4.76, 4.67, 4.23, 3.42, 2.94, 2.49, 2.06, 1.79, 2.42, 2.63, 2.29, 2.12, 2.33, 1.87, 1.84, 1.82, 1.94, 2.32, 2.51, 2.43, 2.39, 2.58, 2.99, 2.95, 3.19, 4.89, 4.38, 5.94, 6.99, 5.97, 5.12, 4.03, 4.05, 4.18, 4.01, 3.44, 2.82, 2.83, 2.66, 2.83, 2.45, 1.9, 1.43, 1.15, 1.39, 1.64, 1.33, 1.28, 0.74, 0.33, 0.41, 0.4, 0.97, 1.6, 2.35, 1.35, 0.68, 0.83, 1.22, 1.06, 0.96, 1.05, 0.69, 0.66, 1.87, 1.37, 0.8, 0.62, 0.31, 0.4, 0.31, 0.15, 0.22, 0.25, 0.41, 0.83, 0.72, 0.42, 0.39, 0.6, 0.63, 0.77, 0.87, 1.28, 1.93, 3.32, 3.82, 3.25, 2.12, 1.57, 2.03, 2.1, 2.56, null, null, null, null, null, 1.43, 1.33, 1.31, 1.51, 1.12, 0.95, 1.25, 2.02, 2.19, 2.4, 2.37, 2.41, 2.28, 2.52, 2.57, 2.39, 2.9, 2.07, 1.66, 1.46, 1.37, 1.26, 1.25, 0.99, 1.19, 1.25, 1.06, 1.12, 1.17, 0.99, 1.0, 1.65, 2.28, 1.84, 2.38, 2.71, 2.77, 2.81, 2.35, 2.39, 2.84, 2.97, 2.44, 2.16, 2.19, 2.34, 1.76, 1.75, 1.97, 1.65, 1.82, 1.67, 1.45, 1.7, 2.11, 2.4, 2.06, 2.0, 1.78, 2.0, 2.35, 2.37, 2.59, 2.55, 2.28, 2.14, 2.26, 2.42, 3.14, 3.83, 3.32, 2.98, 3.8, 3.15, 3.06, 2.97, 2.63, 2.77, 3.34, 4.27, 4.56, 4.3], "M1b": [null, null, null, null, null, null, null, null, null, null, null, null, 4.03, 4.33, 4.68, 4.74, 4.43, 4.36, 4.43, 4.63, 4.65, 4.66, 4.94, 4.92, 4.54, 3.95, 3.74, 3.36, 2.94, 2.91, 2.89, 2.52, 2.35, 2.03, 1.93, 2.11, 2.25, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, 2.76, 2.62, 2.9, 3.1, 2.84, 2.9, 2.9, 2.71, 2.43, 2.19, 2.14, 2.13, 1.66, 1.01, 0.54, -0.12, 0.28, 0.53, 0.48, 0.23, 0.67, 1.61, 1.45, 1.17, 1.25, 1.09, 0.85, 0.98, 1.36, 1.2, 0.88, 0.88, 1.03, 1.27, 2.14, 2.31, 1.72, 1.79, 1.92, 1.9, 1.99, 1.91, 1.38, 1.17, 1.0, 0.86, 1.16, 1.35, 1.46, 1.82, 1.74, 1.64, 1.23, 0.91, 1.52, 1.86, 2.86, 4.25, 4.46, 3.76, 3.28, 2.63, 2.13, 2.05, 1.92, 1.84, 1.07, 0.92, 0.9, 0.83, 0.66, 0.48, 0.35, 0.72, 0.9, 0.25, 0.04, 0.04, 0.11, -0.18, -0.14, 0.16, -0.02, -0.15, -0.19, 0.12, 0.1, 0.35, 1.16, 1.22, 0.9, 0.43, 0.7, 1.55, 1.99, 2.03, 2.04, 1.85, 1.05, 0.95, 1.18, 1.17, 0.74, 0.66, 0.31, 0.19, 0.22, 0.41, 0.71, 0.44, 0.54, 0.65, 0.48, 0.67, 0.83, 1.07, 1.2, 1.6, 1.64, 1.83, 1.55, 1.54, 1.78, 1.47, 1.84, 1.74, 1.95, 3.11, 2.7, 2.39, 2.03, 1.78, 1.65, 1.61, 1.51, 1.32, 1.5, 1.65, 2.17, 2.1, 1.76, 1.77, 1.84, 2.15, 2.75, 3.58, 4.62, 4.67, 4.49, 4.24, 4.07, 4.01, 3.53, 2.87, 2.66, 2.47, 1.96, 1.28, 1.11, 1.85, 2.85, 3.25, 3.17, 3.57, 4.67, 5.41, 5.52, 5.04, 5.66, 5.62, 4.56, 3.63, 3.64, 4.68, 4.6, 4.22, 3.47, 3.03, 2.64, 2.28, 2.05, 2.53, 2.71, 2.42, 2.32, 2.46, 2.06, 2.04, 2.03, 2.15, 2.44, 2.59, 2.53, 2.51, 2.66, 2.99, 2.96, 3.25, 4.92, 4.27, 6.02, 6.98, 5.85, 4.98, 3.89, 3.95, 4.12, 3.93, 3.42, 2.88, 2.87, 2.72, 2.85, 2.54, 2.09, 1.71, 1.49, 1.67, 1.86, 1.63, 1.58, 1.21, 0.9, 0.95, 0.95, 1.37, 1.84, 2.42, 1.74, 1.21, 1.27, 1.56, 1.47, 1.38, 1.43, 1.18, 1.15, 2.03, 1.74, 1.29, 1.14, 0.91, 0.95, 0.9, 0.78, 0.81, 0.84, 0.94, 1.24, 1.16, 0.95, 0.94, 1.08, 1.1, 1.2, 1.28, 1.58, 2.09, 3.25, 3.79, 3.29, 2.38, 1.94, 2.25, 2.3, 2.67, null, null, null, null, null, 1.78, 1.69, 1.67, 1.83, 1.54, 1.4, 1.62, 2.23, 2.4, 2.59, 2.59, 2.63, 2.51, 2.69, 2.73, 2.59, 3.03, 2.38, 2.03, 1.85, 1.77, 1.68, 1.68, 1.47, 1.6, 1.65, 1.5, 1.53, 1.56, 1.44, 1.45, 1.95, 2.51, 2.17, 2.58, 2.85, 2.89, 2.92, 2.52, 2.52, 2.9, 3.02, 2.59, 2.36, 2.38, 2.5, 2.04, 2.02, 2.19, 1.95, 2.08, 1.95, 1.76, 1.96, 2.29, 2.51, 2.23, 2.18, 2.02, 2.2, 2.5, 2.53, 2.7, 2.65, 2.45, 2.35, 2.44, 2.58, 3.21, 3.9, 3.48, 3.18, 3.94, 3.38, 3.22, 3.12, 2.82, 2.94, 3.5, 4.38, 4.66, 4.4], "ML": [null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, 4.85, 4.22, 4.0, 3.53, 3.12, 3.05, 2.94, 2.62, 2.48, 2.15, 2.06, 2.18, 2.3, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, 1.72, 1.1, 0.65, -0.02, 0.39, 0.64, 0.6, 0.34, 0.77, 1.78, 1.56, 1.41, 1.65, 1.33, 1.0, 1.18, 1.73, 1.69, 1.44, 1.4, 1.44, 1.88, 2.77, 2.82, 2.12, 2.15, 2.26, 2.26, 2.36, 2.29, 1.72, 1.47, 1.23, 1.04, 1.34, 1.55, 1.78, 2.28, 2.22, 2.07, 1.42, 1.01, 1.56, 2.03, 3.19, 4.57, 4.6, 3.83, 3.45, 2.87, 2.39, 2.29, 2.19, 2.15, 1.42, 1.33, 1.29, 1.19, 0.98, 0.81, 0.67, 1.06, 1.18, 0.48, 0.26, 0.24, 0.3, -0.04, -0.04, 0.19, -0.14, -0.33, -0.4, -0.1, -0.1, 0.1, 0.91, 0.97, 0.63, 0.16, 0.44, 1.26, 1.67, 1.75, 1.86, 1.62, 0.83, 0.75, 1.09, 1.11, 0.7, 0.65, 0.3, 0.21, 0.26, 0.46, 0.74, 0.48, 0.68, 0.81, 0.65, 0.85, 0.99, 1.19, 1.29, 1.7, 1.71, 2.0, 1.77, 1.82, 2.0, 1.68, 2.22, 1.92, 2.4, 3.56, 3.26, 2.82, 2.33, 1.91, 1.74, 1.67, 1.55, 1.37, 1.68, 1.79, 2.33, 2.08, 1.64, 1.62, 1.72, 2.16, 2.7, 3.48, 4.54, 4.65, 4.57, 4.34, 4.18, 4.02, 3.57, 3.02, 2.75, 2.64, 2.01, 1.21, 1.06, 1.91, 2.99, 3.35, 3.15, 3.59, 4.77, 5.77, 5.71, 5.13, 5.67, 5.6, 4.43, 3.5, 3.6, 4.68, 4.52, 4.18, 3.47, 3.05, 2.73, 2.26, 2.04, 2.69, 2.88, 2.44, 2.5, 2.61, 2.08, 2.03, 2.0, 2.21, 2.55, 2.68, 2.56, 2.57, 2.69, 3.11, 3.04, 3.44, 4.7, 4.06, 6.09, 7.12, 6.08, 5.28, 4.15, 4.33, 4.42, 4.17, 3.56, 3.53, 3.37, 3.23, 3.39, 2.95, 2.47, 2.04, 1.86, 1.67, 1.73, 1.53, 1.62, 1.2, 0.93, 1.08, 1.14, 1.55, 2.14, 3.04, 2.04, 1.45, 1.7, 1.89, 1.54, 1.59, 1.59, 1.3, 1.28, 2.25, 1.75, 1.23, 1.01, 0.7, 0.75, 0.63, 0.49, 0.53, 0.59, 0.71, 1.04, 0.96, 0.77, 0.83, 0.93, 0.95, 1.05, 1.14, 1.47, 2.14, 3.6, 4.05, 3.42, 2.46, 2.08, 2.48, 2.48, 2.79, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, 2.7, 2.9, 2.9, 2.96, 3.54, 2.63, 2.25, 2.04, 1.95, 1.92, 1.89, 1.69, 1.83, 1.83, 1.62, 1.59, 1.65, 1.5, 1.54, 2.08, 2.59, 2.2, 2.8, 2.84, 2.87, 2.85, 2.54, 2.62, 2.97, 3.15, 2.9, 2.63, 2.48, 2.58, 2.03, 1.96, 2.21, 2.08, 2.4, 2.18, 1.8, 2.08, 2.43, 2.72, 2.38, 2.32, 2.14, 2.36, 2.67, 2.55, 2.72, 2.8, 2.55, 2.39, 2.47, 2.72, 3.6, 4.17, 3.6, 3.37, 4.01, 3.36, 3.22, 3.13, 2.79, 2.86, 3.39, 4.02, 4.57, 4.37], "M5": [null, null, null, null, null, null, null, null, null, null, null, null, 3.98, 4.13, 4.38, 4.41, 4.04, 3.99, 4.06, 4.23, 4.13, 4.0, 4.57, 4.69, 4.34, 3.68, 3.55, 3.23, 2.85, 2.87, 2.89, 2.58, 2.45, 2.23, 2.13, 2.28, 2.39, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, 2.8, 2.69, 2.93, 3.14, 2.91, 2.94, 2.96, 2.77, 2.54, 2.33, 2.3, 2.29, 1.91, 1.37, 1.0, 0.5, 0.83, 1.02, 0.98, 0.78, 1.11, 1.86, 1.77, 1.47, 1.63, 1.57, 1.3, 1.36, 1.68, 1.64, 1.37, 1.42, 1.5, 1.64, 2.44, 2.57, 2.09, 2.12, 2.28, 2.22, 2.3, 2.22, 1.8, 1.6, 1.46, 1.31, 1.51, 1.67, 1.78, 2.09, 2.09, 1.98, 1.52, 1.09, 1.69, 2.04, 3.02, 4.29, 4.48, 3.7, 3.24, 2.66, 2.23, 2.16, 2.03, 1.94, 1.28, 1.05, 1.05, 0.96, 0.78, 0.63, 0.51, 0.88, 1.06, 0.41, 0.21, 0.21, 0.37, 0.11, 0.17, 0.51, 0.38, 0.26, 0.2, 0.53, 0.52, 0.74, 1.43, 1.41, 1.16, 0.82, 1.01, 1.88, 2.21, 2.26, 2.25, 2.02, 1.21, 1.1, 1.35, 1.41, 0.97, 0.89, 0.52, 0.2, 0.22, 0.43, 0.79, 0.63, 0.58, 0.69, 0.5, 0.76, 0.91, 1.14, 1.24, 1.64, 1.77, 1.92, 1.72, 1.58, 1.96, 1.62, 2.01, 1.98, 2.06, 3.46, 3.21, 2.77, 2.34, 2.06, 1.86, 1.81, 1.71, 1.5, 1.67, 1.9, 2.41, 2.38, 1.98, 1.98, 2.08, 2.4, 3.07, 3.66, 5.17, 5.12, 4.77, 4.52, 4.21, 4.12, 3.64, 3.02, 2.82, 2.67, 2.14, 1.4, 1.2, 2.04, 3.02, 3.39, 3.27, 3.65, 4.68, 5.33, 5.41, 4.89, 5.5, 5.42, 4.33, 3.39, 3.43, 4.66, 4.58, 4.15, 3.44, 2.98, 2.6, 2.22, 1.98, 2.52, 2.73, 2.45, 2.23, 2.66, 2.14, 2.05, 2.03, 2.12, 2.53, 2.68, 2.59, 2.57, 2.78, 3.13, 3.1, 3.29, 5.22, 4.89, 6.12, 7.51, 6.31, 5.44, 4.2, 4.07, 4.27, 4.11, 3.58, 3.0, 2.99, 2.85, 2.98, 2.76, 2.24, 1.85, 1.64, 1.86, 2.06, 1.79, 1.81, 1.46, 1.01, 1.12, 1.13, 1.52, 2.02, 2.65, 2.07, 1.33, 1.4, 1.9, 1.76, 1.58, 1.67, 1.48, 1.4, 2.36, 2.21, 1.55, 1.44, 1.16, 1.16, 1.13, 0.96, 0.99, 1.05, 1.12, 1.45, 1.35, 1.15, 1.18, 1.26, 1.3, 1.43, 1.47, 1.78, 2.29, 3.42, 4.18, 3.54, 2.56, 2.05, 2.39, 2.45, 2.84, 2.85, null, null, null, null, 1.95, 1.79, 1.79, 1.96, 1.66, 1.45, 1.6, 2.24, 2.35, 2.51, 2.49, 2.52, 2.37, 2.62, 2.68, 2.51, 3.1, 2.45, 2.03, 1.9, 1.81, 1.73, 1.73, 1.5, 1.62, 1.75, 1.55, 1.59, 1.63, 1.53, 1.54, 2.03, 2.82, 2.36, 2.73, 3.06, 3.03, 3.04, 2.63, 2.64, 3.03, 3.12, 2.68, 2.45, 2.44, 2.59, 2.14, 2.12, 2.29, 2.04, 2.18, 2.06, 1.82, 1.98, 2.33, 2.56, 2.29, 2.21, 2.0, 2.16, 2.47, 2.48, 2.66, 2.63, 2.45, 2.34, 2.47, 2.59, 3.2, 4.1, 3.6, 3.25, 4.13, 3.57, 3.3, 3.22, 2.93, 3.0, 3.75, 4.49, 4.85, 4.53]};
+const MET = {"M1": {"RMSE": 0.62, "NSE": 0.75, "sesgo": -0.36}, "M1b": {"RMSE": 0.47, "NSE": 0.86, "sesgo": -0.16}, "ML": {"RMSE": 0.43, "NSE": 0.88, "sesgo": -0.07}, "MC": {"RMSE": 0.5, "NSE": 0.83, "sesgo": -0.13, "cob90": 0.84}, "M5": {"RMSE": 0.43, "NSE": 0.88, "sesgo": -0.02}};
+const HZE = {"Persistencia": [0.149, 0.256, 0.335, 0.388, 0.423, 0.451, 0.485], "M3 (M1 + correcci\u00f3n)": [0.128, 0.207, 0.279, 0.342, 0.388, 0.416, 0.435], "M1b + correcci\u00f3n": [0.132, 0.215, 0.274, 0.315, 0.352, 0.391, 0.434], "M4 (It\u00e1 Ibat\u00e9)": [0.088, 0.137, 0.204, 0.267, 0.323, 0.373, 0.412], "Ecuaci\u00f3n Lasso": [0.091, 0.123, 0.157, 0.219, 0.287, 0.35, 0.404], "LightGBM": [0.076, 0.098, 0.12, 0.176, 0.239, 0.298, 0.353]};
+const PKS = {"anio": [2019, 2020, 2021, 2022, 2023, 2024, 2025, 2026], "obs": [5.45, 3.16, 4.71, 4.89, 7.05, 4.7, 3.87, 4.53], "mod": [4.88, 3.24, 4.66, 5.01, 7.16, 4.14, 3.23, 4.6]};
+const nf = new Intl.NumberFormat('es-AR');
+const fmt = (v,d=2)=> v.toLocaleString('es-AR',{minimumFractionDigits:d,maximumFractionDigits:d});
+const addDays=(s,n)=>{const d=new Date(s+'T12:00:00');d.setDate(d.getDate()+n);return d.toISOString().slice(0,10)};
+const dlabel=s=>{const [y,m,d]=s.split('-');return d+'/'+m};
+const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+
+const RD=(s,k)=>[s['r'+k]??s.ramp??3, s['d'+k]??s.dur??30];
+function expand(v){const o={...v};['It','Ig','Py'].forEach(k=>{if(o['r'+k]==null)o['r'+k]=v.ramp??3;if(o['d'+k]==null)o['d'+k]=v.dur??30});delete o.ramp;delete o.dur;return o}
+function serie(target, base, ramp, dur){
+  const out=[];
+  for(let k=1;k<=HZ;k++){
+    out.push((dur>=30 || k<=dur) ? base+(target-base)*Math.min(1,k/ramp)
+                                 : target+(base-target)*Math.min(1,(k-dur)/ramp));
+  }
+  return out;
+}
+function hq5(qt,qp){qt=Math.max(qt,1000);return M5A.n1.a+M5A.n1.b*Math.log(qt/1e4)+M5A.n1.c*qp/qt}
+// M5 en cascada: Itaipú + Iguazú → Yacyretá → Barranqueras (+ Paraguay)
+function simulate(s){
+  const QI=D.QI.slice(), QG=D.QG.slice(), QP=D.QP.slice();
+  const fi=serie(s.it,cur.it,...RD(s,'It')), fg=serie(s.ig,cur.ig,...RD(s,'Ig')), fp=serie(s.py,cur.py,...RD(s,'Py'));
+  QI[t0]=cur.it;
+  for(let k=0;k<HZ;k++){QI.push(fi[k]);QG.push(fg[k]);QP.push(fp[k]);}
+  const T=QI.length, n1=M5A.n1, n2=M5A.n2, Lg=M5A.lags;
+  // nivel 2: Yacyretá ← Itaipú + Iguazú (dos embalses lineales)
+  const [a1,b1]=cf(n2.K1), [a2,b2]=cf(n2.K2), O1=new Array(T), O2=new Array(T), Yh=new Array(T);
+  const I1=t=>QI[Math.max(0,t-Lg.Itaipu)], I2=t=>QG[Math.max(0,t-Lg.Iguazu)];
+  O1[0]=I1(0); O2[0]=I2(0);
+  for(let t=1;t<T;t++){O1[t]=a1*I1(t)+a1*I1(t-1)+b1*O1[t-1]; O2[t]=a2*I2(t)+a2*I2(t-1)+b2*O2[t-1];}
+  for(let t=0;t<T;t++) Yh[t]=O1[t]+n2.lam*O2[t]+n2.q;
+  // Yacyretá observado hasta el último dato; después, último observado + cambio simulado
+  const QYo=D.QY||[]; let iy=-1; for(let t=Math.min(t0,QYo.length-1);t>=0;t--) if(QYo[t]!=null){iy=t;break}
+  YOFF = iy>=0 ? QYo[iy]-Yh[iy] : 0;
+  const QY=new Array(T); for(let t=0;t<T;t++) QY[t]=(t<=iy&&QYo[t]!=null)?QYo[t]:Yh[t]+YOFF;
+  // nivel 1: Barranqueras ← Yacyretá (embalse lineal) + Paraguay
+  const [a3,b3]=cf(n1.K), O3=new Array(T), Qt=new Array(T), H=new Array(T), I3=t=>QY[Math.max(0,t-Lg.Yacyreta)];
+  O3[0]=I3(0); for(let t=1;t<T;t++) O3[t]=a3*I3(t)+a3*I3(t-1)+b3*O3[t-1];
+  for(let t=0;t<T;t++){Qt[t]=O3[t]+n1.mu*QP[t]+n1.q0; H[t]=hq5(Qt[t],QP[t]);}
+  const corr = D.H[t0]-H[t0];
+  const Hs=[], lo=[], hi=[];
+  for(let k=1;k<=HZ;k++){const h=H[t0+k]+corr, j=Math.min(k,14)-1; Hs.push(h); lo.push(h+M5A.BP05[j]); hi.push(h+M5A.BP95[j]);}
+  const eqQt = s.it + n2.lam*s.ig + n2.q + YOFF + n1.mu*s.py + n1.q0;
+  const Heq = hq5(eqQt, s.py)+corr;
+  return {Hs,lo,hi,corr,eqQt,Heq,QtMax:Math.max(...Qt.slice(t0)),QY:QY.slice(t0+1)};
+}
+// ---------- alerta temprana aguas arriba (Itaipú + Iguazú medidos hoy, sostenidos)
+// Corre M5 con los caudales medidos del día mantenidos constantes, con las dos calibraciones, y se queda con la más desfavorable.
+// Nivel: 0 normal · 1 vigilancia · 2 alerta (6,00 m) · 3 evacuación (6,50 m).
+function alertaAA(){
+  const M0=M5A, Y0=YOFF, out=[];
+  for(const [nom,P] of [['El Niño',M5N],['general',M5]]){
+    M5A=P;
+    const r=simulate(expand({it:cur.it,ig:cur.ig,py:cur.py,ramp:1,dur:30})), n1=P.n1, n2=P.n2;
+    const qDe=h=>1e4*Math.exp((h-r.corr-n1.a)/n1.b), py=n1.mu*cur.py+n1.q0;
+    const C=cur.it+n2.lam*cur.ig+n2.q+YOFF;           // aporte de Itaipú + Iguazú al caudal total de equilibrio
+    const pri=(a,u)=>{const k=a.findIndex(v=>v>=u);return k<0?null:k+1};
+    const pk=Math.max(...r.Hs);
+    const x={nom,Heq:r.Heq,eqQt:r.eqQt,corr:r.corr,C,CA:qDe(LV.alert)-py,CE:qDe(LV.evac)-py,
+      dA:pri(r.Hs,LV.alert),dAmin:pri(r.hi,LV.alert),dAmax:pri(r.lo,LV.alert),
+      dE:pri(r.Hs,LV.evac),dEmin:pri(r.hi,LV.evac),dEmax:pri(r.lo,LV.evac),
+      pico:pk,dPico:r.Hs.indexOf(pk)+1,dEst:pri(r.Hs,pk-0.05),sube:r.Hs[r.Hs.length-1]>r.Hs[r.Hs.length-2]+0.005};
+    x.Cb=cur.it+n2.lam*cur.ig+n2.q;                 // combinado sin el ajuste a Yacyretá medido
+    x.nSim=(x.Heq>=LV.evac||x.dE)?3:(x.Heq>=LV.alert||x.dA)?2:(x.Heq>=LV.alert-0.5||x.C>=0.9*x.CA||(x.dAmin&&x.dAmin<=7))?1:0;
+    x.nIdx=x.Cb>=x.CE?3:x.Cb>=x.CA?2:x.Cb>=0.9*x.CA?1:0;
+    x.nivel=Math.max(x.nSim,x.nIdx); x.viaje=VIAJE[P===M5N?'nino':'todos'].it;
+    out.push(x);
+  }
+  M5A=M0; YOFF=Y0;
+  const w=out.reduce((a,b)=>(b.nivel>a.nivel||(b.nivel===a.nivel&&(b.dA??99)<(a.dA??99)))?b:a);
+  return {nivel:w.nivel,peor:w,todas:out,fecha:D.fechas[t0],it:cur.it,ig:cur.ig,py:cur.py};
+}
+function htmlAlertaAA(a){
+  const nfm=v=>Math.round(v).toLocaleString('es-AR'), m=v=>v.toLocaleString('es-AR',{minimumFractionDigits:2,maximumFractionDigits:2});
+  const fd=k=>{const f=addDays(a.fecha,k);return f.slice(8,10)+'/'+f.slice(5,7)};
+  const x=a.peor, rango=(d,lo,hi)=>d==null?'más de 30 días':`${d} día${d==1?'':'s'} (${fd(d)})`+(lo!=null&&(lo!==d||hi!==d)?` [banda de error: ${hi==null?'desde '+lo+' días o más':'entre '+lo+' y '+hi+' días'}]`:'');
+  const q=`Itaipú ${nfm(a.it)} · Iguazú ${nfm(a.ig)} · Paraguay ${nfm(a.py)} m³/s`;
+  const idx=`Itaipú + Iguazú combinados: <b>${nfm(x.Cb)}</b> m³/s (${nfm(x.C)} ajustado a Yacyretá medido) · umbral de alerta ${nfm(x.CA)} · evacuación ${nfm(x.CE)} (${Math.round(100*Math.max(x.C,x.Cb)/x.CA)} % del umbral de alerta)`;
+  const pie=`Con los caudales medidos al ${fd(0)} sostenidos (calibración ${x.nom}, la más desfavorable). Más allá de 6 días es un escenario: depende de la lluvia que todavía no cayó.`;
+  const T=['Aguas arriba sin señal de alerta','Vigilancia aguas arriba','ALERTA para Barranqueras','EVACUACIÓN para Barranqueras'][a.nivel];
+  let cuerpo;
+  if(a.nivel>=2&&x.nSim<a.nivel){
+    cuerpo=`Itaipú + Iguazú combinados (${nfm(x.Cb)} m³/s) superan el umbral de ${a.nivel===3?'<b>evacuación</b>':'<b>alerta</b>'} con ${q}. El caudal medido en Yacyretá todavía no acompaña la suba, así que el modelo aún no lo confirma (equilibrio ${m(x.Heq)} m). Si los caudales se mantienen, la mitad del efecto llega a Barranqueras en unos <b>${fmt(x.viaje[0],1)} días (${fd(Math.round(x.viaje[0]))})</b> y el 95 % en unos ${fmt(x.viaje[1],1)} días (${fd(Math.round(x.viaje[1]))}). Seguir el caudal de Yacyretá en los próximos días.`;
+  } else if(a.nivel>=2){
+    cuerpo=`Con ${q}, la altura llegaría a <b>6,00 m (alerta)</b> en <b>${rango(x.dA,x.dAmin,x.dAmax)}</b>`+
+      (a.nivel===3?` y a <b>6,50 m (evacuación)</b> en <b>${rango(x.dE,x.dEmin,x.dEmax)}</b>`:(x.dEmin?` · en el extremo superior de la banda de error llegaría a la evacuación en ${x.dEmin} días`:''))+
+      `. `+(x.sube?`Sigue subiendo después de 30 días hacia ${m(x.Heq)} m (equilibrio).`:(x.dPico>=x.dEst+3?`Llegaría a unos <b>${m(x.pico)} m</b> hacia el ${fd(x.dEst)} (${x.dEst} días) y se mantendría mientras sigan esos caudales.`:`Pico estimado <b>${m(x.pico)} m</b> el ${fd(x.dPico)} (en ${x.dPico} días).`));
+  } else if(a.nivel===1){
+    cuerpo=`Los caudales se acercan al umbral. Si se mantienen (${q}) Barranqueras tendería a <b>${m(x.Heq)} m</b>`+
+      (x.dAmin&&x.dAmin<=7?`; en el extremo superior de la banda de error llegaría a la alerta en ${x.dAmin} días (${fd(x.dAmin)})`:'')+'.';
+  } else cuerpo=`${q}. Si se mantienen, Barranqueras tendería a ${m(x.Heq)} m.`;
+  return `<div class="aa n${a.nivel}"><b class="aat">${T}</b> ${cuerpo}<div class="aai">${idx}</div><div class="aap">${pie}</div></div>`;
+}
+// ---------- gráfico de los próximos 5 días (caudales medidos del día sostenidos; no depende de los controles)
+function drawCinco(svgId, tablaId, W){
+  const svg=document.getElementById(svgId); if(!svg) return; svg.innerHTML='';
+  W=W||760; const chico=W<500, H=chico?250:290, ml=chico?34:46, mr=chico?10:18, mt=chico?16:20, mb=chico?30:34, fs=chico?10:11.5;
+  svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
+  const r=simulate(expand({it:cur.it,ig:cur.ig,py:cur.py,ramp:1,dur:30}));
+  const f0=D.fechas[t0], h0=D.H[t0], nP=3, dd=s=>s.slice(8,10)+'/'+s.slice(5,7), m2=v=>v.toLocaleString('es-AR',{minimumFractionDigits:2,maximumFractionDigits:2});
+  const DS=['dom','lun','mar','mié','jue','vie','sáb'], dia=s=>DS[new Date(s+'T12:00:00').getDay()];
+  const fut=[1,2,3,4,5].map(k=>addDays(f0,k)), obsF=[...Array(nP)].map((_,i)=>D.fechas[t0-nP+i]).filter(Boolean);
+  const X0=obsF.length, nT=X0+1+5, X=i=>ml+(W-ml-mr)*(i+0.5)/nT, xf=k=>X(X0+k);   // k=0 hoy
+  const mlv=fut.map(f=>(typeof ML!=='undefined'?ML:[]).find(p=>p.f===f)), inv=fut.map(f=>(typeof INA!=='undefined'?INA:[]).find(p=>p.f===f));
+  const lo=r.lo.slice(0,5), hi=r.hi.slice(0,5), hs=r.Hs.slice(0,5);
+  const vals=[h0,...lo,...hi,...obsF.map((_,i)=>D.H[t0-nP+i]).filter(v=>v!=null),...mlv.filter(Boolean).flatMap(p=>[p.lo??p.m,p.hi??p.m]),...inv.filter(Boolean).map(p=>p.m)];
+  const vmax=Math.max(...vals), conNiv=vmax>=LV.alert-1;
+  let y0=Math.floor((Math.min(...vals)-0.2)*4)/4, y1=Math.ceil(((conNiv?Math.max(vmax,LV.evac):vmax)+0.2)*4)/4; if(y1-y0<1) y1=y0+1;
+  const Y=v=>mt+(H-mt-mb)*(1-(v-y0)/(y1-y0)), step=(y1-y0)>2.5?0.5:0.25;
+  for(let v=y0;v<=y1+1e-9;v+=step){el('line',{x1:ml,x2:W-mr,y1:Y(v),y2:Y(v),stroke:css('--grid')},svg);el('text',{x:ml-6,y:Y(v)+4,'text-anchor':'end','font-size':fs-1,fill:css('--ink2')},svg,m2(v))}
+  if(conNiv)[[LV.alert,'alerta 6,00','--warn'],[LV.evac,'evacuación 6,50','--crit']].forEach(([v,t,c])=>{if(v<=y1){el('line',{x1:ml,x2:W-mr,y1:Y(v),y2:Y(v),stroke:css(c),'stroke-width':1.3,'stroke-dasharray':'6 4'},svg);el('text',{x:ml+4,y:Y(v)-4,'font-size':fs-1,fill:css(c),'font-weight':600},svg,t)}});
+  // eje x
+  const todas=[...obsF,f0,...fut];
+  todas.forEach((f,i)=>{el('text',{x:X(i),y:H-mb+15,'text-anchor':'middle','font-size':fs-1,fill:css(i===X0?'--ink':'--ink2'),'font-weight':i===X0?700:400},svg,(chico?'':dia(f)+' ')+dd(f));
+    if(i>X0) el('text',{x:X(i),y:H-mb+27,'text-anchor':'middle','font-size':fs-2,fill:css('--ink2')},svg,'+'+(i-X0)+' d')});
+  el('line',{x1:X(X0),x2:X(X0),y1:mt,y2:H-mb,stroke:css('--ink2'),'stroke-dasharray':'2 3'},svg);
+  el('text',{x:X(X0)+4,y:mt+fs,'font-size':fs-1,fill:css('--ink2')},svg,'hoy');
+  // banda P5–P95
+  let d='M'+xf(0)+','+Y(h0); hi.forEach((v,k)=>d+=' L'+xf(k+1)+','+Y(v)); for(let k=4;k>=0;k--) d+=' L'+xf(k+1)+','+Y(lo[k]); el('path',{d:d+' Z',fill:css('--band'),stroke:'none'},svg);
+  // observado
+  let dO=''; obsF.forEach((f,i)=>{const v=D.H[t0-nP+i]; if(v!=null) dO+=(dO?' L':'M')+X(i)+','+Y(v)}); dO+=(dO?' L':'M')+X(X0)+','+Y(h0);
+  el('path',{d:dO,fill:'none',stroke:css('--ink'),'stroke-width':2.4},svg);
+  // ML
+  if(mlv.some(Boolean)){let dm='M'+xf(0)+','+Y(h0);mlv.forEach((p,k)=>{if(p)dm+=' L'+xf(k+1)+','+Y(p.m)});el('path',{d:dm,fill:'none',stroke:css('--ml'),'stroke-width':2,'stroke-dasharray':'3 3'},svg)}
+  // M5
+  let d5='M'+xf(0)+','+Y(h0); hs.forEach((v,k)=>d5+=' L'+xf(k+1)+','+Y(v)); el('path',{d:d5,fill:'none',stroke:css('--sim'),'stroke-width':3},svg);
+  hs.forEach((v,k)=>{el('circle',{cx:xf(k+1),cy:Y(v),r:4,fill:css('--sim'),stroke:css('--panel'),'stroke-width':1.5},svg);
+    el('text',{x:xf(k+1),y:Y(hi[k])-6,'text-anchor':'middle','font-size':fs,'font-weight':700,fill:css('--ink')},svg,m2(v))});
+  // INA
+  inv.forEach((p,k)=>{if(!p)return;const x=xf(k+1);el('line',{x1:x+9,x2:x+9,y1:Y(p.lo??p.m),y2:Y(p.hi??p.m),stroke:css('--ina'),'stroke-width':1.5},svg);
+    el('rect',{x:x+4.5,y:Y(p.m)-4.5,width:9,height:9,fill:css('--ina'),transform:`rotate(45 ${x+9} ${Y(p.m)})`},svg)});
+  el('circle',{cx:X(X0),cy:Y(h0),r:4.5,fill:css('--ink')},svg);
+  el('text',{x:X(X0)-6,y:Y(h0)+(hs[0]>=h0?16:-8),'text-anchor':'end','font-size':fs,'font-weight':700,fill:css('--ink')},svg,m2(h0));
+  if(!conNiv) el('text',{x:W-mr-2,y:H-mb-6,'text-anchor':'end','font-size':fs-2,fill:css('--ink2')},svg,`alerta 6,00 m fuera de escala (margen ${m2(LV.alert-Math.max(...hi))} m)`);
+  // tabla
+  const tb=document.getElementById(tablaId); if(!tb) return;
+  const est=v=>v>=LV.evac?'<b style="color:var(--crit)">Evacuación</b>':v>=LV.alert?'<b style="color:var(--warn)">Alerta</b>':v>=LV.alert-0.5?'<span style="color:var(--warn)">Cerca de alerta</span>':v<=LV.low?'Aguas bajas':'Normal';
+  tb.innerHTML=`<tr><th>Día</th><th>M5</th><th>Rango 90 %</th><th>ML</th><th>INA</th><th>Estado</th></tr>`+
+    `<tr><td>${dia(f0)} ${dd(f0)} (hoy)</td><td class="num"><b>${m2(h0)}</b></td><td>medido</td><td></td><td></td><td>${est(h0)}</td></tr>`+
+    fut.map((f,k)=>`<tr><td>${dia(f)} ${dd(f)}</td><td class="num"><b>${m2(hs[k])}</b></td><td class="num">${m2(lo[k])} – ${m2(hi[k])}</td><td class="num">${mlv[k]?m2(mlv[k].m):'–'}</td><td class="num">${inv[k]?m2(inv[k].m):'–'}</td><td>${est(hs[k])}</td></tr>`).join('');
+  const cap=document.getElementById(svgId+'Nota');
+  if(cap) cap.innerHTML=`Con los caudales medidos al ${dd(f0)} sostenidos (calibración ${M5A===M5N?'El Niño':'general'}): ${hs[4]>=h0?'sube':'baja'} <b>${m2(Math.abs(hs[4]-h0))} m</b> en 5 días, hasta <b>${m2(hs[4])} m</b> el ${dd(fut[4])}. Rango 90 % a 5 días: ${m2(lo[4])}–${m2(hi[4])} m. Error típico de M5: 8 cm a 1 día, 14 cm a 3 días, 31 cm a 5 días.`;
+}
+// ---------- Canal 16: nivel y cota pronosticados a partir de Barranqueras (caudales medidos del día sostenidos)
+let CANAL_DES=0.50; try{const v=parseFloat(localStorage.getItem('canal16_desnivel'));if(isFinite(v))CANAL_DES=v}catch(e){}
+const CANAL_MOP=41.59;   // cota MOP del cero de la escala PNA de Barranqueras
+function drawCanal(svgId, tablaId, W){
+  const svg=document.getElementById(svgId); if(!svg) return; svg.innerHTML='';
+  const inp=document.getElementById('canalDes');
+  if(inp&&!inp.dataset.ok){inp.dataset.ok=1;inp.value=CANAL_DES.toFixed(2);
+    inp.addEventListener('input',()=>{const v=parseFloat(String(inp.value).replace(',','.'));if(isFinite(v)&&v>-5&&v<5){CANAL_DES=v;try{localStorage.setItem('canal16_desnivel',String(v))}catch(e){};drawCanal(svgId,tablaId,W)}})}
+  W=W||760; const chico=W<500, H=chico?260:300, ml=chico?40:54, mr=chico?10:18, mt=chico?16:20, mb=chico?30:34, fs=chico?10:11.5, ND=7;
+  svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
+  const r=simulate(expand({it:cur.it,ig:cur.ig,py:cur.py,ramp:1,dur:30}));
+  const des=CANAL_DES, cI=h=>h-des+CANAL_MOP;   // cota MOP del canal 16
+  const f0=D.fechas[t0], h0=D.H[t0], dd=s=>s.slice(8,10)+'/'+s.slice(5,7), m2=v=>v.toLocaleString('es-AR',{minimumFractionDigits:2,maximumFractionDigits:2});
+  const DS=['dom','lun','mar','mié','jue','vie','sáb'], dia=s=>DS[new Date(s+'T12:00:00').getDay()];
+  const fut=[...Array(ND)].map((_,k)=>addDays(f0,k+1));
+  const hs=r.Hs.slice(0,ND), lo=r.lo.slice(0,ND), hi=r.hi.slice(0,ND);
+  const mlv=fut.map(f=>(typeof ML!=='undefined'?ML:[]).find(p=>p.f===f)), inv=fut.map(f=>(typeof INA!=='undefined'?INA:[]).find(p=>p.f===f));
+  const nT=ND+1, X=k=>ml+(W-ml-mr)*(k+0.5)/nT;          // k=0 hoy
+  const vals=[h0,...lo,...hi,...mlv.filter(Boolean).map(p=>p.m),...inv.filter(Boolean).map(p=>p.m)].map(cI);
+  const refA=cI(LV.alert), refE=cI(LV.evac), vmax=Math.max(...vals), conNiv=vmax>=refA-1;
+  let y0=Math.floor((Math.min(...vals)-0.2)*4)/4, y1=Math.ceil(((conNiv?Math.max(vmax,refE):vmax)+0.25)*4)/4; if(y1-y0<1) y1=y0+1;
+  const Y=v=>mt+(H-mt-mb)*(1-(v-y0)/(y1-y0)), step=(y1-y0)>2.5?0.5:0.25;
+  for(let v=y0;v<=y1+1e-9;v+=step){el('line',{x1:ml,x2:W-mr,y1:Y(v),y2:Y(v),stroke:css('--grid')},svg);el('text',{x:ml-6,y:Y(v)+4,'text-anchor':'end','font-size':fs-1,fill:css('--ink2')},svg,m2(v))}
+  if(!chico) el('text',{x:12,y:mt+(H-mt-mb)/2,'font-size':fs-1,fill:css('--ink2'),transform:`rotate(-90 12 ${mt+(H-mt-mb)/2})`,'text-anchor':'middle'},svg,'cota MOP (m)');
+  if(conNiv)[[refA,`puerto en alerta (6,00) → ${m2(refA)}`,'--warn'],[refE,`puerto en evacuación (6,50) → ${m2(refE)}`,'--crit']].forEach(([v,t,c])=>{if(v<=y1){el('line',{x1:ml,x2:W-mr,y1:Y(v),y2:Y(v),stroke:css(c),'stroke-width':1.3,'stroke-dasharray':'6 4'},svg);el('text',{x:ml+4,y:Y(v)-4,'font-size':fs-1,fill:css(c),'font-weight':600},svg,t)}});
+  [f0,...fut].forEach((f,k)=>{el('text',{x:X(k),y:H-mb+15,'text-anchor':'middle','font-size':fs-1,fill:css(k===0?'--ink':'--ink2'),'font-weight':k===0?700:400},svg,(chico?'':dia(f)+' ')+dd(f));
+    if(k>0) el('text',{x:X(k),y:H-mb+27,'text-anchor':'middle','font-size':fs-2,fill:css('--ink2')},svg,'+'+k+' d')});
+  if(ND>6){const xs=(X(6)+X(7))/2;el('rect',{x:xs,y:mt,width:W-mr-xs,height:H-mt-mb,fill:css('--ink2'),'fill-opacity':.06},svg)}
+  let d='M'+X(0)+','+Y(cI(h0)); hi.forEach((v,k)=>d+=' L'+X(k+1)+','+Y(cI(v))); for(let k=ND-1;k>=0;k--) d+=' L'+X(k+1)+','+Y(cI(lo[k])); el('path',{d:d+' Z',fill:css('--band'),stroke:'none'},svg);
+  if(mlv.some(Boolean)){let dm='M'+X(0)+','+Y(cI(h0));mlv.forEach((p,k)=>{if(p)dm+=' L'+X(k+1)+','+Y(cI(p.m))});el('path',{d:dm,fill:'none',stroke:css('--ml'),'stroke-width':2,'stroke-dasharray':'3 3'},svg)}
+  let d5='M'+X(0)+','+Y(cI(h0)); hs.forEach((v,k)=>d5+=' L'+X(k+1)+','+Y(cI(v))); el('path',{d:d5,fill:'none',stroke:css('--sim'),'stroke-width':3},svg);
+  hs.forEach((v,k)=>{el('circle',{cx:X(k+1),cy:Y(cI(v)),r:4,fill:css('--sim'),stroke:css('--panel'),'stroke-width':1.5},svg);
+    el('text',{x:X(k+1),y:Y(cI(hi[k]))-6,'text-anchor':'middle','font-size':fs,'font-weight':700,fill:css('--ink')},svg,m2(cI(v)))});
+  inv.forEach((p,k)=>{if(!p)return;const x=X(k+1)+9;el('line',{x1:x,x2:x,y1:Y(cI(p.lo??p.m)),y2:Y(cI(p.hi??p.m)),stroke:css('--ina'),'stroke-width':1.5},svg);
+    el('rect',{x:x-4.5,y:Y(cI(p.m))-4.5,width:9,height:9,fill:css('--ina'),transform:`rotate(45 ${x} ${Y(cI(p.m))})`},svg)});
+  el('circle',{cx:X(0),cy:Y(cI(h0)),r:4.5,fill:css('--ink')},svg);
+  el('text',{x:X(0),y:Y(cI(h0))+18,'text-anchor':'middle','font-size':fs,'font-weight':700,fill:css('--ink')},svg,m2(cI(h0)));
+  if(!conNiv) el('text',{x:W-mr-2,y:H-mb-6,'text-anchor':'end','font-size':fs-2,fill:css('--ink2')},svg,`puerto en alerta → canal ${m2(refA)} m MOP (fuera de escala)`);
+  // tabla
+  const est=v=>v>=LV.evac?'<b style="color:var(--crit)">Evacuación</b>':v>=LV.alert?'<b style="color:var(--warn)">Alerta</b>':v>=LV.alert-0.5?'<span style="color:var(--warn)">Cerca de alerta</span>':'Normal';
+  const tb=document.getElementById(tablaId);
+  const C=chico?[0,1,3,4]:[0,1,2,3,4,5,6,7];
+  const fila=(cels,st)=>`<tr${st||''}>`+C.map(i=>cels[i]).join('')+'</tr>';
+  const cab=['<th>Día</th>','<th>Puerto (m)</th>','<th>Canal 16 escala (m)</th>','<th>Canal 16 cota MOP (m)</th>','<th>Rango 90 % MOP</th>','<th>MOP según ML</th>','<th>MOP según INA</th>','<th>Puerto</th>'];
+  if(tb) tb.innerHTML=fila(cab)+
+    fila([`<td>${dia(f0)} ${dd(f0)} (hoy)</td>`,`<td class="num">${m2(h0)}</td>`,`<td class="num">${m2(h0-des)}</td>`,`<td class="num"><b>${m2(cI(h0))}</b></td>`,'<td>medido</td>','<td></td>','<td></td>',`<td>${est(h0)}</td>`])+
+    fut.map((f,k)=>fila([`<td>${dia(f)} ${dd(f)}${k>=6?' *':''}</td>`,`<td class="num">${m2(hs[k])}</td>`,`<td class="num">${m2(hs[k]-des)}</td>`,`<td class="num"><b>${m2(cI(hs[k]))}</b></td>`,`<td class="num">${m2(cI(lo[k]))} – ${m2(cI(hi[k]))}</td>`,`<td class="num">${mlv[k]?m2(cI(mlv[k].m)):'–'}</td>`,`<td class="num">${inv[k]?m2(cI(inv[k].m)):'–'}</td>`,`<td>${est(hs[k])}</td>`],k>=6?' style="opacity:.7"':'')).join('')+
+    `<tr><td colspan="${C.length}" style="font-size:12px;color:var(--ink2)">* escenario (más de 6 días). Con el puerto en alerta (6,00 m) el canal 16 queda en <b>${m2(refA)} m MOP</b>; en evacuación (6,50 m), en <b>${m2(refE)} m MOP</b>.</td></tr>`;
+  const n=document.getElementById(svgId+'Nota');
+  if(n) n.innerHTML=`Canal 16 = Barranqueras − ${m2(des)} m. Cota MOP = ${m2(CANAL_MOP)} + nivel (cero de la escala PNA de Barranqueras en el sistema MOP). Con los caudales medidos al ${dd(f0)} sostenidos (calibración ${M5A===M5N?'El Niño':'general'}): <b>${m2(cI(hs[1]))} m MOP</b> el ${dia(fut[1])} ${dd(fut[1])} y <b>${m2(cI(hs[4]))} m MOP</b> el ${dia(fut[4])} ${dd(fut[4])}. El desnivel se supone constante; en crecida puede variar con la operación de compuertas y bombeo.`;
+}
+
+
+// ---------- generador normal con semilla (trayectorias estables al mover las barras)
+function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const RNDZ=(()=>{const r=mulberry32(20261002),Z=[];for(let i=0;i<MCP.length;i++){const z=[];for(let k=0;k<HZ;k++){const u=Math.max(r(),1e-12),v=r();z.push(Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v))}Z.push(z)}return Z})();
+function muskA(a,K){const c0=0.5/(K+0.5),c2=(K-0.5)/(K+0.5),o=new Float64Array(a.length);o[0]=a[0];for(let t=1;t<a.length;t++)o[t]=c0*a[t]+c0*a[t-1]+c2*o[t-1];return o}
+function shiftA(a,k){const o=new Float64Array(a.length);for(let t=0;t<a.length;t++)o[t]=a[Math.max(0,t-k)];return o}
+function caudales(s){
+  const QI=D.QI.slice(), QG=D.QG.slice(), QP=D.QP.slice();
+  const fi=serie(s.it,cur.it,...RD(s,'It')), fg=serie(s.ig,cur.ig,...RD(s,'Ig')), fp=serie(s.py,cur.py,...RD(s,'Py'));
+  QI[t0]=cur.it; for(let k=0;k<HZ;k++){QI.push(fi[k]);QG.push(fg[k]);QP.push(fp[k]);}
+  return {QI,QG,QP};
+}
+// M1 original (un almacenamiento, parámetros 2006–2018)
+function simM1(s){
+  const {QI,QG,QP}=caudales(s), p=D.par, T=QI.length;
+  const I=new Float64Array(T); for(let t=0;t<T;t++) I[t]=QI[Math.max(0,t-L.Itaipu)]+p.lambda_Iguazu*QG[Math.max(0,t-L.Iguazu)];
+  const O=muskA(I,p.K_Muskingum_d), H=new Float64Array(T);
+  for(let t=0;t<T;t++){const qt=Math.max(O[t]+p.mu_Paraguay*QP[t]+p.q0_m3s,1000);H[t]=p.a_m+p.b_m*Math.log(qt/1e4)}
+  const c=D.H[t0]-H[t0]; return [...Array(HZ)].map((_,k)=>H[t0+k+1]+c);
+}
+// Montecarlo: 200 juegos de parámetros GLUE + error AR(1) desde el residuo actual
+function simMC(s){
+  const {QI,QG,QP}=caudales(s), T=QI.length, A=new Float64Array(QI), G=new Float64Array(QG);
+  const traj=[];
+  MCP.forEach((m,i)=>{
+    const [KI,KG,lam,mu,tI,tG,b0,b1,b2,b3,b4,phi,sig]=m;
+    const SI=muskA(shiftA(A,Math.round(tI)),KI), SG=muskA(shiftA(G,Math.round(tG)),KG);
+    const h=new Float64Array(T), x=new Float64Array(T);
+    for(let t=0;t<T;t++){const qt=Math.max(SI[t]+lam*SG[t]+mu*QP[t],1500);x[t]=Math.log(qt/1e4);h[t]=b0+b1*x[t]+b2*x[t]*x[t]+b3*QP[t]/qt+b4*(x[t]-x[Math.max(0,t-7)])}
+    let e=D.H[t0]-h[t0]; const out=[];
+    for(let k=1;k<=HZ;k++){e=phi*e+sig*RNDZ[i][k-1];out.push(h[t0+k]+e)}
+    traj.push(out);
+  });
+  const q=(arr,p)=>{const a=[...arr].sort((x,y)=>x-y);const i=(a.length-1)*p,lo=Math.floor(i);return a[lo]+(a[Math.min(lo+1,a.length-1)]-a[lo])*(i-lo)};
+  const p05=[],p50=[],p95=[],pAl=[];
+  for(let k=0;k<HZ;k++){const col=traj.map(t=>t[k]);p05.push(q(col,.05));p50.push(q(col,.5));p95.push(q(col,.95));pAl.push(col.filter(v=>v>=LV.alert).length/col.length)}
+  const pAny=traj.filter(t=>Math.max(...t)>=LV.alert).length/traj.length;
+  return {p05,p50,p95,pAl,pAny,traj};
+}
+
+const S=expand({it:cur.it,ig:cur.ig,py:cur.py,ramp:3,dur:30});
+const PRESETS=[
+  ['Sin cambios',{it:cur.it,ig:cur.ig,py:cur.py,ramp:3,dur:30}],
+  ['Itaipú 14.300 (INA)',{it:14300,ig:cur.ig,py:cur.py,ramp:2,dur:30}],
+  ['Iguazú baja a 3.000',{it:cur.it,ig:3000,py:cur.py,ramp:5,dur:30}],
+  ['Lluvias 3–5/10',{it:17000,ig:10000,py:cur.py,rIt:4,dIt:30,rIg:3,dIg:10,rPy:4,dPy:30}],
+  ['Itaipú en alerta',{it:20000,ig:12000,py:2600,ramp:5,dur:30}],
+  ['Tipo crecida 2015–16',{it:22000,ig:9000,py:7500,ramp:7,dur:30}],
+  ['Pulso Iguazú tipo 2014 (46.300)',{it:cur.it,ig:46300,py:cur.py,rIt:1,dIt:30,rIg:2,dIg:4,rPy:1,dPy:30}],
+  ['Tipo bajante 2021',{it:6500,ig:700,py:1200,ramp:7,dur:30}],
+];
+const pre=document.getElementById('presets');
+PRESETS.forEach(([n,v],i)=>{const b=document.createElement('button');b.type='button';b.textContent=n;b.id='p'+i;b.onclick=()=>{Object.assign(S,expand(v));sync();draw();mark(i)};pre.appendChild(b)});
+function mark(i){[...pre.children].forEach((b,j)=>b.classList.toggle('on',j===i))}
+
+const pairs=[['It','it'],['Ig','ig'],['Py','py']];
+pairs.forEach(([id,k])=>{
+  const r=document.getElementById('r'+id), n=document.getElementById('n'+id);
+  r.addEventListener('input',()=>{S[k]=+r.value;n.value=r.value;mark(-1);draw()});
+  n.addEventListener('change',()=>{let v=Math.min(+n.max,Math.max(+n.min,+n.value||0));S[k]=v;r.value=v;n.value=v;mark(-1);draw()});
+});
+document.getElementById('oIt').textContent='hoy '+nf.format(cur.it);
+document.getElementById('oIg').textContent='hoy '+nf.format(cur.ig);
+document.getElementById('oPy').textContent='hoy '+nf.format(cur.py);
+const TD=['It','Ig','Py'];
+TD.forEach(k=>{const r=document.getElementById('rR'+k), d=document.getElementById('rD'+k);
+  r.addEventListener('input',()=>{S['r'+k]=+r.value;mark(-1);draw()});
+  d.addEventListener('input',()=>{S['d'+k]=+d.value;mark(-1);draw()});});
+['mM1b','mBand','mMC','mM1','mML','mINA'].forEach(i=>{const e=document.getElementById(i);e.addEventListener('change',()=>{e.closest('.mchip').classList.toggle('off',!e.checked);draw()});e.closest('.mchip').classList.toggle('off',!e.checked)});
+{const e=document.getElementById('mNino');e.addEventListener('change',()=>{M5A=e.checked?M5N:M5;e.closest('.mchip').classList.toggle('off',!e.checked);draw()});}
+function sync(){pairs.forEach(([id,k])=>{document.getElementById('r'+id).value=S[k];document.getElementById('n'+id).value=Math.round(S[k])});TD.forEach(k=>{document.getElementById('rR'+k).value=S['r'+k];document.getElementById('rD'+k).value=S['d'+k]});}
+
+function el(tag,attrs,parent,text){const e=document.createElementNS('http://www.w3.org/2000/svg',tag);for(const k in attrs)e.setAttribute(k,attrs[k]);if(text!=null)e.textContent=text;parent&&parent.appendChild(e);return e}
+
+function draw(){
+  TD.forEach(k=>{document.getElementById('vR'+k).textContent=S['r'+k]+(S['r'+k]==1?' día':' días');document.getElementById('vD'+k).textContent=S['d'+k]>=30?'sostenido':S['d'+k]+(S['d'+k]==1?' día':' días')});
+  const r=simulate(S), b=simulate({it:cur.it,ig:cur.ig,py:cur.py,ramp:3,dur:30});
+  const on=id=>document.getElementById(id).checked;
+  const showM1b=on('mM1b'), showBand=on('mBand'), showMC=on('mMC'), showM1=on('mM1'), showMl=on('mML'), showIna=on('mINA');
+  const mc=simMC(S), m1=simM1(S);
+  const past=45, i0=N-past;
+  const obsF=D.fechas.slice(i0), obsH=D.H.slice(i0);
+  const futF=[...Array(HZ)].map((_,k)=>addDays(D.fechas[t0],k+1));
+  const all=[...obsH.filter(v=>v!=null),...r.Hs,...(showBand?r.lo.concat(r.hi):[]),...b.Hs, LV.alert, LV.low, ...(showIna?[6.2,4.1]:[]),...(showMl?ML.map(p=>p.m):[]),...(showMC?mc.p05.concat(mc.p95):[]),...(showM1?m1:[])];
+  let ymin=Math.floor(Math.min(...all)-0.3), ymax=Math.ceil(Math.max(...all)+0.3);
+  if(ymax-ymin<4) ymax=ymin+4;
+  const W=760,Hh=380,ml=44,mr=14,mt=14,mb=34, nT=past+HZ;
+  const X=i=>ml+(W-ml-mr)*i/(nT-1), Y=v=>mt+(Hh-mt-mb)*(1-(v-ymin)/(ymax-ymin));
+  const svg=document.getElementById('chart'); svg.innerHTML='';
+  // fondos de estado
+  const bands=[[ymin,LV.low,'--low',.10],[LV.alert,LV.evac,'--warn',.12],[LV.evac,ymax,'--crit',.10]];
+  bands.forEach(([a,c,col,op])=>{const y1=Y(Math.min(c,ymax)),y0=Y(Math.max(a,ymin)); if(y0>y1) el('rect',{x:ml,y:y1,width:W-ml-mr,height:y0-y1,fill:css(col),'fill-opacity':op},svg)});
+  for(let v=ymin;v<=ymax;v++){el('line',{x1:ml,x2:W-mr,y1:Y(v),y2:Y(v),stroke:css('--grid'),'stroke-width':1},svg);el('text',{x:ml-8,y:Y(v)+4,'text-anchor':'end','font-size':11,fill:css('--ink2')},svg,v+',0')}
+  [[LV.alert,'alerta 6,00 · MOP 47,59','--warn'],[LV.evac,'evacuación 6,50 · MOP 48,09','--crit'],[LV.low,'aguas bajas 1,93 · MOP 43,52','--low']].forEach(([v,t,c])=>{if(v>ymin&&v<ymax){el('line',{x1:ml,x2:W-mr,y1:Y(v),y2:Y(v),stroke:css(c),'stroke-width':1.2,'stroke-dasharray':'5 4'},svg);el('text',{x:ml+6,y:Y(v)-4,'font-size':10.5,fill:css(c)},svg,t)}});
+  // hoy
+  el('line',{x1:X(past-1),x2:X(past-1),y1:mt,y2:Hh-mb,stroke:css('--ink2'),'stroke-width':1},svg);
+  el('text',{x:X(past-1)+4,y:mt+10,'font-size':10.5,fill:css('--ink2')},svg,'hoy 02/10');
+  {const xs=X(past-1+6); el('rect',{x:xs,y:mt,width:W-mr-xs,height:Hh-mt-mb,fill:css('--ink2'),'fill-opacity':.05},svg); el('line',{x1:xs,x2:xs,y1:mt,y2:Hh-mb,stroke:css('--ink2'),'stroke-dasharray':'1 3'},svg); el('text',{x:xs+4,y:mt+24,'font-size':10,fill:css('--ink2')},svg,'escenario →');}
+  // ejes x
+  for(let i=0;i<nT;i+=7){const f=i<past?obsF[i]:futF[i-past]; el('text',{x:X(i),y:Hh-mb+18,'text-anchor':'middle','font-size':10.5,fill:css('--ink2')},svg,dlabel(f));el('line',{x1:X(i),x2:X(i),y1:Hh-mb,y2:Hh-mb+4,stroke:css('--ink2')},svg)}
+  el('line',{x1:ml,x2:W-mr,y1:Hh-mb,y2:Hh-mb,stroke:css('--ink2')},svg);
+  // banda ML (1–7 días)
+  if(showMl&&showBand){let d='M'+X(past-1)+','+Y(obsH[past-1]);const ks=ML.map(p=>futF.indexOf(p.f));ML.forEach((p,i)=>{if(ks[i]>=0)d+=' L'+X(past+ks[i])+','+Y(p.hi)});for(let i=ML.length-1;i>=0;i--){if(ks[i]>=0)d+=' L'+X(past+ks[i])+','+Y(ML[i].lo)}d+='Z';el('path',{d,fill:css('--ml'),'fill-opacity':.12,stroke:'none'},svg)}
+  // Montecarlo
+  if(showMC){let d='M'+X(past-1)+','+Y(obsH[past-1]);mc.p95.forEach((v,k)=>d+=' L'+X(past+k)+','+Y(v));for(let k=HZ-1;k>=0;k--)d+=' L'+X(past+k)+','+Y(mc.p05[k]);d+='Z';el('path',{d,fill:css('--mcband'),stroke:'none'},svg);
+    mc.traj.slice(0,25).forEach(t=>{let dd='M'+X(past-1)+','+Y(obsH[past-1]);t.forEach((v,k)=>dd+=' L'+X(past+k)+','+Y(v));el('path',{d:dd,fill:'none',stroke:css('--mc'),'stroke-width':.6,'stroke-opacity':.25},svg)});
+    let dmc='M'+X(past-1)+','+Y(obsH[past-1]);mc.p50.forEach((v,k)=>dmc+=' L'+X(past+k)+','+Y(v));el('path',{d:dmc,fill:'none',stroke:css('--mc'),'stroke-width':2},svg);}
+  // banda
+  if(showBand&&showM1b){let d='M'+X(past-1)+','+Y(obsH[past-1]);r.hi.forEach((v,k)=>d+=' L'+X(past+k)+','+Y(v));for(let k=HZ-1;k>=0;k--)d+=' L'+X(past+k)+','+Y(r.lo[k]);d+='Z';el('path',{d,fill:css('--band'),stroke:'none'},svg);
+    [[r.hi,'máx. probable (P95)'],[r.lo,'mín. probable (P5)']].forEach(([arr,lab],j)=>{let dd='M'+X(past-1)+','+Y(obsH[past-1]);arr.forEach((v,k)=>dd+=' L'+X(past+k)+','+Y(v));el('path',{d:dd,fill:'none',stroke:css('--sim'),'stroke-width':1.2,'stroke-dasharray':'4 3','stroke-opacity':.85},svg);
+      const v=arr[HZ-1];el('text',{x:X(nT-1)-2,y:Y(v)+(j?14:-6),'text-anchor':'end','font-size':10.5,fill:css('--ink2')},svg,lab+' '+fmt(v)+' m')});}
+  // base
+  let db='M'+X(past-1)+','+Y(obsH[past-1]); b.Hs.forEach((v,k)=>db+=' L'+X(past+k)+','+Y(v)); el('path',{d:db,fill:'none',stroke:css('--base'),'stroke-width':1.6,'stroke-dasharray':'6 4'},svg);
+  // M1 original
+  if(showM1){let d1='M'+X(past-1)+','+Y(obsH[past-1]);m1.forEach((v,k)=>d1+=' L'+X(past+k)+','+Y(v));el('path',{d:d1,fill:'none',stroke:css('--m1'),'stroke-width':1.8,'stroke-dasharray':'7 4'},svg)}
+  // observada
+  let dobs=''; obsH.forEach((v,i)=>{if(v!=null) dobs+=(dobs?' L':'M')+X(i)+','+Y(v)}); el('path',{d:dobs,fill:'none',stroke:css('--ink'),'stroke-width':2},svg);
+  // simulada
+  if(showM1b){let ds='M'+X(past-1)+','+Y(obsH[past-1]); r.Hs.forEach((v,k)=>ds+=' L'+X(past+k)+','+Y(v)); el('path',{d:ds,fill:'none',stroke:css('--sim'),'stroke-width':2.6},svg);}
+  // ML
+  if(showMl){let dm='M'+X(past-1)+','+Y(obsH[past-1]); ML.forEach(p=>{const k=futF.indexOf(p.f); if(k>=0) dm+=' L'+X(past+k)+','+Y(p.m)}); el('path',{d:dm,fill:'none',stroke:css('--ml'),'stroke-width':2.2,'stroke-dasharray':'2 3'},svg); ML.forEach(p=>{const k=futF.indexOf(p.f); if(k>=0) el('circle',{cx:X(past+k),cy:Y(p.m),r:2.6,fill:css('--ml')},svg)})}
+  // INA
+  if(showIna) INA.forEach(p=>{const k=futF.indexOf(p.f); if(k<0)return; const x=X(past+k); el('line',{x1:x,x2:x,y1:Y(p.lo),y2:Y(p.hi),stroke:css('--ina'),'stroke-width':1.5},svg); el('rect',{x:x-5,y:Y(p.m)-5,width:10,height:10,fill:css('--ina'),transform:`rotate(45 ${x} ${Y(p.m)})`},svg)});
+  // llegada del efecto a Barranqueras (viaje calculado por M5 desde el origen)
+  {const vj=VIAJE[M5A===M5N?'nino':'todos'], VJ={it:['Itaipú','--itaipu',...vj.it],ig:['Iguazú','--iguazu',...vj.ig]}; let fila=0;
+   Object.entries(VJ).forEach(([q,[nom,col,tm,t95]])=>{const k0=q==='it'?'It':'Ig'; if(Math.abs(S[q]-cur[q])<Math.max(200,0.02*cur[q]))return;
+     const r=S['r'+k0];[[r/2+tm,'50 %'],[r+t95,'95 %']].forEach(([d,lab],j)=>{if(d>HZ)return;const x=X(past-1+d), row=fila*2+j;
+       el('line',{x1:x,x2:x,y1:mt,y2:Hh-mb,stroke:css(col),'stroke-width':1.3,'stroke-dasharray':'2 3'},svg);
+       el('text',{x:x>W-170?x-3:x+3,y:Hh-mb-8-(3-row)*14,'font-size':10.5,fill:css(col),'font-weight':600,'text-anchor':x>W-170?'end':'start'},svg,nom+' '+lab+' · '+dlabel(addDays(D.fechas[t0],Math.round(d))))}); fila++;});}
+  // pico
+  const pk=Math.max(...r.Hs), kp=r.Hs.indexOf(pk);
+  if(showM1b){el('circle',{cx:X(past+kp),cy:Y(pk),r:4.5,fill:css('--sim'),stroke:css('--panel'),'stroke-width':2},svg);
+  el('text',{x:Math.min(X(past+kp),W-mr-4),y:Y(pk)-10,'text-anchor':kp>22?'end':'middle','font-size':11.5,'font-weight':600,fill:css('--ink')},svg,fmt(pk)+' m · '+dlabel(futF[kp]));}
+  // hover
+  const hov=el('g',{},svg), hl=el('line',{y1:mt,y2:Hh-mb,stroke:css('--ink2'),'stroke-width':1,visibility:'hidden'},hov), ht=el('text',{'font-size':11.5,fill:css('--ink'),visibility:'hidden','font-weight':600},hov);
+  const hit=el('rect',{x:ml,y:mt,width:W-ml-mr,height:Hh-mt-mb,fill:'transparent'},svg);
+  hit.addEventListener('pointermove',e=>{const pt=svg.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;const p=pt.matrixTransform(svg.getScreenCTM().inverse());let i=Math.round((p.x-ml)/(W-ml-mr)*(nT-1));i=Math.max(0,Math.min(nT-1,i));
+    const f=i<past?obsF[i]:futF[i-past], v=i<past?obsH[i]:r.Hs[i-past]; if(v==null)return; hl.setAttribute('x1',X(i));hl.setAttribute('x2',X(i));hl.setAttribute('visibility','visible');
+    let txt=dlabel(f)+'  '; if(i<past) txt+=fmt(v)+' m obs. ('+cotas(v)+')'; else {const k=i-past; const parts=[]; if(showM1b)parts.push('M5 '+fmt(r.Hs[k])); if(showMC)parts.push('MC '+fmt(mc.p50[k])); if(showM1)parts.push('M1 '+fmt(m1[k])); const mlp=ML.find(p=>p.f===futF[k]); if(showMl&&mlp)parts.push('ML '+fmt(mlp.m)); txt+=parts.join(' · ')+(showM1b?'  ['+cotas(r.Hs[k])+']':'')}
+    ht.textContent=txt; ht.setAttribute('x',X(i)>W/2?X(i)-8:X(i)+8); ht.setAttribute('text-anchor',X(i)>W/2?'end':'start'); ht.setAttribute('y',mt+24); ht.setAttribute('visibility','visible')});
+  hit.addEventListener('pointerleave',()=>{hl.setAttribute('visibility','hidden');ht.setAttribute('visibility','hidden')});
+
+  // limnímetro
+  const g=document.getElementById('gauge'); g.innerHTML=''; const gW=window.innerWidth>=900; g.setAttribute('viewBox',`0 0 ${gW?118:92} 380`); g.parentNode.classList.toggle('cotas',gW);
+  const gx=30,gw=26;
+  for(let v=Math.ceil(ymin);v<=ymax;v++){el('line',{x1:gx,x2:gx+gw,y1:Y(v),y2:Y(v),stroke:css('--ink'),'stroke-width':1.5},g);el('text',{x:gx+gw+4,y:Y(v)+4,'font-size':11,fill:css('--ink')},g,v);if(gW){el('text',{x:111,y:Y(v)+4,'text-anchor':'end','font-size':9.5,fill:css('--ink2')},g,fmt(v+Z0.mop))}}
+  for(let v=Math.ceil(ymin*10)/10;v<=ymax;v+=0.1){const m=Math.round(v*10)%10; if(m!==0) el('line',{x1:gx,x2:gx+(m===5?16:9),y1:Y(v),y2:Y(v),stroke:css('--ink2'),'stroke-width':.8},g)}
+  el('rect',{x:gx,y:mt,width:gw,height:Hh-mt-mb,fill:'none',stroke:css('--ink'),'stroke-width':1},g);
+  const fill=el('rect',{x:gx+1,y:Y(pk),width:gw-2,height:Hh-mb-Y(pk),fill:css('--sim'),'fill-opacity':.35},g);
+  el('line',{x1:gx-8,x2:gx+gw,y1:Y(D.H[t0]),y2:Y(D.H[t0]),stroke:css('--ink'),'stroke-width':2},g);
+  el('text',{x:gx-10,y:Y(D.H[t0])+4,'text-anchor':'end','font-size':10,fill:css('--ink')},g,'hoy');
+  el('path',{d:`M${gx-2},${Y(pk)} l-9,-5 v10 z`,fill:css('--sim')},g);
+  el('text',{x:gx-12,y:Y(pk)-8,'text-anchor':'end','font-size':10,fill:css('--sim')},g,'pico');
+  el('text',{x:gx+gw/2,y:Hh-mb+18,'text-anchor':'middle','font-size':10,fill:css('--ink2')},g,'PNA');if(gW){el('text',{x:111,y:Hh-mb+18,'text-anchor':'end','font-size':10,fill:css('--ink2')},g,'MOP');}
+
+  // KPIs
+  const st=v=>v>=LV.evac?['Supera evacuación','st-crit']:v>=LV.alert?['En alerta','st-warn']:v>=LV.alert-0.5?['A menos de 0,5 m de alerta','st-warn']:v<=LV.low?['Aguas bajas','st-low']:['Debajo de alerta','st-ok'];
+  const [stt,stc]=st(pk);
+  const ka=r.Hs.findIndex(v=>v>=LV.alert);
+  const dif=pk-D.H[t0];
+  const [eqt,eqc]=st(r.Heq);
+  document.getElementById('kpis').innerHTML=`
+   <div class="kpi"><span class="k">Pico en 30 días</span><span class="v">${fmt(pk)} m</span><span class="d">${dlabel(futF[kp])} · ${dif>=0?'+':''}${fmt(dif)} m sobre hoy<br>cota ${cotas(pk)}</span><span class="pill ${stc}">${stt}</span></div>
+   <div class="kpi"><span class="k">A 5 días (${dlabel(futF[4])})</span><span class="v">${fmt(r.Hs[4])} m</span><span class="d">banda 90 %: ${fmt(r.lo[4])} a ${fmt(r.hi[4])} m</span></div>
+   <div class="kpi"><span class="k">Probabilidad de alerta (Montecarlo)</span><span class="v">${Math.round(mc.pAny*100)} %</span><span class="d">de las 200 trayectorias supera 6,00 m en 30 días${ka<0?'':' · M5 llega el '+dlabel(futF[ka])}</span><span class="pill ${mc.pAny>=0.5?'st-crit':mc.pAny>=0.1?'st-warn':'st-ok'}">${mc.pAny>=0.5?'Alta':mc.pAny>=0.1?'Moderada':'Baja'}</span></div>
+   <div class="kpi"><span class="k">Nivel de equilibrio</span><span class="v">${fmt(r.Heq)} m</span><span class="d">si los caudales se sostienen ≈ 2–3 semanas<br>cota ${cotas(r.Heq)}</span><span class="pill ${eqc}">${eqt}</span></div>`;
+  document.getElementById('warn').innerHTML = (r.QtMax>M5.qtmax*1.02 || r.eqQt>M5.qtmax*1.02) ? `<div class="warnbox">El caudal total (${nf.format(Math.round(Math.max(r.QtMax,r.eqQt)))} m³/s) supera el máximo de la calibración 2006–2025 (${nf.format(Math.round(M5.qtmax))} m³/s). Fuera de ese rango la curva H–Q es una extrapolación y el resultado es indicativo.</div>` : ((r.eqQt<D.qtmin*0.98)?`<div class="warnbox">El caudal total queda por debajo del mínimo calibrado (${nf.format(Math.round(D.qtmin))} m³/s). En aguas bajas el modelo tiende a subestimar entre 30 y 50 cm.</div>`:'');
+
+  // tabla por método para el escenario
+  const fil=[];
+  const pkOf=a=>{const m=Math.max(...a);return [m,a.indexOf(m)]};
+  {const [v,k]=pkOf(r.Hs);fil.push(['M5 cascada Yacyretá + Paraguay',v,k,r.Hs[6],r.lo[6]+' – '+r.hi[6],'—','0,43 m'])}
+  {const [v,k]=pkOf(mc.p50);fil.push(['Montecarlo GLUE (mediana)',v,k,mc.p50[6],mc.p05[6]+' – '+mc.p95[6],Math.round(mc.pAny*100)+' %','0,50 m'])}
+  {const [v,k]=pkOf(m1);fil.push(['M1 ecuación original',v,k,m1[6],null,'—','0,62 m'])}
+  const ml7=ML[6];fil.push(['Machine learning (fijo, 02/10)',Math.max(...ML.map(p=>p.m)),ML.findIndex(p=>p.m===Math.max(...ML.map(q=>q.m))),ml7.m,ml7.lo+' – '+ml7.hi,'—','0,35 m a 7 d'])
+  const tb=document.getElementById('tblEsc');
+  tb.innerHTML='<tr><th>Método</th><th>Pico (30 d)</th><th>Fecha del pico</th><th>A 7 días</th><th>Rango 90 % a 7 días</th><th>P(≥ 6 m)</th><th>Error validación</th></tr>'+fil.map(f=>{const rg=f[4]?f[4].split(' – ').map(x=>fmt(+x)).join(' – '):'—';return `<tr><td>${f[0]}</td><td>${fmt(f[1])} m</td><td>${dlabel(futF[f[2]])}</td><td>${fmt(f[3])} m</td><td>${rg}</td><td>${f[5]}</td><td>${f[6]}</td></tr>`}).join('');
+  // contribuciones (caudal) y sensibilidad numérica de la altura de equilibrio
+  const c=[['Itaipú',S.it,'--itaipu'],['Iguazú',S.ig,'--iguazu'],['Paraguay',S.py,'--paraguay']];
+  const tot=c.reduce((a,x)=>a+x[1],0);
+  const heq=(i,g,p)=>hq5(i+M5A.n2.lam*g+M5A.n2.q+YOFF+M5A.n1.mu*p+M5A.n1.q0,p);
+  const base0=heq(S.it,S.ig,S.py);
+  const sI=100*(heq(S.it+1000,S.ig,S.py)-base0), sG=100*(heq(S.it,S.ig+1000,S.py)-base0), sP=100*(heq(S.it,S.ig,S.py+1000)-base0);
+  document.getElementById('stack').innerHTML=c.map(x=>`<div style="width:${100*x[1]/tot}%;background:var(${x[2]})" title="${x[0]}"></div>`).join('');
+  document.getElementById('rows').innerHTML=c.map((x,i)=>`<span><span class="sw" style="background:var(${x[2]})"></span> ${x[0]}</span><span class="n">${nf.format(Math.round(x[1]))} m³/s</span><span class="n">${Math.round(100*x[1]/tot)} %</span>`).join('');
+  document.getElementById('sens').textContent=`Con este régimen, 1.000 m³/s más suben el equilibrio unos ${fmt(sI,0)} cm si vienen por Itaipú, ${fmt(sG,0)} cm por el Iguazú y ${fmt(sP,0)} cm por el Paraguay (se suma completo al caudal total). El efecto se achica cuando el río está alto.`;
+}
+// ---------- Gráfico 2: altura con los caudales de Yacyretá y del Paraguay (nivel 1 de M5)
+const SY={yy:null,yp:null,rYY:3,dYY:30,rYP:3,dYP:30}; let ypKey=null, curYY=null, iyYY=-1;
+function ypInit(){
+  const QYo=D.QY||[]; iyYY=-1; for(let t=Math.min(t0,QYo.length-1);t>=0;t--) if(QYo[t]!=null){iyYY=t;break}
+  curYY=iyYY>=0?QYo[iyYY]:(D.QI[t0]+D.QG[t0]);
+  Object.assign(SY,{yy:curYY,yp:cur.py,rYY:3,dYY:30,rYP:3,dYP:30});
+  document.getElementById('oYY').textContent='hoy '+nf.format(Math.round(curYY))+(iyYY>=0&&iyYY<t0?' (al '+dlabel(D.fechas[iyYY])+')':'');
+  document.getElementById('oYP').textContent='hoy '+nf.format(Math.round(cur.py));
+  const PR=[['Sin cambios',{yy:curYY,yp:cur.py,rYY:3,dYY:30}],
+    ['Mín. probable INA 30/09 (14.900)',{yy:14900,rYY:4,dYY:30}],['Máx. probable INA 30/09 (25.500)',{yy:25500,rYY:6,dYY:30}],
+    ['Alerta EBY/INA (25.000)',{yy:25000,rYY:5,dYY:30}],['Evacuación EBY/INA (30.000)',{yy:30000,rYY:7,dYY:30}],
+    ['Pulso 22.000 por 7 días',{yy:22000,rYY:3,dYY:7}],['Paraguay en crecida (7.000)',{yp:7000,rYP:10,dYP:30}]];
+  const box=document.getElementById('presetsYP'); box.innerHTML='';
+  PR.forEach(([n,v],i)=>{const b=document.createElement('button');b.type='button';b.textContent=n;b.onclick=()=>{Object.assign(SY,v);ypSync();drawYP();[...box.children].forEach((c,j)=>c.classList.toggle('on',j===i))};box.appendChild(b)});
+  box.children[0].classList.add('on'); ypSync();
+}
+function ypSync(){[['YY','yy'],['YP','yp']].forEach(([id,k])=>{document.getElementById('r'+id).value=SY[k];document.getElementById('n'+id).value=Math.round(SY[k]);document.getElementById('rR'+id).value=SY['r'+id];document.getElementById('rD'+id).value=SY['d'+id]})}
+function ypOff(){[...document.getElementById('presetsYP').children].forEach(c=>c.classList.remove('on'))}
+[['YY','yy'],['YP','yp']].forEach(([id,k])=>{
+  const r=document.getElementById('r'+id), n=document.getElementById('n'+id);
+  r.addEventListener('input',()=>{SY[k]=+r.value;n.value=r.value;ypOff();drawYP()});
+  n.addEventListener('change',()=>{const v=Math.min(+n.max,Math.max(+n.min,+n.value||0));SY[k]=v;r.value=v;n.value=v;ypOff();drawYP()});
+  document.getElementById('rR'+id).addEventListener('input',e=>{SY['r'+id]=+e.target.value;ypOff();drawYP()});
+  document.getElementById('rD'+id).addEventListener('input',e=>{SY['d'+id]=+e.target.value;ypOff();drawYP()});
+});
+document.getElementById('ypLink').addEventListener('change',()=>drawYP());
+// tiempo de llegada a Barranqueras de un cambio en Yacyretá (escalón, retardo + embalse lineal)
+function ypViaje(n1,lag){const [a,b]=cf(n1.K);let o=0,ip=0,op=0,t50=null,t95=null;for(let t=1;t<=60;t++){const i=t>lag?1:0;op=o;o=a*i+a*ip+b*o;ip=i;const c=u=>t-1+(u-op)/(o-op);if(t50==null&&o>=.5)t50=c(.5);if(t95==null&&o>=.95){t95=c(.95);break}}return [t50,t95]}
+function simYP(s){
+  const n1=M5A.n1, lag=M5A.lags.Yacyreta, QYo=D.QY||[], QP=D.QP.slice(0,t0+1), QY=new Array(t0+1);
+  let last=QYo[0]??curYY; for(let t=0;t<=t0;t++){if(t<QYo.length&&QYo[t]!=null&&t<=iyYY)last=QYo[t];QY[t]=last}
+  const fy=serie(s.yy,curYY,s.rYY,s.dYY), fp=serie(s.yp,cur.py,s.rYP,s.dYP);
+  for(let t=iyYY+1;t<=t0;t++) QY[t]=curYY;
+  for(let k=0;k<HZ;k++){QY.push(fy[k]);QP.push(fp[k])}
+  const T=QY.length,[a3,b3]=cf(n1.K),I=t=>QY[Math.max(0,t-lag)],O=new Array(T),H=new Array(T),Qt=new Array(T);
+  O[0]=I(0); for(let t=1;t<T;t++) O[t]=a3*I(t)+a3*I(t-1)+b3*O[t-1];
+  for(let t=0;t<T;t++){Qt[t]=O[t]+n1.mu*QP[t]+n1.q0;H[t]=hq5(Qt[t],QP[t])}
+  const corr=D.H[t0]-H[t0], Hs=[],lo=[],hi=[];
+  for(let k=1;k<=HZ;k++){const h=H[t0+k]+corr,j=Math.min(k,14)-1;Hs.push(h);lo.push(h+M5A.BP05[j]);hi.push(h+M5A.BP95[j])}
+  const eqQt=s.yy+n1.mu*s.yp+n1.q0, Heq=hq5(eqQt,s.yp)+corr;
+  return {Hs,lo,hi,corr,Heq,eqQt,QtMax:Math.max(...Qt.slice(t0)),QY,QP};
+}
+const YQ={modo:'auto',hide:new Set(['QYa','QBI','QSC'])};
+function drawYP(){
+  const key=D.fechas[t0]+'|'+D.H[t0]; if(key!==ypKey){ypKey=key;ypInit()}
+  {const lk=document.getElementById('ypLink').checked; if(lk){SY.yp=S.py;SY.rYP=S.rPy;SY.dYP=S.dPy;ypSync()} ['rYP','nYP','rRYP','rDYP'].forEach(i=>document.getElementById(i).disabled=lk)}
+  ['YY','YP'].forEach(k=>{document.getElementById('vR'+k).textContent=SY['r'+k]+(SY['r'+k]==1?' día':' días');document.getElementById('vD'+k).textContent=SY['d'+k]>=30?'sostenido':SY['d'+k]+(SY['d'+k]==1?' día':' días')});
+  const r=simYP(SY), m5=simulate(S), past=45, i0=N-past, nT=past+HZ;
+  const obsF=D.fechas.slice(i0), obsH=D.H.slice(i0), futF=[...Array(HZ)].map((_,k)=>addDays(D.fechas[t0],k+1));
+  const fd=i=>i<past?obsF[i]:futF[i-past];
+  // --- alturas
+  const all=[...obsH.filter(v=>v!=null),...r.lo,...r.hi,...m5.Hs,LV.alert,LV.low];
+  let ymin=Math.floor(Math.min(...all)-0.3), ymax=Math.ceil(Math.max(...all)+0.3); if(ymax-ymin<4) ymax=ymin+4;
+  const W=760,Hh=330,ml=44,mr=14,mt=14,mb=30, X=i=>ml+(W-ml-mr)*i/(nT-1), Y=v=>mt+(Hh-mt-mb)*(1-(v-ymin)/(ymax-ymin));
+  const svg=document.getElementById('chartYP'); svg.innerHTML='';
+  [[ymin,LV.low,'--low',.10],[LV.alert,LV.evac,'--warn',.12],[LV.evac,ymax,'--crit',.10]].forEach(([a,c,col,op])=>{const y1=Y(Math.min(c,ymax)),y0=Y(Math.max(a,ymin));if(y0>y1)el('rect',{x:ml,y:y1,width:W-ml-mr,height:y0-y1,fill:css(col),'fill-opacity':op},svg)});
+  for(let v=ymin;v<=ymax;v++){el('line',{x1:ml,x2:W-mr,y1:Y(v),y2:Y(v),stroke:css('--grid')},svg);el('text',{x:ml-8,y:Y(v)+4,'text-anchor':'end','font-size':11,fill:css('--ink2')},svg,v+',0')}
+  [[LV.alert,'alerta 6,00 · MOP 47,59','--warn'],[LV.evac,'evacuación 6,50 · MOP 48,09','--crit'],[LV.low,'aguas bajas 1,93 · MOP 43,52','--low']].forEach(([v,t,c])=>{if(v>ymin&&v<ymax){el('line',{x1:ml,x2:W-mr,y1:Y(v),y2:Y(v),stroke:css(c),'stroke-width':1.2,'stroke-dasharray':'5 4'},svg);el('text',{x:ml+6,y:Y(v)-4,'font-size':10.5,fill:css(c)},svg,t)}});
+  el('line',{x1:X(past-1),x2:X(past-1),y1:mt,y2:Hh-mb,stroke:css('--ink2')},svg); el('text',{x:X(past-1)+4,y:mt+10,'font-size':10.5,fill:css('--ink2')},svg,'hoy '+dlabel(D.fechas[t0]));
+  {const xs=X(past-1+6); el('rect',{x:xs,y:mt,width:W-mr-xs,height:Hh-mt-mb,fill:css('--ink2'),'fill-opacity':.05},svg); el('line',{x1:xs,x2:xs,y1:mt,y2:Hh-mb,stroke:css('--ink2'),'stroke-dasharray':'1 3'},svg); el('text',{x:xs+4,y:mt+24,'font-size':10,fill:css('--ink2')},svg,'escenario →');}
+  for(let i=0;i<nT;i+=7){el('text',{x:X(i),y:Hh-mb+18,'text-anchor':'middle','font-size':10.5,fill:css('--ink2')},svg,dlabel(fd(i)))}
+  el('line',{x1:ml,x2:W-mr,y1:Hh-mb,y2:Hh-mb,stroke:css('--ink2')},svg);
+  const h0=obsH[past-1], path=a=>{let d='M'+X(past-1)+','+Y(h0);a.forEach((v,k)=>d+=' L'+X(past+k)+','+Y(v));return d};
+  {let d=path(r.hi);for(let k=HZ-1;k>=0;k--)d+=' L'+X(past+k)+','+Y(r.lo[k]);el('path',{d:d+'Z',fill:css('--yband'),stroke:'none'},svg)}
+  el('path',{d:path(m5.Hs),fill:'none',stroke:css('--sim'),'stroke-width':1.6,'stroke-dasharray':'6 4'},svg);
+  let dobs='';obsH.forEach((v,i)=>{if(v!=null)dobs+=(dobs?' L':'M')+X(i)+','+Y(v)});el('path',{d:dobs,fill:'none',stroke:css('--ink'),'stroke-width':2},svg);
+  el('path',{d:path(r.Hs),fill:'none',stroke:css('--yac'),'stroke-width':2.8},svg);
+  // llegada del cambio de Yacyretá (50 % y 95 %)
+  if(Math.abs(SY.yy-curYY)>=Math.max(200,0.02*curYY)){const [t50,t95]=ypViaje(M5A.n1,M5A.lags.Yacyreta);
+    [[SY.rYY/2+t50,'50 %'],[SY.rYY+t95,'95 %']].forEach(([d,lab],j)=>{if(d>HZ)return;const x=X(past-1+d);el('line',{x1:x,x2:x,y1:mt,y2:Hh-mb,stroke:css('--yac'),'stroke-width':1.2,'stroke-dasharray':'2 3'},svg);
+      el('text',{x:x>W-170?x-3:x+3,y:Hh-mb-8-(1-j)*14,'font-size':10.5,'font-weight':600,fill:css('--yac'),'text-anchor':x>W-170?'end':'start'},svg,'Yacyretá '+lab+' · '+dlabel(addDays(D.fechas[t0],Math.round(d))))})}
+  const pk=Math.max(...r.Hs), kp=r.Hs.indexOf(pk);
+  el('circle',{cx:X(past+kp),cy:Y(pk),r:4.5,fill:css('--yac'),stroke:css('--panel'),'stroke-width':2},svg);
+  el('text',{x:Math.min(X(past+kp),W-mr-4),y:Y(pk)-10,'text-anchor':kp>22?'end':'middle','font-size':11.5,'font-weight':600,fill:css('--ink')},svg,fmt(pk)+' m · '+dlabel(futF[kp]));
+  {const hov=el('g',{},svg),hl=el('line',{y1:mt,y2:Hh-mb,stroke:css('--ink2'),visibility:'hidden'},hov),ht=el('text',{'font-size':11.5,'font-weight':600,fill:css('--ink'),visibility:'hidden'},hov),hit=el('rect',{x:ml,y:mt,width:W-ml-mr,height:Hh-mt-mb,fill:'transparent'},svg);
+   hit.addEventListener('pointermove',e=>{const pt=svg.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;const p=pt.matrixTransform(svg.getScreenCTM().inverse());let i=Math.max(0,Math.min(nT-1,Math.round((p.x-ml)/(W-ml-mr)*(nT-1))));
+     const v=i<past?obsH[i]:r.Hs[i-past];if(v==null)return;hl.setAttribute('x1',X(i));hl.setAttribute('x2',X(i));hl.setAttribute('visibility','visible');
+     ht.textContent=dlabel(fd(i))+'  '+(i<past?fmt(v)+' m obs.':'Yac+Py '+fmt(v)+' · M5 '+fmt(m5.Hs[i-past])+' m')+'  ['+cotas(v)+']';ht.setAttribute('x',X(i)>W/2?X(i)-8:X(i)+8);ht.setAttribute('text-anchor',X(i)>W/2?'end':'start');ht.setAttribute('y',mt+24);ht.setAttribute('visibility','visible')});
+   hit.addEventListener('pointerleave',()=>{hl.setAttribute('visibility','hidden');ht.setAttribute('visibility','hidden')});}
+  // --- caudales: Yacyretá, Paraguay y represas aguas arriba
+  {const q=document.getElementById('chartYQ'); q.innerHTML=''; const Hq=240,mbq=24,mtq=12;
+  const fut=(k,s,c,rk)=>{const b=D[k]||[];return serie(s,c,...RD(S,rk))};
+  const obs=k=>{const a=(D[k]||[]).slice(i0);while(a.length<past)a.push(null);return a.slice(0,past)};
+  const SER=[
+    {k:'QY',n:'Yacyretá erogado',s:'Yacyretá',c:'--yac',w:2.4,v:r.QY.slice(i0),f:true},
+    {k:'QYa',n:'Yacyretá afluente',s:'Yac. afl.',c:'--yac',w:1.3,d:'1 3',v:obs('QYa')},
+    {k:'QI',n:'Itaipú',s:'Itaipú',c:'--itaipu',w:2,v:[...obs('QI'),...fut('QI',S.it,cur.it,'It')],f:true},
+    {k:'QG',n:'Iguazú (Andresito)',s:'Iguazú',c:'--iguazu',w:2,v:[...obs('QG'),...fut('QG',S.ig,cur.ig,'Ig')],f:true},
+    {k:'QBI',n:'Baixo Iguaçu',s:'B. Iguaçu',c:'--iguazu',w:1.2,d:'1 3',v:obs('QBI')},
+    {k:'QSC',n:'Salto Caxias',s:'Caxias',c:'--iguazu',w:1.2,d:'6 2 1 2',v:obs('QSC')},
+    {k:'QPP',n:'Porto Primavera',s:'P. Primavera',c:'--pprim',w:1.6,v:obs('QPP')},
+    {k:'QJ',n:'Jupiá',s:'Jupiá',c:'--jupia',w:1.6,v:obs('QJ')},
+    {k:'QP',n:'Paraguay (Pilcomayo)',s:'Paraguay',c:'--paraguay',w:2.2,v:r.QP.slice(i0),f:true}
+  ].filter(s=>s.v.some(x=>x!=null));
+  const vis=SER.filter(s=>!YQ.hide.has(s.k)), vals=vis.flatMap(s=>s.v.filter(x=>x!=null&&x>0));
+  const ult=s=>{for(let i=Math.min(past-1,s.v.length-1);i>=0;i--)if(s.v[i]!=null)return s.v[i];return null};
+  const hoy=vis.map(ult).filter(x=>x>0), ratio=hoy.length?Math.max(...hoy)/Math.min(...hoy):1;
+  const log=YQ.modo==='log'||(YQ.modo==='auto'&&ratio>4);
+  let Yq,ticks;
+  if(log){const lo=Math.min(1000,...vals)*0.85, hi=Math.max(30000,...vals)*1.12, L0=Math.log10(lo), L1=Math.log10(hi);
+    Yq=v=>mtq+(Hq-mtq-mbq)*(1-(Math.log10(Math.max(v,lo))-L0)/(L1-L0));
+    ticks=[500,1000,2000,3000,5000,7000,10000,15000,20000,30000,50000].filter(v=>v>=lo&&v<=hi)}
+  else{const qmax=Math.ceil(Math.max(...vals,25000)/5000)*5000; Yq=v=>mtq+(Hq-mtq-mbq)*(1-v/qmax); ticks=[];for(let v=0;v<=qmax;v+=5000)ticks.push(v)}
+  ticks.forEach(v=>{el('line',{x1:ml,x2:W-mr,y1:Yq(v),y2:Yq(v),stroke:css('--grid')},q);el('text',{x:ml-6,y:Yq(v)+4,'text-anchor':'end','font-size':10,fill:css('--ink2')},q,v>=1000?(v/1000)+'k':v)});
+  [[25000,'alerta Yacyretá 25.000','--warn',ml+6,'start'],[30000,'evacuación 30.000','--crit',X(past-1)-6,'end']].forEach(([v,t,c,x,an])=>{if(v<=ticks[ticks.length-1]*1.05){el('line',{x1:ml,x2:W-mr,y1:Yq(v),y2:Yq(v),stroke:css(c),'stroke-dasharray':'5 4'},q);el('text',{x,y:Yq(v)-3,'font-size':10,'text-anchor':an,fill:css(c)},q,t)}});
+  el('text',{x:ml+2,y:Hq-mbq-5,'font-size':10,fill:css('--ink2')},q,log?'escala logarítmica':'escala lineal');
+  el('line',{x1:X(past-1),x2:X(past-1),y1:mtq,y2:Hq-mbq,stroke:css('--ink2')},q);
+  {const xs=X(past-1+6); el('rect',{x:xs,y:mtq,width:W-mr-xs,height:Hq-mtq-mbq,fill:css('--ink2'),'fill-opacity':.05},q)}
+  for(let i=0;i<nT;i+=7) el('text',{x:X(i),y:Hq-mbq+16,'text-anchor':'middle','font-size':10,fill:css('--ink2')},q,dlabel(fd(i)));
+  vis.forEach(s=>{let dO='',dF='';s.v.forEach((v,i)=>{if(v==null||v<=0){if(i<past)dO+='';return}const p=X(i)+','+Yq(v);if(i<past)dO+=(dO&&s.v[i-1]!=null?' L':' M')+p;if(s.f&&i>=past-1)dF+=(dF?' L':'M')+p});
+    el('path',{d:dO.trim(),fill:'none',stroke:css(s.c),'stroke-width':s.w,'stroke-dasharray':s.d||'','stroke-linejoin':'round'},q);
+    if(dF)el('path',{d:dF,fill:'none',stroke:css(s.c),'stroke-width':s.w,'stroke-dasharray':'5 3'},q)});
+  // leyenda interactiva con el último valor medido
+  document.getElementById('legYQ').innerHTML=SER.map(s=>{const u=ult(s),off=YQ.hide.has(s.k);return `<button type="button" class="lgq${off?' off':''}" data-k="${s.k}" title="${off?'Mostrar':'Ocultar'} ${s.n}"><i class="ln" style="border-color:var(${s.c});border-top-style:${s.d?'dotted':'solid'};border-top-width:${s.w>=2?3:2}px"></i>${s.n} <b>${u==null?'—':nf.format(Math.round(u))}</b></button>`}).join('')
+    +`<span class="lgnote">m³/s · último medido · línea llena: medido · rayada: escenario (Yacyretá y Paraguay: controles de este panel; Itaipú e Iguazú: controles del gráfico de arriba, que este panel no usa para calcular la altura)</span>`;
+  document.querySelectorAll('#legYQ .lgq').forEach(b=>b.onclick=()=>{const k=b.dataset.k;YQ.hide.has(k)?YQ.hide.delete(k):YQ.hide.add(k);drawYP()});
+  document.querySelectorAll('#escYQ button').forEach(b=>{b.classList.toggle('on',b.dataset.m===YQ.modo);b.onclick=()=>{YQ.modo=b.dataset.m;drawYP()}});
+  // lectura de valores con el puntero
+  {const hl=el('line',{y1:mtq,y2:Hq-mbq,stroke:css('--ink2'),visibility:'hidden'},q),tip=document.getElementById('tipYQ'),hit=el('rect',{x:ml,y:mtq,width:W-ml-mr,height:Hq-mtq-mbq,fill:'transparent'},q);
+   hit.addEventListener('pointermove',e=>{const pt=q.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;const p=pt.matrixTransform(q.getScreenCTM().inverse());const i=Math.max(0,Math.min(nT-1,Math.round((p.x-ml)/(W-ml-mr)*(nT-1))));
+     hl.setAttribute('x1',X(i));hl.setAttribute('x2',X(i));hl.setAttribute('visibility','visible');
+     tip.innerHTML='<b>'+dlabel(fd(i))+(i>=past?' (escenario)':'')+'</b> · '+vis.filter(s=>s.v[i]!=null).map(s=>s.s+' '+nf.format(Math.round(s.v[i]))).join(' · ')+' m³/s'});
+   hit.addEventListener('pointerleave',()=>{hl.setAttribute('visibility','hidden');tip.textContent='Pasá el puntero sobre el gráfico para leer los caudales de cada día.'});tip.textContent='Pasá el puntero sobre el gráfico para leer los caudales de cada día.';}
+  }
+  // --- KPIs y avisos
+  const st=v=>v>=LV.evac?['Supera evacuación','st-crit']:v>=LV.alert?['En alerta','st-warn']:v>=LV.alert-0.5?['A menos de 0,5 m de alerta','st-warn']:v<=LV.low?['Aguas bajas','st-low']:['Debajo de alerta','st-ok'];
+  const [s1,c1]=st(pk),[s2,c2]=st(r.Heq), ka=r.Hs.findIndex(v=>v>=LV.alert), dm=pk-Math.max(...m5.Hs);
+  document.getElementById('kpisYP').innerHTML=`
+   <div class="kpi"><span class="k">Pico en 30 días</span><span class="v">${fmt(pk)} m</span><span class="d">${dlabel(futF[kp])}${ka<0?'':' · alerta el '+dlabel(futF[ka])}<br>cota ${cotas(pk)}</span><span class="pill ${c1}">${s1}</span></div>
+   <div class="kpi"><span class="k">A 5 días (${dlabel(futF[4])})</span><span class="v">${fmt(r.Hs[4])} m</span><span class="d">banda 90 %: ${fmt(r.lo[4])} a ${fmt(r.hi[4])} m</span></div>
+   <div class="kpi"><span class="k">Nivel de equilibrio</span><span class="v">${fmt(r.Heq)} m</span><span class="d">caudal total ${nf.format(Math.round(r.eqQt))} m³/s<br>cota ${cotas(r.Heq)}</span><span class="pill ${c2}">${s2}</span></div>
+   <div class="kpi"><span class="k">Diferencia con M5 cascada</span><span class="v">${dm>=0?'+':''}${fmt(dm)} m</span><span class="d">pico de este gráfico − pico del de arriba</span></div>`;
+  const [t50,t95]=ypViaje(M5A.n1,M5A.lags.Yacyreta), ext=(r.QtMax>M5.qtmax*1.02||r.eqQt>M5.qtmax*1.02);
+  document.getElementById('hintYP').innerHTML=`Ecuación (${M5A===M5N?'calibración El Niño':'calibración general'}): Q<sub>t</sub> = Musk[Q<sub>Yacyretá</sub>(t−${M5A.lags.Yacyreta}); K = ${fmt(M5A.n1.K)} d] + Q<sub>Paraguay</sub>; H = ${fmt(M5A.n1.a,3)} + ${fmt(M5A.n1.b,3)}·ln(Q<sub>t</sub>/10.000) ${r.corr>=0?'+':'−'} ${fmt(Math.abs(r.corr))} m (corrección del día). Un cambio en Yacyretá se nota en Barranqueras ${fmt(t50-1,1)} días después (50 % del efecto) y ${fmt(t95-1,1)} días después (95 %). Validación 2019–2026 con Yacyretá medido: error 0,29 m en simulación; en pronóstico 8 cm a 1 día y 14 cm a 3 días.`+(ext?` <b>El caudal total supera el máximo calibrado (${nf.format(Math.round(M5.qtmax))} m³/s): resultado extrapolado.</b>`:'');
+}
+{const _draw0=draw; draw=function(){_draw0();drawYP();try{document.getElementById('alertaAA').innerHTML=htmlAlertaAA(alertaAA())}catch(e){console.error(e)};try{drawCinco('ch5','tbl5',760)}catch(e){console.error(e)};try{drawCanal('chCanal','tblCanal',760)}catch(e){console.error(e)}};}
+
+// ---------- gráficos de comparación (estáticos, se redibujan con el tema)
+const MCOL={'Persistencia':'--base','M3 (M1 + corrección)':'--m1','M1b + corrección':'--sim','M4 (Itá Ibaté)':'--iguazu','Ecuación Lasso':'--paraguay','LightGBM':'--ml'};
+function drawHz(){
+  const svg=document.getElementById('cHz');svg.innerHTML='';const W=520,H=300,ml=40,mr=120,mt=12,mb=34;
+  const ymax=0.5, X=h=>ml+(W-ml-mr)*(h-1)/6, Y=v=>mt+(H-mt-mb)*(1-v/ymax);
+  for(let v=0;v<=50;v+=10){el('line',{x1:ml,x2:W-mr,y1:Y(v/100),y2:Y(v/100),stroke:css('--grid')},svg);el('text',{x:ml-6,y:Y(v/100)+4,'text-anchor':'end','font-size':11,fill:css('--ink2')},svg,v)}
+  for(let h=1;h<=7;h++)el('text',{x:X(h),y:H-mb+18,'text-anchor':'middle','font-size':11,fill:css('--ink2')},svg,h);
+  el('text',{x:(ml+W-mr)/2,y:H-4,'text-anchor':'middle','font-size':11,fill:css('--ink2')},svg,'días de anticipación');
+  el('text',{x:12,y:mt+4,'font-size':11,fill:css('--ink2')},svg,'cm');
+  const ends=[];
+  Object.entries(HZE).forEach(([k,a])=>{let d='';a.forEach((v,i)=>d+=(i?' L':'M')+X(i+1)+','+Y(v));el('path',{d,fill:'none',stroke:css(MCOL[k]),'stroke-width':k==='LightGBM'?2.6:1.6,'stroke-dasharray':k==='Persistencia'?'4 3':''},svg);a.forEach((v,i)=>el('circle',{cx:X(i+1),cy:Y(v),r:2.5,fill:css(MCOL[k])},svg));ends.push([Y(a[6]),k,a[6]])});
+  ends.sort((a,b)=>a[0]-b[0]);let last=-99;ends.forEach(e=>{let y=Math.max(e[0],last+13);last=y;el('text',{x:W-mr+6,y:y+4,'font-size':10.5,fill:css('--ink')},svg,e[1]+' '+Math.round(e[2]*100))});
+}
+function drawPk(){
+  const svg=document.getElementById('cPk');svg.innerHTML='';const W=520,H=300,ml=36,mr=10,mt=12,mb=34,n=PKS.anio.length,ymax=8;
+  const bw=(W-ml-mr)/n, Y=v=>mt+(H-mt-mb)*(1-v/ymax);
+  for(let v=0;v<=8;v+=2){el('line',{x1:ml,x2:W-mr,y1:Y(v),y2:Y(v),stroke:css('--grid')},svg);el('text',{x:ml-6,y:Y(v)+4,'text-anchor':'end','font-size':11,fill:css('--ink2')},svg,v)}
+  PKS.anio.forEach((a,i)=>{const x=ml+i*bw;[[PKS.obs[i],'--ink2',0],[PKS.mod[i],'--mc',1]].forEach(([v,c,j])=>{el('rect',{x:x+bw*.12+j*bw*.38,y:Y(v),width:bw*.36,height:Y(0)-Y(v),fill:css(c),rx:2},svg)});el('text',{x:x+bw/2,y:H-mb+16,'text-anchor':'middle','font-size':10.5,fill:css('--ink2')},svg,a)});
+  el('line',{x1:ml,x2:W-mr,y1:Y(6),y2:Y(6),stroke:css('--crit'),'stroke-dasharray':'5 4'},svg);
+  el('rect',{x:ml+8,y:mt+2,width:10,height:10,fill:css('--ink2')},svg);el('text',{x:ml+22,y:mt+11,'font-size':11,fill:css('--ink')},svg,'observado');
+  el('rect',{x:ml+96,y:mt+2,width:10,height:10,fill:css('--mc')},svg);el('text',{x:ml+110,y:mt+11,'font-size':11,fill:css('--ink')},svg,'Montecarlo (mediana)');
+}
+const VM=[['M1','M1 original','--m1'],['M1b','M1b recalibrada','--base'],['M5','M5 cascada Yacyretá','--sim'],['ML','M1b + LightGBM','--ml'],['MC','Montecarlo + banda 90 %','--mc']];
+let vSel='MC';
+function drawVal(){
+  const svg=document.getElementById('cVal');svg.innerHTML='';const W=1060,H=300,ml=36,mr=10,mt=10,mb=28,n=VX.f.length;
+  const ymin=-1,ymax=8, X=i=>ml+(W-ml-mr)*i/(n-1), Y=v=>mt+(H-mt-mb)*(1-(v-ymin)/(ymax-ymin));
+  for(let v=-1;v<=8;v++){if(v%2)continue;el('line',{x1:ml,x2:W-mr,y1:Y(v),y2:Y(v),stroke:css('--grid')},svg);el('text',{x:ml-6,y:Y(v)+4,'text-anchor':'end','font-size':11,fill:css('--ink2')},svg,v)}
+  VX.f.forEach((f,i)=>{if(f.slice(5,7)==='01'&&+f.slice(8,10)<=7){el('line',{x1:X(i),x2:X(i),y1:mt,y2:H-mb,stroke:css('--grid')},svg);el('text',{x:X(i)+3,y:H-mb+16,'font-size':11,fill:css('--ink2')},svg,f.slice(0,4))}});
+  el('line',{x1:ml,x2:W-mr,y1:Y(6),y2:Y(6),stroke:css('--crit'),'stroke-dasharray':'5 4'},svg);
+  const line=(a,c,w)=>{let d='';a.forEach((v,i)=>{if(v!=null)d+=(d?' L':'M')+X(i)+','+Y(v)});el('path',{d,fill:'none',stroke:css(c),'stroke-width':w},svg)};
+  const sel=VM.find(m=>m[0]===vSel);
+  if(vSel==='MC'){let d='';VX.mc95.forEach((v,i)=>d+=(i?' L':'M')+X(i)+','+Y(v));for(let i=n-1;i>=0;i--)d+=' L'+X(i)+','+Y(VX.mc05[i]);el('path',{d:d+'Z',fill:css('--mcband'),stroke:'none'},svg);line(VX.mc50,'--mc',1.6)}
+  else line(VX[vSel],sel[2],1.6);
+  line(VX.obs,'--ink',1.2);
+  el('text',{x:ml+8,y:mt+14,'font-size':11.5,fill:css('--ink')},svg,'negro: observada · color: '+sel[1]+' (promedios semanales)');
+  const t=document.getElementById('tblVal');const best=Math.min(...VM.map(m=>MET[m[0]].RMSE));
+  t.innerHTML='<tr><th>Método (simulación con caudales, 2019–2026)</th><th>RMSE</th><th>NSE</th><th>Sesgo</th><th>Cobertura banda 90 %</th></tr>'+VM.map(m=>{const r=MET[m[0]];return `<tr><td>${m[1]}</td><td class="${r.RMSE===best?'best':''}">${fmt(r.RMSE)} m</td><td>${fmt(r.NSE)}</td><td>${r.sesgo>0?'+':''}${fmt(r.sesgo)} m</td><td>${r.cob90?Math.round(r.cob90*100)+' %':'—'}</td></tr>`}).join('');
+}
+const vt=document.getElementById('vTabs');VM.forEach(m=>{const b=document.createElement('button');b.type='button';b.textContent=m[1];b.onclick=()=>{vSel=m[0];[...vt.children].forEach(c=>c.classList.toggle('on',c===b));drawVal()};if(m[0]===vSel)b.classList.add('on');vt.appendChild(b)});
+let SEN = [{"n": "Jupiá", "rama": "Paraná alto", "v": 4740.0, "f": "2026-10-02", "lag": "≈9,5 d"}, {"n": "Porto Primavera", "rama": "Paraná alto", "v": 6369.0, "f": "2026-10-02", "lag": "≈7,5 d"}, {"n": "Itaipú", "rama": "Paraná regulado", "v": 11201.0, "f": "2026-10-02", "lag": "5,4 d (50 %)"}, {"n": "Iguazú / Andresito", "rama": "Iguazú", "v": 7386.56, "f": "2026-10-02", "lag": "5,6 d (50 %)"}, {"n": "Yacyretá afluente", "rama": "Paraná regulado", "v": 18700.0, "f": "2026-10-02", "lag": "≈4 d"}, {"n": "Yacyretá efluente", "rama": "Paraná regulado", "v": 18300.0, "f": "2026-10-02", "lag": "3,9 d (50 %)"}, {"n": "Puerto Pilcomayo", "rama": "Paraguay inferior", "v": 1599.16, "f": "2026-10-02", "lag": "mismo día"}, {"n": "Puerto Bermejo (altura, m)", "rama": "Paraguay inferior", "v": 2.75, "f": "2026-10-02", "lag": "mismo día"}];
+function drawSen(){const t=document.getElementById('tblSen');if(!t)return;t.innerHTML='<tr><th>Punto / aporte</th><th>Rama</th><th>Último dato</th><th>Fecha</th><th>Retardo operativo</th></tr>'+SEN.map(x=>`<tr><td>${x.n}</td><td>${x.rama}</td><td>${x.n.includes('altura')?fmt(x.v)+' m':nf.format(Math.round(x.v))+' m³/s'}</td><td>${dlabel(x.f)}/${x.f.slice(2,4)}</td><td>${x.lag}</td></tr>`).join('')}
+function drawCmp(){drawHz();drawPk();drawVal();drawSen()}
+document.getElementById('stamp').innerHTML='Última altura: <b>4,07 m</b> · 02/10/2026<br>Itaipú ONS al 02/10 · Iguazú y Paraguay INA al 02/10';
+sync(); mark(0); draw(); drawCmp();
+// ---------- pantalla completa de los gráficos de altura
+function fsSet(sec,on){
+  sec.classList.toggle('fs',on); document.body.style.overflow=on?'hidden':'';
+  const b=sec.querySelector('.fsbtn'); b.innerHTML=on?FSI.off:FSI.on; b.setAttribute('aria-label',on?'Salir de pantalla completa':'Ver en pantalla completa'); b.title=b.getAttribute('aria-label')+(on?' (Esc)':'');
+  draw();
+}
+const FSI={on:'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>',off:'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>'};
+document.querySelectorAll('.fsbtn').forEach(b=>{const sec=b.closest('section'); b.innerHTML=FSI.on;
+  b.addEventListener('click',()=>{const on=!sec.classList.contains('fs');
+    if(on){fsSet(sec,true); if(sec.requestFullscreen) sec.requestFullscreen().catch(()=>{});}
+    else{if(document.fullscreenElement) document.exitFullscreen().catch(()=>{}); fsSet(sec,false);}});});
+document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement) document.querySelectorAll('section.fs').forEach(s=>fsSet(s,false))});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.querySelector('section.fs')){if(document.fullscreenElement) document.exitFullscreen().catch(()=>{}); document.querySelectorAll('section.fs').forEach(s=>fsSet(s,false))}});
+{let gw0=window.innerWidth>=900;window.addEventListener('resize',()=>{const w=window.innerWidth>=900;if(w!==gw0){gw0=w;draw()}})}
+const mq=window.matchMedia('(prefers-color-scheme: dark)'); mq.addEventListener?.('change',()=>{draw();drawCmp()});
+new MutationObserver(()=>{draw();drawCmp()}).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+// ---------- herramientas de los gráficos: pantalla completa y copiar como imagen
+(function(){
+  const IC={fs:'<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>',
+    cp:'<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg>',
+    x:'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>'};
+  const cssv=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+  const fondo=el=>{for(let e=el;e;e=e.parentElement){const b=getComputedStyle(e).backgroundColor;if(b&&b!=='transparent'&&!/rgba\(.*,\s*0\)$/.test(b))return b}return '#ffffff'};
+  const titulo=svg=>{const s=svg.closest('section,.card,.panel'),h=s&&s.querySelector('h2,h3');return ((h&&h.textContent)||svg.getAttribute('aria-label')||'Gráfico').trim()};
+  const fechaDatos=()=>{try{const f=D.fechas[t0];return f.slice(8,10)+'/'+f.slice(5,7)+'/'+f.slice(0,4)}catch(e){return ''}};
+  function aviso(msg){let t=document.getElementById('gtToast');if(!t){t=document.createElement('div');t.id='gtToast';t.className='gt-toast';t.setAttribute('role','status');document.body.appendChild(t)}
+    t.textContent=msg;t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('on'),2600)}
+  // SVG del gráfico con título, fecha y fondo, listo para rasterizar
+  function svgParaImagen(svg){
+    const vb=(svg.getAttribute('viewBox')||'0 0 760 300').split(/[\s,]+/).map(Number), W=vb[2], H=vb[3], cab=34, pie=20;
+    const cs=getComputedStyle(svg), ff=cs.fontFamily||'Arial, sans-serif', tinta=cssv('--ink')||'#111', tinta2=cssv('--ink2')||'#666';
+    const ns='http://www.w3.org/2000/svg', out=document.createElementNS(ns,'svg');
+    out.setAttribute('xmlns',ns); out.setAttribute('width',W); out.setAttribute('height',H+cab+pie); out.setAttribute('viewBox',`0 0 ${W} ${H+cab+pie}`);
+    out.setAttribute('style',`font-family:${ff};color:${tinta}`);
+    const r=document.createElementNS(ns,'rect'); r.setAttribute('width','100%'); r.setAttribute('height','100%'); r.setAttribute('fill',fondo(svg)); out.appendChild(r);
+    const t=document.createElementNS(ns,'text'); t.setAttribute('x',10); t.setAttribute('y',22); t.setAttribute('font-size',W<500?13:16); t.setAttribute('font-weight','700'); t.setAttribute('fill',tinta); const fb=getComputedStyle(document.body).fontFamily; t.setAttribute('font-family',fb);
+    t.textContent=titulo(svg); out.appendChild(t);
+    const c=svg.cloneNode(true); c.removeAttribute('id'); c.removeAttribute('class'); c.removeAttribute('style');
+    c.setAttribute('x',0); c.setAttribute('y',cab); c.setAttribute('width',W); c.setAttribute('height',H);
+    c.querySelectorAll('[visibility="hidden"]').forEach(e=>e.remove());
+    out.appendChild(c);
+    const p=document.createElementNS(ns,'text'); p.setAttribute('x',W-8); p.setAttribute('y',H+cab+pie-6); p.setAttribute('text-anchor','end'); p.setAttribute('font-size',W<500?9:11); p.setAttribute('fill',tinta2); p.setAttribute('font-family',getComputedStyle(document.body).fontFamily);
+    p.textContent='Puerto Barranqueras · río Paraná'+(fechaDatos()?' · datos al '+fechaDatos():''); out.appendChild(p);
+    return {txt:new XMLSerializer().serializeToString(out), W, H:H+cab+pie};
+  }
+  function png(svg){
+    return new Promise((ok,mal)=>{
+      const {txt,W,H}=svgParaImagen(svg), esc=Math.max(2,Math.min(3,1600/W)), img=new Image();
+      img.onload=()=>{const cv=document.createElement('canvas');cv.width=Math.round(W*esc);cv.height=Math.round(H*esc);
+        const g=cv.getContext('2d');g.scale(esc,esc);g.drawImage(img,0,0,W,H);cv.toBlob(b=>b?ok(b):mal(new Error('sin imagen')),'image/png')};
+      img.onerror=()=>mal(new Error('no se pudo dibujar el gráfico'));
+      img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(txt);
+    });
+  }
+  async function bajar(blob,svg){
+    const nombre=('barranqueras_'+(svg.id||'grafico')+'_'+(fechaDatos()||'').split('/').reverse().join('-')).replace(/_$/,'')+'.png';
+    // publicado en claude.ai: la descarga pasa por la capacidad «downloads» (el visor pide confirmación)
+    const dl=(window.claude&&typeof window.claude.use==='function')?await window.claude.use('downloads').catch(()=>null):null;
+    if(dl){await dl.save({filename:nombre,data:blob});return}
+    const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=nombre;
+    document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
+  async function copiar(svg){
+    const pr=png(svg);
+    try{
+      if(!(navigator.clipboard&&window.ClipboardItem)) throw new Error('sin portapapeles');
+      await navigator.clipboard.write([new ClipboardItem({'image/png':pr})]);
+      aviso('Imagen copiada: pegala con Ctrl+V');
+    }catch(e){
+      try{await bajar(await pr,svg);aviso('El navegador no permitió copiar: se descargó la imagen (PNG)')}
+      catch(e2){aviso(e2&&e2.code==='declined'?'Descarga cancelada':'No se pudo copiar ni descargar la imagen en esta vista')}
+    }
+  }
+  // pantalla completa: copia del gráfico ampliada (vectorial, se ve nítida a cualquier tamaño)
+  let capa=null;
+  function cerrar(){if(!capa)return;if(document.fullscreenElement===capa)document.exitFullscreen().catch(()=>{});capa.remove();capa=null;document.body.style.overflow=''}
+  function ampliar(svg){
+    cerrar();
+    capa=document.createElement('div');capa.className='gt-fs';capa.setAttribute('role','dialog');capa.setAttribute('aria-label',titulo(svg));
+    capa.innerHTML=`<div class="gt-fs-bar"><b>${titulo(svg)}</b><span>${fechaDatos()?'datos al '+fechaDatos():''}</span><button type="button" class="gt-b" data-a="cp" title="Copiar imagen">${IC.cp}<span>Copiar imagen</span></button><button type="button" class="gt-b" data-a="x" title="Cerrar (Esc)">${IC.x}<span>Cerrar</span></button></div>`;
+    const c=svg.cloneNode(true); c.removeAttribute('id'); c.classList.add('gt-fs-svg'); c.removeAttribute('style'); c.setAttribute('preserveAspectRatio','xMidYMid meet');
+    capa.appendChild(c); document.body.appendChild(capa); document.body.style.overflow='hidden';
+    capa.querySelector('[data-a=cp]').onclick=()=>copiar(svg); capa.querySelector('[data-a=x]').onclick=cerrar;
+    if(capa.requestFullscreen) capa.requestFullscreen().catch(()=>{});
+  }
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&capa)cerrar()});
+  document.addEventListener('fullscreenchange',()=>{if(capa&&!document.fullscreenElement)cerrar()});
+  // barra de botones arriba de cada gráfico
+  window.gtInstalar=function(ids){
+    ids.forEach(([id,conFs])=>{
+      const svg=document.getElementById(id); if(!svg||svg.dataset.gt) return; svg.dataset.gt=1;
+      const bar=document.createElement('div'); bar.className='gt-bar';
+      bar.innerHTML=(conFs?`<button type="button" class="gt-b" data-a="fs" title="Ver en pantalla completa">${IC.fs}<span>Pantalla completa</span></button>`:'')+
+        `<button type="button" class="gt-b" data-a="cp" title="Copiar el gráfico como imagen">${IC.cp}<span>Copiar imagen</span></button>`;
+      const ref=svg.parentNode.classList.contains('chartbox')?svg.parentNode:svg; ref.parentNode.insertBefore(bar,ref);
+      if(conFs) bar.querySelector('[data-a=fs]').onclick=()=>ampliar(svg);
+      bar.querySelector('[data-a=cp]').onclick=()=>copiar(svg);
+    });
+  };
+})();
+gtInstalar([['ch5',1],['chCanal',1],['chart',0],['chartYP',0],['chartYQ',1],['cHz',1],['cPk',1],['cVal',1]]);
+</script>

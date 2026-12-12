@@ -1,0 +1,320 @@
+{
+ "estricto": {
+  "hidrologia": {
+   "El Niño": {
+    "dias": 2013,
+    "H_media_m": 3.9,
+    "H_P90_m": 5.95,
+    "H_max_m": 7.31,
+    "dias_sobre_alerta_pct": 9.5,
+    "Q_Itaipu_media": 11017,
+    "Q_Iguazu_media": 1996,
+    "Q_Paraguay_media": 3733,
+    "Q_Yacyreta_media": 14575,
+    "Q_PPrimavera_media": 6285
+   },
+   "Resto": {
+    "dias": 5568,
+    "H_media_m": 3.16,
+    "H_P90_m": 4.77,
+    "H_max_m": 7.09,
+    "dias_sobre_alerta_pct": 2.4,
+    "Q_Itaipu_media": 9975,
+    "Q_Iguazu_media": 1515,
+    "Q_Paraguay_media": 2773,
+    "Q_Yacyreta_media": 12645,
+    "Q_PPrimavera_media": 6421
+   }
+  },
+  "picos_por_episodio": {
+   "2002-07/2003-02": {
+    "H_max_m": 5.37,
+    "fecha": "2002-12-14"
+   },
+   "2004-08/2005-02": {
+    "H_max_m": 5.77,
+    "fecha": "2005-02-13"
+   },
+   "2006-09/2007-01": {
+    "H_max_m": 5.99,
+    "fecha": "2007-01-31"
+   },
+   "2009-07/2010-03": {
+    "H_max_m": 6.75,
+    "fecha": "2010-02-07"
+   },
+   "2014-10/2016-05": {
+    "H_max_m": 7.31,
+    "fecha": "2016-01-09"
+   },
+   "2018-09/2019-06": {
+    "H_max_m": 5.56,
+    "fecha": "2018-11-07"
+   },
+   "2019-10/2020-03": {
+    "H_max_m": 3.16,
+    "fecha": "2020-02-09"
+   },
+   "2023-06/2024-04": {
+    "H_max_m": 7.05,
+    "fecha": "2023-11-10"
+   },
+   "2026-05/en curso": {
+    "H_max_m": 4.53,
+    "fecha": "2026-09-24"
+   }
+  },
+  "itaipu_desde_PP_Jupia_descarga_m3s": {
+   "1": {
+    "persistencia": 749,
+    "modelo_solo_Nino": 683,
+    "modelo_todos": 681,
+    "mejora_solo_Nino_pct": 9
+   },
+   "3": {
+    "persistencia": 1425,
+    "modelo_solo_Nino": 1256,
+    "modelo_todos": 1243,
+    "mejora_solo_Nino_pct": 12
+   },
+   "5": {
+    "persistencia": 1732,
+    "modelo_solo_Nino": 1523,
+    "modelo_todos": 1520,
+    "mejora_solo_Nino_pct": 12
+   },
+   "7": {
+    "persistencia": 1921,
+    "modelo_solo_Nino": 1757,
+    "modelo_todos": 1766,
+    "mejora_solo_Nino_pct": 9
+   },
+   "10": {
+    "persistencia": 2397,
+    "modelo_solo_Nino": 2259,
+    "modelo_todos": 2265,
+    "mejora_solo_Nino_pct": 6
+   }
+  },
+  "corr_cambios_diarios_def_afl": {
+   "El Niño": 0.139,
+   "Resto": 0.094
+  },
+  "participacion_PP_en_Itaipu": {
+   "El Niño": 0.6,
+   "Resto": 0.66
+  },
+  "M5_episodios_evaluados": [
+   "2006-09/2007-01",
+   "2009-07/2010-03",
+   "2014-10/2016-05",
+   "2018-09/2019-06",
+   "2019-10/2020-03",
+   "2023-06/2024-04",
+   "2026-05/en curso"
+  ],
+  "M5_simulacion_RMSE_m": {
+   "M5_todos": 0.445,
+   "M5_solo_Nino": 0.422
+  },
+  "M5_simulacion_sesgo_m": {
+   "M5_todos": -0.147,
+   "M5_solo_Nino": -0.029
+  },
+  "M5_pronostico_RMSE_m": {
+   "M5_todos": {
+    "1": 0.081,
+    "2": 0.105,
+    "3": 0.128,
+    "5": 0.255,
+    "7": 0.41,
+    "10": 0.53,
+    "14": 0.714
+   },
+   "M5_solo_Nino": {
+    "1": 0.085,
+    "2": 0.116,
+    "3": 0.141,
+    "5": 0.25,
+    "7": 0.395,
+    "10": 0.529,
+    "14": 0.722
+   }
+  },
+  "M5_param_El_Nino": {
+   "n1": {
+    "K": 4.639921620841821,
+    "mu": 1.0,
+    "q0": 0.0,
+    "a": 1.333108419944625,
+    "b": 4.641048850772591,
+    "c": 0.0
+   },
+   "n2": {
+    "K1": 1.274833027060628,
+    "K2": 2.6726947723874375,
+    "lam": 1.2744128883945116,
+    "q": 1068.9141136430753
+   }
+  }
+ },
+ "mas3meses": {
+  "hidrologia": {
+   "El Niño": {
+    "dias": 2560,
+    "H_media_m": 3.82,
+    "H_P90_m": 5.91,
+    "H_max_m": 7.31,
+    "dias_sobre_alerta_pct": 9.4,
+    "Q_Itaipu_media": 10844,
+    "Q_Iguazu_media": 1916,
+    "Q_Paraguay_media": 3598,
+    "Q_Yacyreta_media": 14264,
+    "Q_PPrimavera_media": 6371
+   },
+   "Resto": {
+    "dias": 5021,
+    "H_media_m": 3.12,
+    "H_P90_m": 4.66,
+    "H_max_m": 7.09,
+    "dias_sobre_alerta_pct": 1.7,
+    "Q_Itaipu_media": 9949,
+    "Q_Iguazu_media": 1503,
+    "Q_Paraguay_media": 2733,
+    "Q_Yacyreta_media": 12594,
+    "Q_PPrimavera_media": 6392
+   }
+  },
+  "picos_por_episodio": {
+   "2002-07/2003-02": {
+    "H_max_m": 5.42,
+    "fecha": "2003-03-04"
+   },
+   "2004-08/2005-02": {
+    "H_max_m": 5.77,
+    "fecha": "2005-02-13"
+   },
+   "2006-09/2007-01": {
+    "H_max_m": 6.52,
+    "fecha": "2007-03-03"
+   },
+   "2009-07/2010-03": {
+    "H_max_m": 6.75,
+    "fecha": "2010-02-07"
+   },
+   "2014-10/2016-05": {
+    "H_max_m": 7.31,
+    "fecha": "2016-01-09"
+   },
+   "2018-09/2019-06": {
+    "H_max_m": 5.56,
+    "fecha": "2018-11-07"
+   },
+   "2019-10/2020-03": {
+    "H_max_m": 3.16,
+    "fecha": "2020-02-09"
+   },
+   "2023-06/2024-04": {
+    "H_max_m": 7.05,
+    "fecha": "2023-11-10"
+   },
+   "2026-05/en curso": {
+    "H_max_m": 4.53,
+    "fecha": "2026-09-24"
+   }
+  },
+  "itaipu_desde_PP_Jupia_descarga_m3s": {
+   "1": {
+    "persistencia": 717,
+    "modelo_solo_Nino": 655,
+    "modelo_todos": 653,
+    "mejora_solo_Nino_pct": 9
+   },
+   "3": {
+    "persistencia": 1361,
+    "modelo_solo_Nino": 1198,
+    "modelo_todos": 1188,
+    "mejora_solo_Nino_pct": 12
+   },
+   "5": {
+    "persistencia": 1654,
+    "modelo_solo_Nino": 1458,
+    "modelo_todos": 1451,
+    "mejora_solo_Nino_pct": 12
+   },
+   "7": {
+    "persistencia": 1833,
+    "modelo_solo_Nino": 1673,
+    "modelo_todos": 1673,
+    "mejora_solo_Nino_pct": 9
+   },
+   "10": {
+    "persistencia": 2273,
+    "modelo_solo_Nino": 2139,
+    "modelo_todos": 2131,
+    "mejora_solo_Nino_pct": 6
+   }
+  },
+  "corr_cambios_diarios_def_afl": {
+   "El Niño": 0.142,
+   "Resto": 0.088
+  },
+  "participacion_PP_en_Itaipu": {
+   "El Niño": 0.62,
+   "Resto": 0.65
+  },
+  "M5_episodios_evaluados": [
+   "2006-09/2007-01",
+   "2009-07/2010-03",
+   "2014-10/2016-05",
+   "2018-09/2019-06",
+   "2019-10/2020-03",
+   "2023-06/2024-04",
+   "2026-05/en curso"
+  ],
+  "M5_simulacion_RMSE_m": {
+   "M5_todos": 0.451,
+   "M5_solo_Nino": 0.427
+  },
+  "M5_simulacion_sesgo_m": {
+   "M5_todos": -0.157,
+   "M5_solo_Nino": -0.02
+  },
+  "M5_pronostico_RMSE_m": {
+   "M5_todos": {
+    "1": 0.078,
+    "2": 0.104,
+    "3": 0.126,
+    "5": 0.254,
+    "7": 0.41,
+    "10": 0.534,
+    "14": 0.714
+   },
+   "M5_solo_Nino": {
+    "1": 0.084,
+    "2": 0.117,
+    "3": 0.143,
+    "5": 0.247,
+    "7": 0.39,
+    "10": 0.528,
+    "14": 0.716
+   }
+  },
+  "M5_param_El_Nino": {
+   "n1": {
+    "K": 4.806321524911973,
+    "mu": 1.0,
+    "q0": 0.0,
+    "a": 1.3907164764465687,
+    "b": 4.594359235018874,
+    "c": 0.0
+   },
+   "n2": {
+    "K1": 1.320382717048655,
+    "K2": 2.1813465467490243,
+    "lam": 1.2787435772241385,
+    "q": 968.4669824840987
+   }
+  }
+ }
+}

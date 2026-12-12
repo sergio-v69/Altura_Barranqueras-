@@ -1,0 +1,29 @@
+{
+ "name": "Altura Puerto Barranqueras",
+ "short_name": "Barranqueras",
+ "description": "Altura del Paraná en Barranqueras: pronóstico y simulador de caudales",
+ "lang": "es-AR",
+ "start_url": "./",
+ "scope": "./",
+ "display": "standalone",
+ "background_color": "#f2f4f1",
+ "theme_color": "#16507a",
+ "icons": [
+  {
+   "src": "icono-192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "icono-512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  },
+  {
+   "src": "icono-512-maskable.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}

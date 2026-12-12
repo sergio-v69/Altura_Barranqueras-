@@ -1,0 +1,634 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Barranqueras</title>
+<meta name="description" content="Altura del Paraná en Puerto Barranqueras: pronóstico y simulador de caudales.">
+<meta name="theme-color" content="#16507a" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#111816" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icono-192.png" type="image/png">
+<link rel="apple-touch-icon" href="icono-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Barranqueras">
+<style>
+:root{
+  --bg:#f2f4f1; --panel:#ffffff; --ink:#14211e; --ink2:#55605c; --line:#d9ded9; --grid:#e6e9e5;
+  --accent:#16507a; --itaipu:#2a78d6; --iguazu:#eb6834; --paraguay:#1baf7a;
+  --warn:#c98500; --crit:#d23c3b; --low:#7a8b86; --ok:#1d7a4e;
+  --band:rgba(42,120,214,.16); --sim:#16507a; --base:#9aa6a2; --m1:#4a3aa7; --mc:#b8336a; --mcband:rgba(184,51,106,.13); --ml:#0a7f3f; --mlband:rgba(10,127,63,.14); --ina:#eb6834;
+  --f-body:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --f-mono:ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace;
+  --tab-h:62px;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#111816; --panel:#18211e; --ink:#e8eeeb; --ink2:#a5b1ac; --line:#2c3833; --grid:#24302b;
+  --accent:#7cb6e6; --itaipu:#3987e5; --iguazu:#d95926; --paraguay:#199e70;
+  --warn:#e0a128; --crit:#e66767; --low:#8fa09a; --ok:#4cc38a;
+  --band:rgba(57,135,229,.22); --sim:#7cb6e6; --base:#5d6b66; --m1:#9085e9; --mc:#e87ba4; --mcband:rgba(232,123,164,.17); --ml:#3fbf6f; --mlband:rgba(63,191,111,.18); --ina:#f08a4b; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#111816; --panel:#18211e; --ink:#e8eeeb; --ink2:#a5b1ac; --line:#2c3833; --grid:#24302b;
+  --accent:#7cb6e6; --itaipu:#3987e5; --iguazu:#d95926; --paraguay:#199e70;
+  --warn:#e0a128; --crit:#e66767; --low:#8fa09a; --ok:#4cc38a;
+  --band:rgba(57,135,229,.22); --sim:#7cb6e6; --base:#5d6b66; --m1:#9085e9; --mc:#e87ba4; --mcband:rgba(232,123,164,.17); --ml:#3fbf6f; --mlband:rgba(63,191,111,.18); --ina:#f08a4b; color-scheme:dark}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.4}
+body{padding-bottom:calc(var(--tab-h) + env(safe-area-inset-bottom))}
+.num{font-family:var(--f-mono);font-variant-numeric:tabular-nums}
+header.top{position:sticky;top:0;z-index:5;background:var(--accent);color:#fff;padding:calc(10px + env(safe-area-inset-top)) 16px 10px;display:flex;align-items:center;gap:12px}
+:root[data-theme="dark"] header.top{color:#0d1714}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) header.top{color:#0d1714}}
+header.top h1{font-size:18px;margin:0;font-weight:700;letter-spacing:.01em;flex:1;line-height:1.15}
+header.top h1 small{display:block;font-weight:400;font-size:12px;opacity:.85}
+.ibtn{appearance:none;border:0;background:rgba(255,255,255,.16);color:inherit;width:44px;height:44px;border-radius:12px;display:grid;place-items:center;cursor:pointer}
+.ibtn svg{width:22px;height:22px}
+.ibtn.spin svg{animation:sp 1s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+main{max-width:720px;margin:0 auto;padding:12px 16px 20px;display:flex;flex-direction:column;gap:12px}
+.view[hidden]{display:none}
+.view{display:flex;flex-direction:column;gap:12px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px}
+.card h2{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--ink2);margin:0 0 8px;font-weight:600}
+.hero{display:grid;grid-template-columns:1fr auto;gap:4px 12px;align-items:end}
+.hero .big{font-size:52px;font-weight:700;line-height:1;letter-spacing:-.02em}
+.hero .big span{font-size:22px;font-weight:600;color:var(--ink2);margin-left:2px}
+.hero .sub{color:var(--ink2);font-size:14px}
+.pill{display:inline-block;padding:4px 10px;border-radius:999px;font-size:13px;font-weight:600;white-space:nowrap}
+.st-ok{background:color-mix(in srgb,var(--ok) 16%,transparent);color:var(--ok)}
+.st-warn{background:color-mix(in srgb,var(--warn) 18%,transparent);color:var(--warn)}
+.st-crit{background:color-mix(in srgb,var(--crit) 16%,transparent);color:var(--crit)}
+.st-low{background:color-mix(in srgb,var(--low) 18%,transparent);color:var(--low)}
+.meter{position:relative;height:14px;border-radius:7px;background:linear-gradient(90deg,var(--grid) 0%,var(--grid) 100%);margin:14px 0 18px;overflow:visible}
+.meter i{position:absolute;top:0;bottom:0;left:0;border-radius:7px;background:var(--sim)}
+.meter b{position:absolute;top:-4px;bottom:-4px;width:2px}
+.meter em{position:absolute;top:17px;font-style:normal;font-size:11px;color:var(--ink2);transform:translateX(-50%);white-space:nowrap}
+.kpis{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.kpi{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px}
+.kpi .k{font-size:12px;color:var(--ink2);display:block}
+.kpi .v{font-size:24px;font-weight:700;display:block;margin-top:2px}
+.kpi .d{font-size:12px;color:var(--ink2);display:block;margin-top:2px}
+svg.ch{width:100%;height:auto;display:block;touch-action:pan-y}
+.leg{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;color:var(--ink2);margin-top:8px}
+.leg span{display:inline-flex;align-items:center;gap:6px}
+.leg i{display:inline-block;width:18px;height:0;border-top:2.5px solid}
+.tip{font-size:13px;min-height:1.4em;color:var(--ink);margin-top:4px;font-variant-numeric:tabular-nums}
+table.dias{width:100%;border-collapse:collapse;font-size:14px}
+table.dias th{font-size:11px;font-weight:600;color:var(--ink2);text-align:right;padding:4px 4px 6px;border-bottom:1px solid var(--line);text-transform:uppercase;letter-spacing:.04em}
+table.dias th:first-child,table.dias td:first-child{text-align:left}
+table.dias td{padding:8px 4px;border-bottom:1px solid var(--grid);text-align:right}
+table.dias td small{display:block;color:var(--ink2);font-size:11px}
+.q3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.q3 div{border-left:4px solid;padding:2px 0 2px 8px}
+.q3 b{display:block;font-size:17px}
+.q3 small{color:var(--ink2);font-size:11.5px;display:block}
+.src{padding:12px 0;border-top:1px solid var(--line)}
+.src:first-of-type{border-top:0;padding-top:4px}
+.src .row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.src label.nm{font-weight:600;display:flex;align-items:center;gap:8px}
+.sw{width:12px;height:12px;border-radius:3px;display:inline-block}
+.src input[type=number]{width:96px;font:inherit;font-family:var(--f-mono);font-size:16px;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);text-align:right}
+input[type=range]{width:100%;height:34px;accent-color:var(--accent);margin:4px 0 0}
+input[type=range].it{accent-color:var(--itaipu)} input[type=range].ig{accent-color:var(--iguazu)} input[type=range].py{accent-color:var(--paraguay)}
+.meta{display:flex;justify-content:space-between;font-size:12px;color:var(--ink2)}
+.td{display:grid;grid-template-columns:1fr 1fr;gap:0 14px;margin-top:4px}
+.td label{display:flex;flex-direction:column;font-size:12.5px;color:var(--ink2)}
+.td .lb{display:flex;justify-content:space-between}
+.td b{color:var(--ink);font-family:var(--f-mono)}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:2px 0 6px;scrollbar-width:none;margin:0 -2px}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;appearance:none;border:1px solid var(--line);background:var(--panel);color:var(--ink);font:inherit;font-size:14px;padding:9px 13px;border-radius:999px;cursor:pointer;min-height:40px}
+.chip.on{background:var(--accent);border-color:var(--accent);color:var(--panel)}
+.tog{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.tog label{display:inline-flex;align-items:center;gap:6px;font-size:13px;border:1px solid var(--line);border-radius:999px;padding:6px 11px;min-height:36px}
+.tog input{accent-color:var(--accent);width:16px;height:16px;margin:0}
+.warnbox{border-left:4px solid var(--warn);background:color-mix(in srgb,var(--warn) 10%,transparent);padding:10px 12px;border-radius:8px;font-size:14px}
+.status{font-size:13px;color:var(--ink2);text-align:center}
+.status:empty{display:none}
+.status.err{color:var(--crit)}
+.info p,.info li{font-size:15px}
+.info ul{padding-left:20px;margin:6px 0}
+.eq{font-family:var(--f-mono);font-size:12.5px;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px;overflow-x:auto;white-space:pre;line-height:1.55}
+.btn{appearance:none;border:0;background:var(--accent);color:var(--panel);font:inherit;font-weight:600;padding:12px 16px;border-radius:12px;width:100%;cursor:pointer;min-height:48px}
+.btn.sec{background:transparent;color:var(--accent);border:1px solid var(--accent)}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--panel);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(3,1fr);padding-bottom:env(safe-area-inset-bottom)}
+nav.tabs button{appearance:none;border:0;background:none;color:var(--ink2);font:inherit;font-size:12px;height:var(--tab-h);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;cursor:pointer}
+nav.tabs button svg{width:24px;height:24px}
+nav.tabs button[aria-selected="true"]{color:var(--accent);font-weight:700}
+.hidden{display:none!important}
+.aa{border-radius:10px;padding:10px 14px;margin:10px 0 14px;font-size:13.5px;line-height:1.45;border:1px solid var(--grid);border-left-width:5px;background:var(--panel);color:var(--ink)}
+.aa .aat{display:block;font-size:14.5px;margin-bottom:2px}
+.aa .aai{font-size:12.5px;margin-top:4px;color:var(--ink2)} .aa .aai b{color:var(--ink)}
+.aa .aap{font-size:11.5px;margin-top:3px;color:var(--ink2)}
+.aa.n0{border-left-color:var(--paraguay)} .aa.n0 .aat{color:var(--paraguay)}
+.aa.n1{border-left-color:var(--warn)} .aa.n1 .aat{color:var(--warn)}
+.aa.n2{border-left-color:var(--warn);background:color-mix(in srgb,var(--warn) 12%,var(--panel))} .aa.n2 .aat{color:var(--warn)}
+.aa.n3{border-left-color:var(--crit);background:color-mix(in srgb,var(--crit) 12%,var(--panel))} .aa.n3 .aat{color:var(--crit)}
+.gt-bar{display:flex;justify-content:flex-end;gap:6px;margin:0 0 4px}
+.gt-b{display:inline-flex;align-items:center;gap:5px;font:inherit;font-size:12px;line-height:1;padding:5px 9px;border-radius:999px;border:1px solid var(--grid,#ccc);background:var(--panel,#fff);color:var(--ink2,#555);cursor:pointer}
+.gt-b svg{width:16px!important;height:16px!important;flex:none;display:inline-block;max-height:none}.gt-b{white-space:nowrap}
+.gt-b:hover{color:var(--ink,#111);border-color:var(--ink2,#888)}
+.gt-b:focus-visible{outline:2px solid var(--accent,#16507a);outline-offset:2px}
+@media (max-width:520px){.gt-bar .gt-b span{display:none}.gt-b{padding:6px 8px}}
+.gt-fs{position:fixed;inset:0;z-index:200;background:var(--panel,#fff);display:flex;flex-direction:column;padding:12px clamp(10px,2vw,28px) 16px}
+.gt-fs-bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px;color:var(--ink,#111)}
+.gt-fs-bar b{font-size:16px}.gt-fs-bar>span{font-size:12px;color:var(--ink2,#666);flex:1}
+.gt-fs-svg{flex:1;width:100%;height:auto;min-height:0;max-height:calc(100vh - 70px)}
+.gt-toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);opacity:0;pointer-events:none;z-index:300;background:var(--ink,#111);color:var(--panel,#fff);padding:9px 16px;border-radius:999px;font-size:13px;transition:opacity .2s,transform .2s;max-width:90vw;text-align:center}
+.gt-toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+.canalctl{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:4px 0 10px;font-size:13px}.canalctl input{width:80px;font:inherit;padding:4px 8px;border:1px solid var(--grid);border-radius:6px;background:var(--panel);color:var(--ink)}.canalctl small{color:var(--ink2)}
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>Puerto Barranqueras<small id="hdrSub">Altura del río Paraná</small></h1>
+  <button class="ibtn" id="btnUpd" type="button" aria-label="Actualizar datos del día" title="Actualizar datos del día">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg>
+  </button>
+</header>
+<div id="alertaAA" aria-live="polite" style="margin:0 14px"></div>
+
+<main>
+  <div class="status" id="status" role="status" aria-live="polite"></div>
+
+  <!-- ===================== HOY ===================== -->
+  <section class="view" id="v-hoy" aria-label="Hoy">
+    <div class="card">
+      <div class="hero">
+        <div><div class="big num" id="hH">–</div><div class="sub" id="hFecha"></div></div>
+        <div style="text-align:right"><span class="pill" id="hPill"></span><div class="sub" id="hVar" style="margin-top:6px"></div></div>
+      </div>
+      <div class="meter" id="meter" aria-hidden="true"></div>
+    </div>
+
+    <div class="card">
+      <h2>Próximos 5 días</h2>
+      <svg class="ch" id="ch5" viewBox="0 0 360 250" role="img" aria-label="Altura pronosticada para los próximos 5 días"></svg>
+      <div class="leg">
+        <span><i style="border-color:var(--ink)"></i>Observada</span>
+        <span><i style="border-color:var(--sim);border-top-width:3px"></i>M5</span>
+        <span><i style="border-color:var(--ml);border-top-style:dotted"></i>ML</span>
+        <span><i style="border:0;width:9px;height:9px;background:var(--ina);transform:rotate(45deg)"></i>INA</span>
+      </div>
+      <p id="ch5Nota" style="margin:6px 0 8px;font-size:12px;line-height:1.4;color:var(--ink2)"></p>
+      <table class="dias" id="tbl5"></table>
+    </div>
+
+    <div class="card">
+      <h2>Canal 16 (cota MOP)</h2>
+      <div class="canalctl"><label for="canalDes">Desnivel puerto − canal 16</label> <input type="number" id="canalDes" step="0.05" min="-3" max="3" value="0.50" inputmode="decimal"> <span>m</span> <small>(positivo: el canal está por debajo del puerto)</small></div>
+      <svg class="ch" id="chCanal" viewBox="0 0 360 260" role="img" aria-label="Cota MOP pronosticada en el canal 16"></svg>
+      <div class="leg">
+        <span><i style="border-color:var(--ink)"></i>Hoy</span>
+        <span><i style="border-color:var(--sim);border-top-width:3px"></i>M5</span>
+        <span><i style="border-color:var(--ml);border-top-style:dotted"></i>ML</span>
+        <span><i style="border:0;width:9px;height:9px;background:var(--ina);transform:rotate(45deg)"></i>INA</span>
+      </div>
+      <p id="chCanalNota" style="margin:6px 0 8px;font-size:12px;line-height:1.4;color:var(--ink2)"></p>
+      <div style="overflow-x:auto"><table class="dias" id="tblCanal"></table></div>
+    </div>
+
+    <div class="card">
+      <h2>Próximos días</h2>
+      <svg class="ch" id="chHoy" viewBox="0 0 360 230" role="img" aria-label="Altura observada y pronosticada"></svg>
+      <div class="tip" id="tipHoy"></div>
+      <div class="leg">
+        <span><i style="border-color:var(--ink)"></i>Observada</span>
+        <span><i style="border-color:var(--ml);border-top-style:dotted"></i>Machine learning</span>
+        <span><i style="border-color:var(--sim);border-top-style:dashed"></i>M5 sin cambios</span>
+        <span><i style="border:0;width:9px;height:9px;background:var(--ina);transform:rotate(45deg)"></i>INA oficial</span>
+      </div>
+    </div>
+
+    <div class="kpis">
+      <div class="kpi"><span class="k">Pico próximo (M5)</span><span class="v num" id="kPico">–</span><span class="d" id="kPicoD"></span></div>
+      <div class="kpi"><span class="k">Prob. de alerta 30 días</span><span class="v num" id="kProb">–</span><span class="d">Montecarlo, 200 trayectorias</span></div>
+    </div>
+
+    <div class="card">
+      <h2>Pronóstico por día</h2>
+      <table class="dias" id="tDias"></table>
+    </div>
+
+    <div class="card">
+      <h2>Caudales de hoy</h2>
+      <div class="q3" id="q3"></div>
+    </div>
+
+    <div class="card">
+      <h2>Señales aguas arriba</h2>
+      <table class="dias" id="tSen"></table>
+      <p class="meta" style="margin:8px 0 0">Retardo operativo hasta Barranqueras. Pilcomayo y Bermejo: estado del Paraguay en el mismo día.</p>
+    </div>
+  </section>
+
+  <!-- ===================== SIMULAR ===================== -->
+  <section class="view" id="v-sim" aria-label="Simular" hidden>
+    <div class="card">
+      <h2>Escenarios</h2>
+      <div class="chips" id="presets"></div>
+    </div>
+    <div class="card">
+      <h2>Altura simulada · 30 días</h2>
+      <svg class="ch" id="chSim" viewBox="0 0 360 240" role="img" aria-label="Altura simulada para el escenario"></svg>
+      <div class="tip" id="tipSim"></div>
+      <div class="tog" role="group" aria-label="Métodos visibles">
+        <label><input type="checkbox" id="oNino" checked>Calibración El Niño</label>
+        <label><input type="checkbox" id="oBand" checked>Banda M5</label>
+        <label><input type="checkbox" id="oMC" checked>Montecarlo</label>
+        <label><input type="checkbox" id="oM1">M1 original</label>
+      </div>
+    </div>
+    <div class="kpis">
+      <div class="kpi"><span class="k">Pico en 30 días</span><span class="v num" id="sPico">–</span><span class="d" id="sPicoD"></span></div>
+      <div class="kpi"><span class="k">Prob. de alerta</span><span class="v num" id="sProb">–</span><span class="d" id="sProbD"></span></div>
+      <div class="kpi"><span class="k">A 5 días</span><span class="v num" id="s7">–</span><span class="d" id="s7D"></span></div>
+      <div class="kpi"><span class="k">Equilibrio</span><span class="v num" id="sEq">–</span><span class="d">si los caudales se sostienen</span></div>
+    </div>
+    <div id="sWarn"></div>
+    <div class="card" id="ctl">
+      <h2>Caudales futuros</h2>
+    </div>
+  </section>
+
+  <!-- ===================== INFO ===================== -->
+  <section class="view info" id="v-info" aria-label="Información" hidden>
+    <div class="card" id="cInstall">
+      <h2>Instalar en el celular</h2>
+      <button class="btn" id="btnInstall" type="button" hidden>Instalar la app</button>
+      <p id="txtInstall">Android (Chrome): menú ⋮ → <b>Agregar a la pantalla principal</b> o <b>Instalar app</b>.<br>iPhone (Safari): botón Compartir → <b>Agregar a inicio</b>.<br>Una vez instalada abre como una app y funciona sin conexión con los últimos datos descargados.</p>
+    </div>
+    <div class="card">
+      <h2>Datos</h2>
+      <p id="iDatos"></p>
+      <ul>
+        <li>Alturas y caudales de Andresito, Pto. Pilcomayo y Yacyretá: INA / Prefectura Naval Argentina.</li>
+        <li>Descarga de Itaipú: ONS (Brasil), con 1–2 días de demora.</li>
+        <li>Pronóstico oficial: INA (alerta.ina.gob.ar).</li>
+      </ul>
+      <p>Los datos se actualizan solos dos veces por día. El botón ↻ de arriba trae la última versión.</p>
+    </div>
+    <div class="card">
+      <h2>Ecuación M5 (cascada)</h2>
+      <div class="eq">Yacyretá:
+Q_Y = Musk[Itaipú], K=1,45 d
+    + 1,383·Musk[Iguazú], K=1,57 d
+    + 603
+Barranqueras:
+Q_t = Musk[Q_Y(t−2)], K=3,34 d
+    + Q_Py
+H   = 1,371 + 4,516·ln(Q_t/10.000)
+    + corrección</div>
+      <p><b>Calibración El Niño</b> (activada por defecto, ONI +2,16 en jul–sep 2026): la misma ecuación calibrada solo con episodios El Niño 2006–2026. En El Niño la calibración general subestima unos 15 cm; esta no (sesgo −2 cm) y la onda viaja más lento (mitad del efecto de Itaipú a ~6 días y 95 % a ~17).</p>
+      <p>El control directo de Barranqueras es <b>el caudal que sale de Yacyretá más el del Paraguay</b>, que se suma completo. La app usa el Yacyretá medido hasta hoy y, hacia adelante, el cambio que producen Itaipú y el Iguazú. Itaipú, Porto Primavera y Jupiá son señales anticipatorias y no se suman dos veces.</p>
+      <p>Error de validación 2019–2026 solo con caudales: <b>0,43 m</b> (M5), 0,47 m (M1b), 0,50 m (Montecarlo), 0,62 m (M1). Con Yacyretá medido: 0,29 m. Pronóstico M5: 8 cm a 1 día, 14 cm a 3 días; más allá de 6 días es un escenario (depende de la lluvia futura). Machine learning: 8 cm a 1 día, 12 cm a 3 días, 35 cm a 7 días.</p>
+    </div>
+    <div class="card">
+      <h2>Niveles de referencia</h2>
+      <p>Alerta <b>6,00 m</b> · Evacuación <b>6,50 m</b> · Aguas bajas <b>1,93 m</b> (escala PNA Barranqueras).</p>
+      <p style="color:var(--ink2);font-size:13px">Herramienta técnica de apoyo de la Subsecretaría de Asuntos Hídricos AMGR. No reemplaza los pronósticos ni avisos oficiales del INA y de Prefectura.</p>
+    </div>
+  </section>
+</main>
+
+<nav class="tabs" role="tablist" aria-label="Secciones">
+  <button role="tab" aria-selected="true" data-v="hoy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 15c2.5-2 4.5-2 7 0s4.5 2 7 0 3-1.5 4-1"/><path d="M3 19c2.5-2 4.5-2 7 0s4.5 2 7 0 3-1.5 4-1"/><path d="M12 3v8M9 8l3 3 3-3"/></svg>Hoy</button>
+  <button role="tab" aria-selected="false" data-v="sim"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg>Simular</button>
+  <button role="tab" aria-selected="false" data-v="info"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.01"/></svg>Info</button>
+</nav>
+
+<script>
+/* ===================== constantes del modelo (generadas desde el simulador) ===================== */
+/*@@CONST@@*/
+const HZ = 30;
+let D, N, t0, cur, ML = [], INA = [], META = {};
+/* ===================== motor de cálculo (idéntico al simulador de escritorio) ===================== */
+/*@@MOTOR@@*/
+
+/* ===================== utilidades ===================== */
+const DATA0 = /*@@DATA0@@*/;
+const $ = id => document.getElementById(id);
+const fmt = (v,d=2) => v==null||isNaN(v) ? '–' : v.toLocaleString('es-AR',{minimumFractionDigits:d,maximumFractionDigits:d});
+const nf = new Intl.NumberFormat('es-AR');
+const addDays = (s,n) => {const d=new Date(s+'T12:00:00');d.setDate(d.getDate()+n);return d.toISOString().slice(0,10)};
+const dl = s => {const [y,m,d]=s.split('-');return d+'/'+m};
+const DIAS = ['dom','lun','mar','mié','jue','vie','sáb'];
+const dname = s => DIAS[new Date(s+'T12:00:00').getDay()];
+const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const estado = v => v>=LV.evac?['Supera evacuación','st-crit']:v>=LV.alert?['En alerta','st-warn']:v>=LV.alert-0.5?['Cerca de alerta','st-warn']:v<=LV.low?['Aguas bajas','st-low']:['Debajo de alerta','st-ok'];
+function el(tag,attrs,parent,text){const e=document.createElementNS('http://www.w3.org/2000/svg',tag);for(const k in attrs)e.setAttribute(k,attrs[k]);if(text!=null)e.textContent=text;parent&&parent.appendChild(e);return e}
+
+/* ===================== datos ===================== */
+function aplicar(api){
+  D = Object.assign({par:PAR, lags:L, qtmax:QTMAX}, api.D);
+  N = D.fechas.length; t0 = N-1;
+  const iq = api.obs_hasta && api.obs_hasta.QI ? D.fechas.indexOf(api.obs_hasta.QI) : t0;
+  cur = {it:D.QI[iq>=0?iq:t0], ig:D.QG[t0], py:D.QP[t0]};
+  ML = (api.ML||[]).filter(p=>p.f>D.fechas[t0]);
+  INA = (api.INA||[]).filter(p=>p.f>D.fechas[t0]);
+  META = api;
+  Object.assign(S, expand({it:cur.it,ig:cur.ig,py:cur.py,ramp:3,dur:30}));
+  mkPresets(); buildPresets(); sync();
+}
+async function traerJSON(url, ms=12000){
+  const ac=new AbortController(); const tm=setTimeout(()=>ac.abort(),ms);
+  try{const r=await fetch(url,{cache:'no-store',signal:ac.signal}); if(!r.ok) throw new Error('HTTP '+r.status); return await r.json()}
+  finally{clearTimeout(tm)}
+}
+// Intento directo al INA desde el celular (si el INA lo permite): agrega días nuevos de altura y caudales.
+const A5='https://alerta.ina.gob.ar/a5/obs/puntual/observaciones';
+const fLocal = ts => { const t=new Date(Date.parse(ts)-3*3600e3); return t.toISOString().slice(0,10) };
+async function serieINA(diaria, cruda, desde){
+  const hoy=new Date(Date.now()-3*3600e3).toISOString().slice(0,10), hasta=addDays(hoy,1), out={};
+  for(const [sid,prom] of [[diaria,false],[cruda,true]]){
+    if(!sid) continue;
+    try{
+      const obs=await traerJSON(`${A5}?series_id=${sid}&timestart=${desde}&timeend=${hasta}`,8000), acc={};
+      obs.forEach(o=>{const f=fLocal(o.timestart), v=+o.valor; if(isFinite(v)&&f<=hoy)(acc[f]=acc[f]||[]).push(v)});
+      for(const f in acc) if(!(f in out)) out[f]=acc[f].reduce((a,b)=>a+b,0)/acc[f].length;
+    }catch(e){ if(!prom) throw e }
+  }
+  return out;
+}
+async function directoINA(){
+  const desde=addDays(D.fechas[t0],-2);
+  const [H,QG,QP]=await Promise.all([serieINA(26262,20,desde),serieINA(26605,857,desde).catch(()=>({})),serieINA(26652,904,desde).catch(()=>({}))]);
+  const nuevos=Object.keys(H).filter(f=>f>D.fechas[t0]).sort();
+  if(!nuevos.length) return 0;
+  const api=JSON.parse(JSON.stringify(META)), d=api.D;
+  for(const f of nuevos){
+    let last=d.fechas[d.fechas.length-1];
+    while(last<f){ last=addDays(last,1); d.fechas.push(last); d.H.push(last===f?Math.round(H[f]*100)/100:null);
+      d.QI.push(d.QI[d.QI.length-1]); d.QG.push(QG[last]??d.QG[d.QG.length-1]); d.QP.push(QP[last]??d.QP[d.QP.length-1]); }
+  }
+  // completar huecos de altura intermedios
+  for(let i=1;i<d.H.length;i++) if(d.H[i]==null&&i<d.H.length-1) d.H[i]=d.H[i-1];
+  api.directo=nuevos[nuevos.length-1];
+  aplicar(api); return nuevos.length;
+}
+function aviso(t,err){const s=$('status');s.textContent=t;s.className='status'+(err?' err':'')}
+async function actualizar(manual){
+  const b=$('btnUpd'); b.classList.add('spin'); b.disabled=true; if(manual) aviso('Buscando datos nuevos…');
+  const antes=D?D.fechas[t0]:null;
+  try{
+    const api=await traerJSON('data.json?t='+Date.now());
+    aplicar(api);
+  }catch(e){ if(manual) aviso('Sin conexión: se muestran los últimos datos guardados.',true) }
+  try{ const n=await directoINA(); if(n) META.directo=D.fechas[t0]; }catch(e){}
+  render();
+  const ahora=D.fechas[t0];
+  if(manual) aviso(ahora!==antes?`Datos nuevos: altura del ${dl(ahora)}.`:`Ya estás al día (última altura ${dl(ahora)}).`);
+  b.classList.remove('spin'); b.disabled=false;
+}
+
+/* ===================== gráfico ===================== */
+function grafico(svg, tipEl, o){
+  const W=360, Hh=+svg.getAttribute('viewBox').split(' ')[3], ml=30, mr=8, mt=10, mb=26;
+  const past=o.past, fut=o.fut, nT=past+fut;
+  const obsF=D.fechas.slice(N-past), obsH=D.H.slice(N-past);
+  const futF=[...Array(fut)].map((_,k)=>addDays(D.fechas[t0],k+1));
+  const vals=[...obsH.filter(v=>v!=null), LV.alert];
+  (o.series||[]).forEach(s=>vals.push(...s.v.slice(0,fut).filter(v=>v!=null)));
+  (o.bandas||[]).forEach(b=>{vals.push(...b.lo.slice(0,fut),...b.hi.slice(0,fut))});
+  (o.puntos||[]).forEach(p=>vals.push(p.lo??p.m,p.hi??p.m));
+  let y0=Math.floor(Math.min(...vals)-0.2), y1=Math.ceil(Math.max(...vals)+0.2); if(y1-y0<3) y1=y0+3;
+  const X=i=>ml+(W-ml-mr)*i/(nT-1), Y=v=>mt+(Hh-mt-mb)*(1-(v-y0)/(y1-y0));
+  svg.innerHTML='';
+  [[LV.alert,LV.evac,'--warn',.12],[LV.evac,y1,'--crit',.10],[y0,LV.low,'--low',.10]].forEach(([a,c,col,op])=>{const ya=Y(Math.min(c,y1)),yb=Y(Math.max(a,y0));if(yb>ya)el('rect',{x:ml,y:ya,width:W-ml-mr,height:yb-ya,fill:css(col),'fill-opacity':op},svg)});
+  const step=(y1-y0)>6?2:1;
+  for(let v=y0;v<=y1;v+=step){el('line',{x1:ml,x2:W-mr,y1:Y(v),y2:Y(v),stroke:css('--grid')},svg);el('text',{x:ml-5,y:Y(v)+4,'text-anchor':'end','font-size':10,fill:css('--ink2')},svg,v)}
+  if(LV.alert>y0&&LV.alert<y1){el('line',{x1:ml,x2:W-mr,y1:Y(LV.alert),y2:Y(LV.alert),stroke:css('--warn'),'stroke-width':1.2,'stroke-dasharray':'5 4'},svg);el('text',{x:ml+4,y:Y(LV.alert)-4,'font-size':10,fill:css('--warn')},svg,'alerta 6,00')}
+  const xt=Math.max(1,Math.round(nT/5));
+  for(let i=0;i<nT;i+=xt){const f=i<past?obsF[i]:futF[i-past];el('text',{x:X(i),y:Hh-8,'text-anchor':'middle','font-size':10,fill:css('--ink2')},svg,dl(f))}
+  const xh=X(past-1); el('line',{x1:xh,x2:xh,y1:mt,y2:Hh-mb,stroke:css('--ink2'),'stroke-dasharray':'2 3'},svg);
+  el('text',{x:xh+3,y:mt+9,'font-size':10,fill:css('--ink2')},svg,'hoy');
+  if(fut>6){const xs=X(past-1+6); el('rect',{x:xs,y:mt,width:W-mr-xs,height:Hh-mt-mb,fill:css('--ink2'),'fill-opacity':.06},svg); el('line',{x1:xs,x2:xs,y1:mt,y2:Hh-mb,stroke:css('--ink2'),'stroke-dasharray':'1 3'},svg); el('text',{x:W-mr-3,y:Hh-mb-5,'font-size':9.5,'text-anchor':'end',fill:css('--ink2')},svg,'escenario (>6 d)');}
+  const h0=obsH[past-1], P0=`M${xh},${Y(h0)}`;
+  const poly=(arr,k0=0)=>arr.map((v,k)=>` L${X(past+k0+k)},${Y(v)}`).join('');
+  (o.bandas||[]).forEach(b=>{const n=Math.min(fut,b.hi.length);let d=P0+poly(b.hi.slice(0,n));for(let k=n-1;k>=0;k--)d+=` L${X(past+k)},${Y(b.lo[k])}`;el('path',{d:d+'Z',fill:css(b.c),stroke:'none'},svg)});
+  (o.series||[]).forEach(s=>el('path',{d:P0+poly(s.v.slice(0,fut)),fill:'none',stroke:css(s.c),'stroke-width':s.w||2,'stroke-dasharray':s.dash||'','stroke-linejoin':'round'},svg));
+  let dob='';obsH.forEach((v,i)=>{if(v!=null)dob+=(dob?' L':'M')+X(i)+','+Y(v)});el('path',{d:dob,fill:'none',stroke:css('--ink'),'stroke-width':2.2,'stroke-linejoin':'round'},svg);
+  el('circle',{cx:xh,cy:Y(h0),r:3.5,fill:css('--ink')},svg);
+  (o.puntos||[]).forEach(p=>{const k=futF.indexOf(p.f);if(k<0)return;const x=X(past+k);
+    if(p.tipo==='ina'){el('line',{x1:x,x2:x,y1:Y(p.lo),y2:Y(p.hi),stroke:css('--ina'),'stroke-width':1.5},svg);el('rect',{x:x-4.5,y:Y(p.m)-4.5,width:9,height:9,fill:css('--ina'),transform:`rotate(45 ${x} ${Y(p.m)})`},svg)}
+    else el('circle',{cx:x,cy:Y(p.m),r:3,fill:css('--ml')},svg)});
+  // marcas de llegada del efecto
+  (o.marcas||[]).forEach((m,i)=>{if(m.d>fut)return;const x=X(past-1+m.d);el('line',{x1:x,x2:x,y1:mt,y2:Hh-mb,stroke:css(m.c),'stroke-width':1.3,'stroke-dasharray':'2 3'},svg);
+    el('text',{x:Math.min(x+3,W-mr-2),y:mt+22+(i%4)*12,'font-size':9.5,fill:css(m.c),'font-weight':600,'text-anchor':x>W-70?'end':'start'},svg,m.t)});
+  // lectura táctil
+  const cur_=el('line',{y1:mt,y2:Hh-mb,stroke:css('--ink2'),visibility:'hidden'},svg);
+  const hit=el('rect',{x:ml,y:mt,width:W-ml-mr,height:Hh-mt-mb,fill:'transparent'},svg);
+  const leer=e=>{const pt=svg.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;const p=pt.matrixTransform(svg.getScreenCTM().inverse());
+    let i=Math.round((p.x-ml)/(W-ml-mr)*(nT-1));i=Math.max(0,Math.min(nT-1,i));cur_.setAttribute('x1',X(i));cur_.setAttribute('x2',X(i));cur_.setAttribute('visibility','visible');
+    if(i<past){const v=obsH[i];tipEl.textContent=`${dname(obsF[i])} ${dl(obsF[i])} · observada ${fmt(v)} m`}
+    else{const k=i-past,f=futF[k],parts=[];(o.series||[]).forEach(s=>{if(s.v[k]!=null)parts.push(`${s.n} ${fmt(s.v[k])}`)});(o.puntos||[]).filter(p=>p.f===f).forEach(p=>parts.push(`${p.tipo==='ina'?'INA':'ML'} ${fmt(p.m)}`));tipEl.textContent=`${dname(f)} ${dl(f)} · `+parts.join(' · ')}};
+  hit.addEventListener('pointerdown',leer);hit.addEventListener('pointermove',e=>{if(e.pressure>0||e.pointerType==='mouse')leer(e)});
+  tipEl.textContent='Tocá el gráfico para ver los valores de cada día.';
+}
+
+/* ===================== vistas ===================== */
+const S = {};
+let PRESETS=[];
+function mkPresets(){
+  PRESETS=[
+    ['Sin cambios',{it:cur.it,ig:cur.ig,py:cur.py,ramp:3,dur:30}],
+    ['Itaipú +2.000',{it:Math.min(35000,cur.it+2000),ig:cur.ig,py:cur.py,ramp:2,dur:30}],
+    ['Iguazú baja a 3.000',{it:cur.it,ig:3000,py:cur.py,ramp:5,dur:30}],
+    ['Lluvias fuertes',{it:17000,ig:10000,py:cur.py,rIt:4,dIt:30,rIg:3,dIg:10,rPy:4,dPy:30}],
+    ['Itaipú en alerta',{it:20000,ig:12000,py:2600,ramp:5,dur:30}],
+    ['Tipo crecida 2015–16',{it:22000,ig:9000,py:7500,ramp:7,dur:30}],
+    ['Tipo bajante 2021',{it:6500,ig:700,py:1200,ramp:7,dur:30}],
+  ];
+}
+function buildPresets(){const pre=$('presets');pre.innerHTML='';PRESETS.forEach(([n,v],i)=>{const b=document.createElement('button');b.type='button';b.className='chip'+(i===0?' on':'');b.textContent=n;b.onclick=()=>{Object.assign(S,expand(v));sync();renderSim();[...pre.children].forEach((c,j)=>c.classList.toggle('on',j===i))};pre.appendChild(b)})}
+function unmark(){[...$('presets').children].forEach(c=>c.classList.remove('on'))}
+
+const FU=[['It','it','Itaipú (descarga)','--itaipu',3000,65000,100,'alerta 20.000 · vertedero 62.200'],['Ig','ig','Iguazú (Andresito)','--iguazu',200,47000,100,'alerta 5.000 · récord 46.300'],['Py','py','Paraguay (Pto. Pilcomayo)','--paraguay',500,16000,50,'máx. 12.579 · ref. 16.000']];
+function construirControles(){
+  const c=$('ctl');
+  FU.forEach(([k,cls,nom,col,mn,mx,st,ref])=>{
+    const d=document.createElement('div');d.className='src';
+    d.innerHTML=`<div class="row"><label class="nm" for="r${k}"><span class="sw" style="background:var(${col})"></span>${nom}</label>
+      <input id="n${k}" type="number" inputmode="numeric" min="${mn}" max="${mx}" step="${st}" aria-label="${nom} en m³/s"></div>
+      <input id="r${k}" class="${cls}" type="range" min="${mn}" max="${mx}" step="${st}" aria-label="${nom}">
+      <div class="meta"><span id="o${k}"></span><span>${ref}</span></div>
+      <div class="td"><label><span class="lb">Tarda en cambiar <b id="vR${k}"></b></span><input id="rR${k}" class="${cls}" type="range" min="1" max="10" step="1" aria-label="${nom}: días que tarda en cambiar en el origen"></label>
+      <label><span class="lb">Se mantiene <b id="vD${k}"></b></span><input id="rD${k}" class="${cls}" type="range" min="1" max="30" step="1" aria-label="${nom}: días que se mantiene en el origen"></label></div>`;
+    c.appendChild(d);
+    const r=$('r'+k), n=$('n'+k);
+    r.addEventListener('input',()=>{S[cls]=+r.value;n.value=r.value;unmark();renderSim()});
+    n.addEventListener('change',()=>{const v=Math.min(mx,Math.max(mn,+n.value||0));S[cls]=v;r.value=v;n.value=v;unmark();renderSim()});
+    $('rR'+k).addEventListener('input',e=>{S['r'+k]=+e.target.value;unmark();renderSim()});
+    $('rD'+k).addEventListener('input',e=>{S['d'+k]=+e.target.value;unmark();renderSim()});
+  });
+  const p=document.createElement('p');p.className='meta';p.style.marginTop='10px';p.textContent='Las barras describen el caudal en el origen (Itaipú, Andresito, Pilcomayo): «tarda en cambiar» es lo que demora en pasar al valor nuevo y «se mantiene», cuánto dura antes de volver al actual (30 = sostenido). El viaje hasta Barranqueras lo calcula el modelo: las marcas del gráfico muestran cuándo llega la mitad del efecto (~5–6 días; ~6–7 con El Niño) y el 95 % (~13 días; ~17–19 con El Niño). El Paraguay suma su caudal en el mismo día.';c.appendChild(p);
+}
+function sync(){FU.forEach(([k,cls])=>{if(!$('r'+k))return;$('r'+k).value=S[cls];$('n'+k).value=Math.round(S[cls]);$('rR'+k).value=S['r'+k];$('rD'+k).value=S['d'+k];$('o'+k).textContent='hoy '+nf.format(Math.round(cur[cls]))})}
+const dias=n=>n+(n==1?' día':' días');
+
+function renderHoy(){
+  const h=D.H[t0], f=D.fechas[t0];
+  try{$('alertaAA').innerHTML=htmlAlertaAA(alertaAA())}catch(e){console.error(e)}
+  try{drawCinco('ch5','tbl5',360)}catch(e){console.error(e)}
+  try{drawCanal('chCanal','tblCanal',360)}catch(e){console.error(e)}
+  $('hH').innerHTML=`${fmt(h)}<span>m</span>`;
+  $('hFecha').textContent=`${dname(f)} ${dl(f)}/${f.slice(0,4)}`+(META.directo===f?' · lectura directa INA':'');
+  const [t,c]=estado(h); const pl=$('hPill'); pl.textContent=t; pl.className='pill '+c;
+  const ant=D.H[t0-1]; $('hVar').textContent=ant!=null?`${h-ant>=0?'+':''}${fmt((h-ant)*100,0)} cm vs. ayer`:'';
+  // medidor 0–8 m
+  const mx=8, m=$('meter'); m.innerHTML=`<i style="width:${Math.min(100,100*h/mx)}%;background:var(${c==='st-ok'?'--sim':c==='st-low'?'--low':c==='st-crit'?'--crit':'--warn'})"></i>`+
+    [[LV.low,'bajas 1,93','-50%'],[LV.alert,'alerta 6,00','-100%'],[LV.evac,'6,50','0%']].map(([v,l,tx])=>`<b style="left:${100*v/mx}%;background:var(${v===LV.low?'--low':v===LV.alert?'--warn':'--crit'})"></b><em style="left:${100*v/mx}%;transform:translateX(${tx})">${l}</em>`).join('');
+  const base=simulate(expand({it:cur.it,ig:cur.ig,py:cur.py,ramp:3,dur:30})), mc=simMC(expand({it:cur.it,ig:cur.ig,py:cur.py,ramp:3,dur:30}));
+  const fut=14;
+  const mlv=[...Array(fut)].map((_,k)=>{const p=ML.find(q=>q.f===addDays(f,k+1));return p?p.m:null});
+  const nML=mlv.findIndex(v=>v==null); const mlL=nML<0?fut:nML;
+  grafico($('chHoy'),$('tipHoy'),{past:30,fut,
+    bandas:[{lo:base.lo,hi:base.hi,c:'--band'}].concat(mlL?[{lo:ML.slice(0,mlL).map(p=>p.lo),hi:ML.slice(0,mlL).map(p=>p.hi),c:'--mlband'}]:[]),
+    series:[{v:base.Hs,c:'--sim',w:1.8,dash:'6 4',n:'M5'}].concat(mlL?[{v:mlv.slice(0,mlL),c:'--ml',w:2.4,dash:'2 3',n:'ML'}]:[]),
+    puntos:INA.map(p=>({...p,tipo:'ina'}))});
+  const pk=Math.max(...base.Hs), kp=base.Hs.indexOf(pk);
+  $('kPico').textContent=fmt(pk)+' m'; $('kPicoD').textContent=pk>h+0.03?`${dname(addDays(f,kp+1))} ${dl(addDays(f,kp+1))} · si no cambian los caudales`:'sin subas con los caudales actuales';
+  $('kProb').textContent=Math.round(mc.pAny*100)+' %';
+  // tabla
+  let tr='<tr><th>Día</th><th>ML</th><th>M5</th><th>INA</th></tr>';
+  for(let k=1;k<=10;k++){const d=addDays(f,k), p=ML.find(q=>q.f===d), i=INA.find(q=>q.f===d);
+    if(!p&&!i&&k>7) continue;
+    tr+=`<tr><td>${dname(d)} ${dl(d)}</td><td class="num">${p?fmt(p.m)+`<small>${fmt(p.lo)}–${fmt(p.hi)}</small>`:'–'}</td><td class="num">${fmt(base.Hs[k-1])}<small>${fmt(base.lo[k-1])}–${fmt(base.hi[k-1])}</small></td><td class="num">${i?fmt(i.m)+`<small>${fmt(i.lo)}–${fmt(i.hi)}</small>`:'–'}</td></tr>`}
+  $('tDias').innerHTML=tr;
+  const o=META.obs_hasta||{};
+  $('q3').innerHTML=[['Itaipú','--itaipu',cur.it,o.QI],['Iguazú','--iguazu',cur.ig,o.QG],['Paraguay','--paraguay',cur.py,o.QP]].map(([n,c,v,fo])=>`<div style="border-color:var(${c})"><small>${n}</small><b class="num">${nf.format(Math.round(v))}</b><small>m³/s${fo?' · al '+dl(fo):''}</small></div>`).join('');
+  $('tSen').innerHTML='<tr><th>Punto</th><th>Último</th><th>Llega en</th></tr>'+(META.senales||[]).map(x=>`<tr><td>${x.n.replace(' (altura, m)','')}<small>${x.rama}</small></td><td class="num">${x.n.includes('altura')?fmt(x.v)+' m':nf.format(Math.round(x.v))}<small>${dl(x.f)}</small></td><td>${x.lag.replace(' (remanso)','')}</td></tr>`).join('');
+  $('hdrSub').textContent=`Datos al ${dl(f)}`+(META.generado?` · act. ${META.generado.slice(8,10)}/${META.generado.slice(5,7)} ${META.generado.slice(11,16)}`:'');
+  $('iDatos').textContent=`Última altura: ${fmt(h)} m del ${dl(f)}. Itaipú al ${o.QI?dl(o.QI):'–'}, Iguazú al ${o.QG?dl(o.QG):'–'}, Paraguay al ${o.QP?dl(o.QP):'–'}. Machine learning emitido ${META.ml_emision?dl(META.ml_emision):'–'}; INA oficial ${META.ina_emision?dl(META.ina_emision):'–'}.`;
+}
+function renderSim(){
+  const r=simulate(S), mc=simMC(S), on=id=>$(id).checked, f=D.fechas[t0];
+  const ser=[], ban=[];
+  if(on('oMC')) ban.push({lo:mc.p05,hi:mc.p95,c:'--mcband'});
+  if(on('oBand')) ban.push({lo:r.lo,hi:r.hi,c:'--band'});
+  if(on('oMC')) ser.push({v:mc.p50,c:'--mc',w:1.8,n:'MC'});
+  if(on('oM1')) ser.push({v:simM1(S),c:'--m1',w:1.6,dash:'6 3',n:'M1'});
+  ser.push({v:r.Hs,c:'--sim',w:2.6,n:'M5'});
+  const marcas=[];
+  const vj=VIAJE[M5A===M5N?'nino':'todos'];
+  [['it','It','Itaipú','--itaipu',...vj.it],['ig','Ig','Iguazú','--iguazu',...vj.ig]].forEach(([q,k,nom,c,tm,t95])=>{if(Math.abs(S[q]-cur[q])<Math.max(200,0.02*cur[q]))return;
+    const r=S['r'+k];marcas.push({d:r/2+tm,c,t:nom+' 50 %'},{d:r+t95,c,t:nom+' 95 %'})});
+  grafico($('chSim'),$('tipSim'),{past:20,fut:HZ,bandas:ban,series:ser,marcas});
+  const pk=Math.max(...r.Hs),kp=r.Hs.indexOf(pk),[t]=estado(pk);
+  $('sPico').textContent=fmt(pk)+' m'; $('sPicoD').textContent=`${dl(addDays(f,kp+1))} · ${t.toLowerCase()}`;
+  $('sProb').textContent=Math.round(mc.pAny*100)+' %'; const ka=r.Hs.findIndex(v=>v>=LV.alert); $('sProbD').textContent=ka<0?'supera 6,00 m en 30 días':'M5 llega el '+dl(addDays(f,ka+1));
+  $('s7').textContent=fmt(r.Hs[4])+' m'; $('s7D').textContent=`${fmt(r.lo[4])} a ${fmt(r.hi[4])} m (90 %)`;
+  $('sEq').textContent=fmt(r.Heq)+' m';
+  FU.forEach(([k])=>{$('vR'+k).textContent=dias(S['r'+k]);$('vD'+k).textContent=S['d'+k]>=30?'sostenido':dias(S['d'+k])});
+  $('sWarn').innerHTML=(r.QtMax>M5.qtmax*1.02||r.eqQt>M5.qtmax*1.02)?`<div class="warnbox">El caudal total supera el máximo usado en la calibración (${nf.format(Math.round(M5.qtmax))} m³/s): el resultado es una extrapolación.</div>`:'';
+}
+let vista='hoy';
+function render(){ renderHoy(); if(vista==='sim') renderSim(); }
+document.querySelectorAll('nav.tabs button').forEach(b=>b.addEventListener('click',()=>{
+  vista=b.dataset.v; document.querySelectorAll('nav.tabs button').forEach(x=>x.setAttribute('aria-selected',x===b));
+  ['hoy','sim','info'].forEach(v=>$('v-'+v).hidden=v!==vista); window.scrollTo(0,0);
+  if(vista==='sim') renderSim(); if(vista==='hoy') renderHoy();
+}));
+['oBand','oMC','oM1'].forEach(i=>$(i).addEventListener('change',renderSim));
+$('oNino').addEventListener('change',e=>{M5A=e.target.checked?M5N:M5;renderHoy();renderSim()});
+$('btnUpd').addEventListener('click',()=>actualizar(true));
+matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change',render);
+
+// instalación
+let promptInst=null;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();promptInst=e;$('btnInstall').hidden=false});
+$('btnInstall').addEventListener('click',async()=>{if(!promptInst)return;promptInst.prompt();await promptInst.userChoice;promptInst=null;$('btnInstall').hidden=true});
+if(matchMedia('(display-mode: standalone)').matches) $('cInstall').classList.add('hidden');
+if('serviceWorker' in navigator && location.protocol==='https:') navigator.serviceWorker.register('sw.js').catch(()=>{});
+
+// arranque: datos incluidos → últimos publicados
+construirControles();
+aplicar(DATA0); render();
+actualizar(false);
+// ---------- herramientas de los gráficos: pantalla completa y copiar como imagen
+(function(){
+  const IC={fs:'<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>',
+    cp:'<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg>',
+    x:'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>'};
+  const cssv=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+  const fondo=el=>{for(let e=el;e;e=e.parentElement){const b=getComputedStyle(e).backgroundColor;if(b&&b!=='transparent'&&!/rgba\(.*,\s*0\)$/.test(b))return b}return '#ffffff'};
+  const titulo=svg=>{const s=svg.closest('section,.card,.panel'),h=s&&s.querySelector('h2,h3');return ((h&&h.textContent)||svg.getAttribute('aria-label')||'Gráfico').trim()};
+  const fechaDatos=()=>{try{const f=D.fechas[t0];return f.slice(8,10)+'/'+f.slice(5,7)+'/'+f.slice(0,4)}catch(e){return ''}};
+  function aviso(msg){let t=document.getElementById('gtToast');if(!t){t=document.createElement('div');t.id='gtToast';t.className='gt-toast';t.setAttribute('role','status');document.body.appendChild(t)}
+    t.textContent=msg;t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('on'),2600)}
+  // SVG del gráfico con título, fecha y fondo, listo para rasterizar
+  function svgParaImagen(svg){
+    const vb=(svg.getAttribute('viewBox')||'0 0 760 300').split(/[\s,]+/).map(Number), W=vb[2], H=vb[3], cab=34, pie=20;
+    const cs=getComputedStyle(svg), ff=cs.fontFamily||'Arial, sans-serif', tinta=cssv('--ink')||'#111', tinta2=cssv('--ink2')||'#666';
+    const ns='http://www.w3.org/2000/svg', out=document.createElementNS(ns,'svg');
+    out.setAttribute('xmlns',ns); out.setAttribute('width',W); out.setAttribute('height',H+cab+pie); out.setAttribute('viewBox',`0 0 ${W} ${H+cab+pie}`);
+    out.setAttribute('style',`font-family:${ff};color:${tinta}`);
+    const r=document.createElementNS(ns,'rect'); r.setAttribute('width','100%'); r.setAttribute('height','100%'); r.setAttribute('fill',fondo(svg)); out.appendChild(r);
+    const t=document.createElementNS(ns,'text'); t.setAttribute('x',10); t.setAttribute('y',22); t.setAttribute('font-size',W<500?13:16); t.setAttribute('font-weight','700'); t.setAttribute('fill',tinta); const fb=getComputedStyle(document.body).fontFamily; t.setAttribute('font-family',fb);
+    t.textContent=titulo(svg); out.appendChild(t);
+    const c=svg.cloneNode(true); c.removeAttribute('id'); c.removeAttribute('class'); c.removeAttribute('style');
+    c.setAttribute('x',0); c.setAttribute('y',cab); c.setAttribute('width',W); c.setAttribute('height',H);
+    c.querySelectorAll('[visibility="hidden"]').forEach(e=>e.remove());
+    out.appendChild(c);
+    const p=document.createElementNS(ns,'text'); p.setAttribute('x',W-8); p.setAttribute('y',H+cab+pie-6); p.setAttribute('text-anchor','end'); p.setAttribute('font-size',W<500?9:11); p.setAttribute('fill',tinta2); p.setAttribute('font-family',getComputedStyle(document.body).fontFamily);
+    p.textContent='Puerto Barranqueras · río Paraná'+(fechaDatos()?' · datos al '+fechaDatos():''); out.appendChild(p);
+    return {txt:new XMLSerializer().serializeToString(out), W, H:H+cab+pie};
+  }
+  function png(svg){
+    return new Promise((ok,mal)=>{
+      const {txt,W,H}=svgParaImagen(svg), esc=Math.max(2,Math.min(3,1600/W)), img=new Image();
+      img.onload=()=>{const cv=document.createElement('canvas');cv.width=Math.round(W*esc);cv.height=Math.round(H*esc);
+        const g=cv.getContext('2d');g.scale(esc,esc);g.drawImage(img,0,0,W,H);cv.toBlob(b=>b?ok(b):mal(new Error('sin imagen')),'image/png')};
+      img.onerror=()=>mal(new Error('no se pudo dibujar el gráfico'));
+      img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(txt);
+    });
+  }
+  async function bajar(blob,svg){
+    const nombre=('barranqueras_'+(svg.id||'grafico')+'_'+(fechaDatos()||'').split('/').reverse().join('-')).replace(/_$/,'')+'.png';
+    // publicado en claude.ai: la descarga pasa por la capacidad «downloads» (el visor pide confirmación)
+    const dl=(window.claude&&typeof window.claude.use==='function')?await window.claude.use('downloads').catch(()=>null):null;
+    if(dl){await dl.save({filename:nombre,data:blob});return}
+    const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=nombre;
+    document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
+  async function copiar(svg){
+    const pr=png(svg);
+    try{
+      if(!(navigator.clipboard&&window.ClipboardItem)) throw new Error('sin portapapeles');
+      await navigator.clipboard.write([new ClipboardItem({'image/png':pr})]);
+      aviso('Imagen copiada: pegala con Ctrl+V');
+    }catch(e){
+      try{await bajar(await pr,svg);aviso('El navegador no permitió copiar: se descargó la imagen (PNG)')}
+      catch(e2){aviso(e2&&e2.code==='declined'?'Descarga cancelada':'No se pudo copiar ni descargar la imagen en esta vista')}
+    }
+  }
+  // pantalla completa: copia del gráfico ampliada (vectorial, se ve nítida a cualquier tamaño)
+  let capa=null;
+  function cerrar(){if(!capa)return;if(document.fullscreenElement===capa)document.exitFullscreen().catch(()=>{});capa.remove();capa=null;document.body.style.overflow=''}
+  function ampliar(svg){
+    cerrar();
+    capa=document.createElement('div');capa.className='gt-fs';capa.setAttribute('role','dialog');capa.setAttribute('aria-label',titulo(svg));
+    capa.innerHTML=`<div class="gt-fs-bar"><b>${titulo(svg)}</b><span>${fechaDatos()?'datos al '+fechaDatos():''}</span><button type="button" class="gt-b" data-a="cp" title="Copiar imagen">${IC.cp}<span>Copiar imagen</span></button><button type="button" class="gt-b" data-a="x" title="Cerrar (Esc)">${IC.x}<span>Cerrar</span></button></div>`;
+    const c=svg.cloneNode(true); c.removeAttribute('id'); c.classList.add('gt-fs-svg'); c.removeAttribute('style'); c.setAttribute('preserveAspectRatio','xMidYMid meet');
+    capa.appendChild(c); document.body.appendChild(capa); document.body.style.overflow='hidden';
+    capa.querySelector('[data-a=cp]').onclick=()=>copiar(svg); capa.querySelector('[data-a=x]').onclick=cerrar;
+    if(capa.requestFullscreen) capa.requestFullscreen().catch(()=>{});
+  }
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&capa)cerrar()});
+  document.addEventListener('fullscreenchange',()=>{if(capa&&!document.fullscreenElement)cerrar()});
+  // barra de botones arriba de cada gráfico
+  window.gtInstalar=function(ids){
+    ids.forEach(([id,conFs])=>{
+      const svg=document.getElementById(id); if(!svg||svg.dataset.gt) return; svg.dataset.gt=1;
+      const bar=document.createElement('div'); bar.className='gt-bar';
+      bar.innerHTML=(conFs?`<button type="button" class="gt-b" data-a="fs" title="Ver en pantalla completa">${IC.fs}<span>Pantalla completa</span></button>`:'')+
+        `<button type="button" class="gt-b" data-a="cp" title="Copiar el gráfico como imagen">${IC.cp}<span>Copiar imagen</span></button>`;
+      const ref=svg.parentNode.classList.contains('chartbox')?svg.parentNode:svg; ref.parentNode.insertBefore(bar,ref);
+      if(conFs) bar.querySelector('[data-a=fs]').onclick=()=>ampliar(svg);
+      bar.querySelector('[data-a=cp]').onclick=()=>copiar(svg);
+    });
+  };
+})();
+gtInstalar([['ch5',1],['chCanal',1],['chHoy',1],['chSim',1]]);
+</script>
+</body>
+</html>

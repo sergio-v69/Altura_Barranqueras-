@@ -1,0 +1,44 @@
+{
+  "remanso": {
+    "R2_solo_Q_Paraguay": 0.7408893940466625,
+    "R2_con_H_Barranqueras": 0.8821258107930533,
+    "dH_Bermejo_por_m_de_Barranqueras": 0.6334847279499081
+  },
+  "residuo_M1_vs_H_Formosa_corr": -0.16865419446877092,
+  "Pilar (DMH/MADES) vs Pto. Bermejo (PNA/INA)": {
+    "n": 1740,
+    "corr": 0.9303132016274898,
+    "dif_media_m": 0.6297586206896553,
+    "dif_desvio_m": 0.5096423322830539,
+    "dias_|dif-mediana|>1m": 128
+  },
+  "Paso de Patria (DMH) vs Itá Ibaté (PNA)": {
+    "n": 1780,
+    "corr": 0.8062922900354047,
+    "dif_media_m": 1.4921460674157303,
+    "dif_desvio_m": 0.7703602166642822,
+    "dias_|dif-mediana|>1m": 326
+  },
+  "M4_coef_h2": {
+    "dIta0": 0.4254545290395241,
+    "dIta1": 0.37925577361687096,
+    "dIta2": 0.18063792924342104,
+    "dB0": -0.11410578380023904,
+    "dFor0": 0.13272299136372057,
+    "dM1": 0.37168910723688836,
+    "c": 0.001154740080772421
+  },
+  "M4_pronostico": {
+    "2026-10-02": 4.049024012772783,
+    "2026-10-03": 3.975973937610801,
+    "2026-10-04": 4.068522854707029
+  },
+  "M4_t0": "2026-10-01",
+  "corr_maximos_anuales": 0.691270738387387,
+  "areas_km2": {
+    "Alto Paraná (hasta Itaipú)": 835172.5499999999,
+    "Incremental Itaipú–Corrientes": 57085.200000000004,
+    "Iguazú": 68472.11,
+    "Paraguay": 851764.1199999998
+  }
+}

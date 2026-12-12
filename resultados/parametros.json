@@ -1,0 +1,76 @@
+{
+  "k_SaltoCaxias_a_Andresito": 1.1307352691111892,
+  "retardos_correlacion_cruzada_dias": {
+    "Itaipú → H Barranqueras": 4,
+    "Iguazú (Andresito) → H Barranqueras": 4,
+    "Paraguay (Pto. Pilcomayo) → H Barranqueras": 0,
+    "Itaipú → Yacyretá afluente": 1,
+    "Yacyretá efluente → H Barranqueras": 3
+  },
+  "M1_parametros": {
+    "lambda_Iguazu": 1.0583767007083802,
+    "mu_Paraguay": 1.1065935335536332,
+    "q0_m3s": -2471.6963943468168,
+    "K_Muskingum_d": 4.094831512657837,
+    "X_Muskingum": 2.3252295694388308e-26,
+    "a_m": 2.4199954334458167,
+    "b_m": 4.222982444158225
+  },
+  "M1_retardos_dias": {
+    "Itaipu": 3,
+    "Iguazu": 2,
+    "Paraguay": 0
+  },
+  "M3_g_r_por_horizonte": {
+    "1": [
+      0.8076192065093922,
+      0.0004357583230486172
+    ],
+    "2": [
+      0.8399078779014215,
+      0.0008417895051881463
+    ],
+    "3": [
+      1.188917794973263,
+      0.0015756339331932283
+    ],
+    "4": [
+      1.423123025516604,
+      0.00198480346308438
+    ],
+    "5": [
+      1.548818816799213,
+      0.0023284744092452463
+    ],
+    "6": [
+      1.6186770556259509,
+      0.002800163529175661
+    ],
+    "7": [
+      1.6784448026363596,
+      0.0032785915118901912
+    ]
+  },
+  "validacion_crecida_2015_16": {
+    "bloque": "crecida El Niño 2015–16 (jul-2015 a jun-2016)",
+    "n": 364,
+    "R2": 0.9568831938812276,
+    "NSE": 0.9567025974643006,
+    "RMSE_m": 0.27517438854526005,
+    "MAE_m": 0.22001852508584255,
+    "sesgo_m": 0.01688622452449607,
+    "error_max_m": 0.899927396384117,
+    "P05_m": -0.42591976489086314,
+    "P95_m": 0.41667890628137133,
+    "pico_obs_m": 7.31,
+    "pico_mod_m": 7.437197485430048,
+    "fecha_pico_obs": "2016-01-09",
+    "fecha_pico_mod": "2015-12-24"
+  },
+  "pronostico_base": {
+    "ultima_H_obs": "2026-10-02",
+    "H_obs_m": 4.07,
+    "ultimo_Q_Itaipu": "2026-10-01"
+  },
+  "correccion_estado_actual_m": -0.039467605847735676
+}

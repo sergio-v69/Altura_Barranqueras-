@@ -1,0 +1,90 @@
+{
+ "climatologia_mediana": {
+  "El Niño fuerte": {
+   "jul": 4.5,
+   "ago": 3.66,
+   "sep": 3.49,
+   "oct": 5.05,
+   "nov": 5.51,
+   "dic": 5.69,
+   "ene": 6.04,
+   "feb": 6.14,
+   "mar": 5.88,
+   "abr": 5.88,
+   "may": 5.34,
+   "jun": 4.74
+  },
+  "Todos los El Niño": {
+   "jul": 3.78,
+   "ago": 3.36,
+   "sep": 2.99,
+   "oct": 4.1,
+   "nov": 4.75,
+   "dic": 4.58,
+   "ene": 4.91,
+   "feb": 5.06,
+   "mar": 5.2,
+   "abr": 4.49,
+   "may": 4.64,
+   "jun": 4.34
+  },
+  "Todos los años 1906–2025": {
+   "jul": 3.7,
+   "ago": 3.14,
+   "sep": 3.0,
+   "oct": 3.77,
+   "nov": 3.9,
+   "dic": 3.88,
+   "ene": 4.4,
+   "feb": 4.98,
+   "mar": 4.86,
+   "abr": 4.35,
+   "may": 4.27,
+   "jun": 3.97
+  }
+ },
+ "pct_sobre_6m": {
+  "El Niño fuerte": {
+   "jul": 17,
+   "ago": 8,
+   "sep": 8,
+   "oct": 33,
+   "nov": 42,
+   "dic": 50,
+   "ene": 50,
+   "feb": 58,
+   "mar": 42,
+   "abr": 42,
+   "may": 42,
+   "jun": 33
+  },
+  "Todos los El Niño": {
+   "jul": 12,
+   "ago": 3,
+   "sep": 3,
+   "oct": 12,
+   "nov": 15,
+   "dic": 24,
+   "ene": 24,
+   "feb": 30,
+   "mar": 24,
+   "abr": 15,
+   "may": 18,
+   "jun": 18
+  },
+  "Todos los años 1906–2025": {
+   "jul": 7,
+   "ago": 2,
+   "sep": 4,
+   "oct": 8,
+   "nov": 7,
+   "dic": 9,
+   "ene": 15,
+   "feb": 19,
+   "mar": 18,
+   "abr": 14,
+   "may": 7,
+   "jun": 14
+  }
+ }
+}

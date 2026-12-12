@@ -1,0 +1,96 @@
+{
+ "resumen_por_periodo": [
+  {
+   "periodo": "1) 1906–1959 natural",
+   "episodios": 10,
+   "ONI_medio": 1.25,
+   "H_max_mediana": 6.34,
+   "H_max_media": 6.05,
+   "Q_max_media": 30488.8,
+   "supera_6m_pct": 60.0,
+   "supera_6_5m_pct": 20.0,
+   "dias_6m_medio": 16.1
+  },
+  {
+   "periodo": "2) 1960–1982 embalses alto Paraná, sin Itaipú",
+   "episodios": 6,
+   "ONI_medio": 1.25,
+   "H_max_mediana": 5.64,
+   "H_max_media": 6.0,
+   "Q_max_media": 29521.5,
+   "supera_6m_pct": 50.0,
+   "supera_6_5m_pct": 33.33,
+   "dias_6m_medio": 26.83
+  },
+  {
+   "periodo": "3) 1982–1994 con Itaipú",
+   "episodios": 3,
+   "ONI_medio": 1.72,
+   "H_max_mediana": 8.25,
+   "H_max_media": 8.04,
+   "Q_max_media": 41134.0,
+   "supera_6m_pct": 100.0,
+   "supera_6_5m_pct": 100.0,
+   "dias_6m_medio": 147.33
+  },
+  {
+   "periodo": "4) 1994–2026 Itaipú + Yacyretá",
+   "episodios": 10,
+   "ONI_medio": 1.4,
+   "H_max_mediana": 6.64,
+   "H_max_media": 6.27,
+   "Q_max_media": 27392.4,
+   "supera_6m_pct": 60.0,
+   "supera_6_5m_pct": 60.0,
+   "dias_6m_medio": 47.2
+  }
+ ],
+ "regresion": {
+  "1) 1906–1959 natural": {
+   "pendiente_m_por_ONI": 1.51,
+   "H_con_ONI_1_5": 6.43,
+   "n": 10
+  },
+  "2) 1960–1982 embalses alto Paraná, sin Itaipú": {
+   "pendiente_m_por_ONI": 1.24,
+   "H_con_ONI_1_5": 6.31,
+   "n": 6
+  },
+  "3) 1982–1994 con Itaipú": {
+   "pendiente_m_por_ONI": 1.41,
+   "H_con_ONI_1_5": 7.73,
+   "n": 3
+  },
+  "4) 1994–2026 Itaipú + Yacyretá": {
+   "pendiente_m_por_ONI": 1.4,
+   "H_con_ONI_1_5": 6.41,
+   "n": 10
+  }
+ },
+ "H_para_mismo_Q": {
+  "20000": {
+   "1) 1906–1959 natural": 4.15,
+   "2) 1960–1982 embalses alto Paraná, sin Itaipú": 4.07,
+   "3) 1982–1994 con Itaipú": 4.16,
+   "4) 1994–2026 Itaipú + Yacyretá": 4.28
+  },
+  "30000": {
+   "1) 1906–1959 natural": 6.13,
+   "2) 1960–1982 embalses alto Paraná, sin Itaipú": 6.2,
+   "3) 1982–1994 con Itaipú": 6.36,
+   "4) 1994–2026 Itaipú + Yacyretá": 6.45
+  },
+  "40000": {
+   "1) 1906–1959 natural": 7.1,
+   "2) 1960–1982 embalses alto Paraná, sin Itaipú": 7.25,
+   "3) 1982–1994 con Itaipú": 7.91,
+   "4) 1994–2026 Itaipú + Yacyretá": 7.94
+  }
+ },
+ "residuo_por_periodo": {
+  "1) 1906–1959 natural": -0.11,
+  "2) 1960–1982 embalses alto Paraná, sin Itaipú": -0.16,
+  "3) 1982–1994 con Itaipú": 1.12,
+  "4) 1994–2026 Itaipú + Yacyretá": -0.13
+ }
+}

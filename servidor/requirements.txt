@@ -1,0 +1,9 @@
+# Solo hacen falta para recalcular el pronóstico de machine learning (ml/pronostico_operativo.py).
+# El servidor y el simulador (M1b, M1, Montecarlo) funcionan sin estas bibliotecas.
+pandas>=1.5
+numpy>=1.23
+scipy>=1.9
+scikit-learn>=1.2
+lightgbm>=3.3
+certifi
+openpyxl>=3.0   # Excel de pronósticos (pronosticos/Pronosticos_Barranqueras.xlsx)
