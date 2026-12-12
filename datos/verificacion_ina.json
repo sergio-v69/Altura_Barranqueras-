@@ -1,0 +1,182 @@
+{
+ "revisado": "2026-12-12T19:38:15",
+ "informe_fecha": "2026-12-12",
+ "informe_nota": "tabla leída con Tesseract",
+ "reporte_ok": true,
+ "informe_valores": 9,
+ "agregados": 0,
+ "filas": [
+  {
+   "var": "H_Barranqueras",
+   "tipo": "h",
+   "usa": true,
+   "base": [
+    "2026-12-12",
+    5.99
+   ],
+   "reporte": [
+    "2026-12-11",
+    5.97
+   ],
+   "informe": [
+    "2026-12-12",
+    5.99
+   ],
+   "accion": "al día, coincide"
+  },
+  {
+   "var": "H_Corrientes",
+   "tipo": "h",
+   "usa": true,
+   "base": [
+    "2026-12-12",
+    6.12
+   ],
+   "reporte": [
+    "2026-12-11",
+    6.07
+   ],
+   "informe": [
+    "2026-12-12",
+    6.12
+   ],
+   "accion": "al día, coincide"
+  },
+  {
+   "var": "H_Pilcomayo",
+   "tipo": "h",
+   "usa": true,
+   "base": [
+    "2026-12-12",
+    6.86
+   ],
+   "reporte": [
+    "2026-12-11",
+    6.55
+   ],
+   "informe": [
+    "2026-12-12",
+    6.06
+   ],
+   "accion": "al día, difiere 0.80 m"
+  },
+  {
+   "var": "H_Formosa",
+   "tipo": "h",
+   "usa": true,
+   "base": [
+    "2026-12-12",
+    6.9
+   ],
+   "reporte": [
+    "2026-12-11",
+    6.74
+   ],
+   "informe": null,
+   "accion": "la base tiene un dato más nuevo"
+  },
+  {
+   "var": "Q_Andresito",
+   "tipo": "q",
+   "usa": true,
+   "base": [
+    "2026-12-12",
+    1370.85
+   ],
+   "reporte": [
+    "2026-12-11",
+    2719.0
+   ],
+   "informe": [
+    "2026-12-12",
+    1371.0
+   ],
+   "accion": "al día, coincide"
+  },
+  {
+   "var": "Q_Yacyreta_af",
+   "tipo": "q",
+   "usa": true,
+   "base": [
+    "2026-12-12",
+    25500.0
+   ],
+   "reporte": [
+    "2026-12-11",
+    24300.0
+   ],
+   "informe": [
+    "2026-12-12",
+    25500.0
+   ],
+   "accion": "al día, coincide"
+  },
+  {
+   "var": "Q_Yacyreta_ef",
+   "tipo": "q",
+   "usa": true,
+   "base": [
+    "2026-12-12",
+    26700.0
+   ],
+   "reporte": [
+    "2026-12-11",
+    25400.0
+   ],
+   "informe": [
+    "2026-12-12",
+    26700.0
+   ],
+   "accion": "al día, coincide"
+  },
+  {
+   "var": "Q_Itaipu_INA",
+   "tipo": "q",
+   "usa": false,
+   "base": null,
+   "reporte": [
+    "2026-12-11",
+    17000.0
+   ],
+   "informe": [
+    "2026-12-12",
+    20600.0
+   ],
+   "accion": "guardado 2026-12-12 (solo comparación)",
+   "ons": [
+    "2026-12-11",
+    20224.0
+   ]
+  },
+  {
+   "var": "Q_Guaira",
+   "tipo": "q",
+   "usa": false,
+   "base": null,
+   "reporte": [
+    "2026-12-11",
+    18000.0
+   ],
+   "informe": [
+    "2026-12-12",
+    20000.0
+   ],
+   "accion": "guardado 2026-12-12 (solo comparación)"
+  },
+  {
+   "var": "Q_Confluencia",
+   "tipo": "q",
+   "usa": false,
+   "base": null,
+   "reporte": [
+    "2026-12-11",
+    19719.0
+   ],
+   "informe": [
+    "2026-12-12",
+    21574.0
+   ],
+   "accion": "guardado 2026-12-12 (solo comparación)"
+  }
+ ]
+}
