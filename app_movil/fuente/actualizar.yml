@@ -5,6 +5,9 @@ on:
     - cron: "37 14 * * *"   # 11:37 hora argentina (después de la lectura de Prefectura)
     - cron: "7 21 * * *"    # 18:07 hora argentina
   workflow_dispatch: {}
+  push:
+    branches: [main]
+    paths: ['.github/workflows/actualizar.yml', 'servidor/**', 'app_movil/fuente/**']
 
 permissions:
   contents: write
@@ -32,9 +35,11 @@ jobs:
         run: python servidor/servidor_barranqueras.py --actualizar || echo "La actualización tuvo errores; se publica lo que haya"
       - name: Generar data.json de la app
         run: python app_movil/fuente/generar_datos.py docs/data.json
+      - name: Excel de pronósticos para descargar desde la app
+        run: cp pronosticos/Pronosticos_Barranqueras.xlsx docs/ 2>/dev/null || echo "Sin Excel"
       - name: Guardar cambios
         run: |
           git config user.name "actualizador-barranqueras"
           git config user.email "actions@users.noreply.github.com"
-          git add datos/serie_integrada_diaria_2000_2026.csv datos/verificacion_ina.json docs/data.json ml/resultados/pronostico_operativo.json ml/resultados/pronostico_operativo.csv
+          git add -A datos docs ml/resultados $(test -d pronosticos && echo pronosticos)
           git diff --cached --quiet && echo "Sin cambios" || (git commit -m "Datos $(TZ=America/Argentina/Buenos_Aires date +'%Y-%m-%d %H:%M')" && git push)
