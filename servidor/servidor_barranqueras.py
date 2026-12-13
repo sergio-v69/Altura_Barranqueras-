@@ -651,6 +651,104 @@ def verificar_paginas_ina(c):
     return res
 
 
+# ------------------------------------------------------------------ Prefectura Naval Argentina (fuente alternativa de alturas)
+PNA_URL = "https://contenidosweb.prefecturanaval.gob.ar/alturas/"
+PNA_JSON = DAT / "pna_ultimo.json"
+# (texto del puerto en la página de PNA, columna de la base, se usa para completar la base)
+PNA_PUERTOS = [("BARRANQUERAS", "H_Barranqueras", True), ("CORRIENTES", "H_Corrientes", True),
+               ("FORMOSA", "H_Formosa", True), ("ITA IBATE", "H_ItaIbate", True), ("ITUZAINGO", "H_Ituzaingo", True),
+               ("POSADAS", "H_Posadas", True), ("BERMEJO", "H_Bermejo", True), ("PILCOMAYO", "H_Pilcomayo", True),
+               ("PASO DE LA PATRIA", "H_PasoPatria", False), ("ITATI", "H_Itati", False), ("EMPEDRADO", "H_Empedrado", False),
+               ("BELLA VISTA", "H_BellaVista", False), ("GOYA", "H_Goya", False), ("RECONQUISTA", "H_Reconquista", False)]
+
+
+def _pna_filas(txt):
+    """Filas de las tablas de la página como listas de textos de celda."""
+    import html as _html
+    filas = []
+    for tr in re.finditer(r"<tr\b.*?</tr>", txt, re.S | re.I):
+        celdas = [_html.unescape(re.sub(r"<[^>]+>", " ", c)).strip()
+                  for c in re.findall(r"<t[dh]\b[^>]*>(.*?)</t[dh]>", tr.group(0), re.S | re.I)]
+        celdas = [" ".join(c.split()) for c in celdas]
+        if celdas:
+            filas.append(celdas)
+    return filas
+
+
+def leer_pna():
+    """Tabla de alturas de PNA: {columna: (fecha, altura, puerto)}. Una sola consulta por actualización."""
+    import urllib.robotparser
+    rp = urllib.robotparser.RobotFileParser()
+    try:
+        rp.parse(bajar(PNA_URL.split("/alturas")[0] + "/robots.txt", timeout=20, intentos=1).decode("utf-8", "replace").splitlines())
+        if not rp.can_fetch(UA["User-Agent"], PNA_URL):
+            raise RuntimeError("robots.txt del sitio no permite la consulta automática")
+    except RuntimeError as e:
+        if "robots.txt del sitio" in str(e):
+            raise
+    txt = bajar(PNA_URL, timeout=60).decode("utf-8", errors="replace")
+    filas, hoy, out = _pna_filas(txt), date.today().isoformat(), {}
+    for celdas in filas:
+        for clave, col, usa in PNA_PUERTOS:
+            i = next((k for k, c in enumerate(celdas) if _norm(c) == clave or _norm(c).startswith(clave + " ")
+                      or _norm(c).endswith(" " + clave)), None)
+            if i is None or col in out:
+                continue
+            alt = next((num(c.replace(",", ".")) for c in celdas[i + 1:] if re.fullmatch(r"-?\d{1,2}[.,]\d{1,2}", c)), None)
+            fm = next((re.search(r"(\d{1,2})/(\d{1,2})/(\d{2,4})", c) for c in celdas[i + 1:]
+                       if re.search(r"\d{1,2}/\d{1,2}/\d{2,4}", c)), None)
+            if alt is None or not fm:
+                continue
+            d, m, y = fm.groups(); y = ("20" + y) if len(y) == 2 else y
+            f = f"{int(y):04d}-{int(m):02d}-{int(d):02d}"
+            if f <= hoy and -3 < alt < 12:
+                out[col] = (f, alt, celdas[i])
+    if not out:
+        PNA_JSON.write_text(json.dumps({"revisado": datetime.now().isoformat(timespec="seconds"), "ok": False,
+                                        "filas": len(filas), "muestra": [f for f in filas[:15]], "inicio_html": txt[:3000]},
+                                       ensure_ascii=False, indent=1), encoding="utf-8")
+        raise RuntimeError(f"no se encontraron los puertos en la página ({len(filas)} filas; ¿cambió el formato?)")
+    return out
+
+
+def completar_con_pna(c):
+    """Fuente alternativa: si PNA trae una altura más nueva que la base (INA), la agrega con control de plausibilidad."""
+    try:
+        pna = leer_pna()
+    except Exception as e:
+        log(f"   PNA: no se pudo leer ({e})")
+        return {"ok": False, "error": str(e)}
+    c.execute("CREATE TABLE IF NOT EXISTS origen (fecha TEXT, columna TEXT, fuente TEXT, valor REAL, PRIMARY KEY (fecha, columna))")
+    filas, agregados = [], 0
+    for clave, col, usa in PNA_PUERTOS:
+        if col not in pna:
+            continue
+        f, v, nombre = pna[col]
+        if col not in columnas(c):
+            c.execute(f'ALTER TABLE serie ADD COLUMN "{col}" REAL')
+        x = c.execute(f'SELECT fecha, "{col}" FROM serie WHERE "{col}" IS NOT NULL ORDER BY fecha DESC LIMIT 1').fetchone()
+        if x and f <= x[0]:
+            dif = None
+            if f == x[0]:
+                dif = round(v - x[1], 2)
+            accion = "al día" + (f", difiere {dif:+.2f} m" if dif and abs(dif) > 0.05 else ", coincide" if dif is not None else "")
+        else:
+            dias = (date.fromisoformat(f) - date.fromisoformat(x[0])).days if x else 0
+            if x and abs(v - x[1]) > min(0.15 + 0.35 * dias, 1.0):
+                accion = f"descartado por dudoso (salto {v - x[1]:+.2f} m en {dias} d)"
+            else:
+                guardar(c, col, {f: v})
+                c.execute("INSERT OR REPLACE INTO origen VALUES (?,?,?,?)", (f, col, "PNA", v))
+                accion = f"agregado {f} desde PNA" if usa else f"guardado {f} (puerto adicional)"
+                agregados += usa
+        filas.append({"var": col, "puerto": nombre, "pna": [f, v], "base": list(x) if x else None, "accion": accion})
+        log(f"   PNA {nombre}: {v:.2f} m del {f} · base {x[0] if x else '—'} → {accion}".replace(".", ",", 1))
+    PNA_JSON.write_text(json.dumps({"revisado": datetime.now().isoformat(timespec="seconds"), "ok": True,
+                                    "agregados": agregados, "filas": filas}, ensure_ascii=False, indent=1), encoding="utf-8")
+    log(f"   PNA: {len(pna)} puertos leídos, {agregados} dato(s) nuevo(s) agregado(s)")
+    return {"ok": True, "puertos": len(pna), "agregados": agregados}
+
+
 def actualizar(con_ml=True):
     with LOCK:
         if ESTADO["estado"] == "corriendo":
@@ -666,11 +764,15 @@ def actualizar(con_ml=True):
             resumen["ina"] = descargar_ina(c, hoy); c.commit()
             paso("2/7 Caudales de Itaipú e Iguazú (ONS)", 50)
             resumen["ons"] = descargar_ons(c, hoy); c.commit()
-            paso("3/7 Reporte diario e Informe hidrométrico del INA (verificación)", 62)
+            paso("3/7 Reporte diario, Informe hidrométrico del INA y alturas de Prefectura", 62)
             try:
                 resumen["paginas_ina"] = {k: v for k, v in verificar_paginas_ina(c).items() if k != "filas"}; c.commit()
             except Exception as e:
                 log(f"   verificación con las páginas del INA: no se pudo completar ({e})")
+            try:
+                resumen["pna"] = completar_con_pna(c); c.commit()
+            except Exception as e:
+                log(f"   PNA: no se pudo completar ({e})")
             paso("4/7 Pronóstico oficial del INA", 70)
             try:
                 resumen["ina_pronostico"] = descargar_pronostico_ina(c); c.commit()
