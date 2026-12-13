@@ -1,26 +1,26 @@
 {
- "revisado": "2026-12-13T09:05:17",
- "informe_fecha": "2026-12-12",
+ "revisado": "2026-12-13T19:09:23",
+ "informe_fecha": "2026-12-13",
  "informe_nota": "tabla leída con Tesseract",
  "reporte_ok": true,
  "informe_valores": 9,
- "agregados": 0,
+ "agregados": 3,
  "filas": [
   {
    "var": "H_Barranqueras",
    "tipo": "h",
    "usa": true,
    "base": [
-    "2026-12-12",
-    5.99
+    "2026-12-13",
+    6.11
    ],
    "reporte": [
     "2026-12-11",
     5.97
    ],
    "informe": [
-    "2026-12-12",
-    5.99
+    "2026-12-13",
+    6.11
    ],
    "accion": "al día, coincide"
   },
@@ -29,16 +29,16 @@
    "tipo": "h",
    "usa": true,
    "base": [
-    "2026-12-12",
-    6.12
+    "2026-12-13",
+    6.19
    ],
    "reporte": [
     "2026-12-11",
     6.07
    ],
    "informe": [
-    "2026-12-12",
-    6.12
+    "2026-12-13",
+    6.19
    ],
    "accion": "al día, coincide"
   },
@@ -47,7 +47,7 @@
    "tipo": "h",
    "usa": true,
    "base": [
-    "2026-12-12",
+    "2026-12-13",
     6.86
    ],
    "reporte": [
@@ -55,7 +55,7 @@
     6.55
    ],
    "informe": [
-    "2026-12-12",
+    "2026-12-13",
     6.06
    ],
    "accion": "al día, difiere 0.80 m"
@@ -65,8 +65,8 @@
    "tipo": "h",
    "usa": true,
    "base": [
-    "2026-12-12",
-    6.9
+    "2026-12-13",
+    7.08
    ],
    "reporte": [
     "2026-12-11",
@@ -88,10 +88,10 @@
     2719.0
    ],
    "informe": [
-    "2026-12-12",
-    1371.0
+    "2026-12-13",
+    1735.0
    ],
-   "accion": "al día, coincide"
+   "accion": "agregado 2026-12-13 desde Informe hidrométrico"
   },
   {
    "var": "Q_Yacyreta_af",
@@ -106,10 +106,10 @@
     24300.0
    ],
    "informe": [
-    "2026-12-12",
-    25500.0
+    "2026-12-13",
+    27700.0
    ],
-   "accion": "al día, coincide"
+   "accion": "agregado 2026-12-13 desde Informe hidrométrico"
   },
   {
    "var": "Q_Yacyreta_ef",
@@ -124,10 +124,10 @@
     25400.0
    ],
    "informe": [
-    "2026-12-12",
-    26700.0
+    "2026-12-13",
+    27300.0
    ],
-   "accion": "al día, coincide"
+   "accion": "agregado 2026-12-13 desde Informe hidrométrico"
   },
   {
    "var": "Q_Itaipu_INA",
@@ -142,10 +142,10 @@
     17000.0
    ],
    "informe": [
-    "2026-12-12",
-    20600.0
+    "2026-12-13",
+    24000.0
    ],
-   "accion": "al día, coincide",
+   "accion": "guardado 2026-12-13 (solo comparación)",
    "ons": [
     "2026-12-11",
     20224.0
@@ -164,10 +164,10 @@
     18000.0
    ],
    "informe": [
-    "2026-12-12",
-    20000.0
+    "2026-12-13",
+    20700.0
    ],
-   "accion": "al día, coincide"
+   "accion": "guardado 2026-12-13 (solo comparación)"
   },
   {
    "var": "Q_Confluencia",
@@ -182,10 +182,10 @@
     19719.0
    ],
    "informe": [
-    "2026-12-12",
-    21574.0
+    "2026-12-13",
+    25735.0
    ],
-   "accion": "al día, coincide"
+   "accion": "guardado 2026-12-13 (solo comparación)"
   }
  ]
 }
