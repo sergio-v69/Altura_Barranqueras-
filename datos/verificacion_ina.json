@@ -1,10 +1,10 @@
 {
- "revisado": "2026-12-13T19:09:23",
+ "revisado": "2026-12-13T23:55:39",
  "informe_fecha": "2026-12-13",
  "informe_nota": "tabla leída con Tesseract",
  "reporte_ok": true,
  "informe_valores": 9,
- "agregados": 3,
+ "agregados": 0,
  "filas": [
   {
    "var": "H_Barranqueras",
@@ -80,8 +80,8 @@
    "tipo": "q",
    "usa": true,
    "base": [
-    "2026-12-12",
-    1370.85
+    "2026-12-13",
+    1735.13
    ],
    "reporte": [
     "2026-12-11",
@@ -91,15 +91,15 @@
     "2026-12-13",
     1735.0
    ],
-   "accion": "agregado 2026-12-13 desde Informe hidrométrico"
+   "accion": "al día, coincide"
   },
   {
    "var": "Q_Yacyreta_af",
    "tipo": "q",
    "usa": true,
    "base": [
-    "2026-12-12",
-    25500.0
+    "2026-12-13",
+    27700.0
    ],
    "reporte": [
     "2026-12-11",
@@ -109,15 +109,15 @@
     "2026-12-13",
     27700.0
    ],
-   "accion": "agregado 2026-12-13 desde Informe hidrométrico"
+   "accion": "al día, coincide"
   },
   {
    "var": "Q_Yacyreta_ef",
    "tipo": "q",
    "usa": true,
    "base": [
-    "2026-12-12",
-    26700.0
+    "2026-12-13",
+    27300.0
    ],
    "reporte": [
     "2026-12-11",
@@ -127,15 +127,15 @@
     "2026-12-13",
     27300.0
    ],
-   "accion": "agregado 2026-12-13 desde Informe hidrométrico"
+   "accion": "al día, coincide"
   },
   {
    "var": "Q_Itaipu_INA",
    "tipo": "q",
    "usa": false,
    "base": [
-    "2026-12-12",
-    20600.0
+    "2026-12-13",
+    24000.0
    ],
    "reporte": [
     "2026-12-11",
@@ -145,7 +145,7 @@
     "2026-12-13",
     24000.0
    ],
-   "accion": "guardado 2026-12-13 (solo comparación)",
+   "accion": "al día, coincide",
    "ons": [
     "2026-12-11",
     20224.0
@@ -156,8 +156,8 @@
    "tipo": "q",
    "usa": false,
    "base": [
-    "2026-12-12",
-    20000.0
+    "2026-12-13",
+    20700.0
    ],
    "reporte": [
     "2026-12-11",
@@ -167,15 +167,15 @@
     "2026-12-13",
     20700.0
    ],
-   "accion": "guardado 2026-12-13 (solo comparación)"
+   "accion": "al día, coincide"
   },
   {
    "var": "Q_Confluencia",
    "tipo": "q",
    "usa": false,
    "base": [
-    "2026-12-12",
-    21574.0
+    "2026-12-13",
+    25735.0
    ],
    "reporte": [
     "2026-12-11",
@@ -185,7 +185,7 @@
     "2026-12-13",
     25735.0
    ],
-   "accion": "guardado 2026-12-13 (solo comparación)"
+   "accion": "al día, coincide"
   }
  ]
 }

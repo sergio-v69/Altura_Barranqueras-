@@ -1,70 +1,70 @@
 {
  "emision": "2026-12-13",
  "altura_inicial_m": 6.11,
- "segundos": 41.6,
+ "segundos": 33.2,
  "pronostico": [
   {
    "fecha": "2026-12-14",
    "horizonte_dias": 1,
-   "H_pronostico_m": 6.223,
-   "H_LGBM_m": 6.23,
+   "H_pronostico_m": 6.222,
+   "H_LGBM_m": 6.229,
    "H_ecuacion_Lasso_m": 6.214,
-   "banda90_inf_m": 6.151,
+   "banda90_inf_m": 6.157,
    "banda90_sup_m": 6.34
   },
   {
    "fecha": "2026-12-15",
    "horizonte_dias": 2,
    "H_pronostico_m": 6.331,
-   "H_LGBM_m": 6.321,
+   "H_LGBM_m": 6.323,
    "H_ecuacion_Lasso_m": 6.344,
    "banda90_inf_m": 6.216,
-   "banda90_sup_m": 6.536
+   "banda90_sup_m": 6.535
   },
   {
    "fecha": "2026-12-16",
    "horizonte_dias": 3,
-   "H_pronostico_m": 6.471,
-   "H_LGBM_m": 6.461,
+   "H_pronostico_m": 6.458,
+   "H_LGBM_m": 6.44,
    "H_ecuacion_Lasso_m": 6.487,
    "banda90_inf_m": 6.331,
-   "banda90_sup_m": 6.723
+   "banda90_sup_m": 6.719
   },
   {
    "fecha": "2026-12-17",
    "horizonte_dias": 4,
-   "H_pronostico_m": 6.606,
-   "H_LGBM_m": 6.61,
+   "H_pronostico_m": 6.567,
+   "H_LGBM_m": 6.538,
    "H_ecuacion_Lasso_m": 6.601,
-   "banda90_inf_m": 6.377,
-   "banda90_sup_m": 6.977
+   "banda90_inf_m": 6.373,
+   "banda90_sup_m": 6.949
   },
   {
    "fecha": "2026-12-18",
    "horizonte_dias": 5,
-   "H_pronostico_m": 6.731,
-   "H_LGBM_m": 6.775,
+   "H_pronostico_m": 6.686,
+   "H_LGBM_m": 6.685,
    "H_ecuacion_Lasso_m": 6.686,
-   "banda90_inf_m": 6.254,
-   "banda90_sup_m": 7.236
+   "banda90_inf_m": 6.255,
+   "banda90_sup_m": 7.125
   },
   {
    "fecha": "2026-12-19",
    "horizonte_dias": 6,
-   "H_pronostico_m": 6.757,
-   "H_LGBM_m": 6.774,
+   "H_pronostico_m": 6.715,
+   "H_LGBM_m": 6.688,
    "H_ecuacion_Lasso_m": 6.741,
-   "banda90_inf_m": 6.188,
-   "banda90_sup_m": 7.16
+   "banda90_inf_m": 6.183,
+   "banda90_sup_m": 7.096
   },
   {
    "fecha": "2026-12-20",
    "horizonte_dias": 7,
-   "H_pronostico_m": 6.823,
-   "H_LGBM_m": 6.859,
+   "H_pronostico_m": 6.775,
+   "H_LGBM_m": 6.765,
    "H_ecuacion_Lasso_m": 6.785,
    "banda90_inf_m": 6.105,
-   "banda90_sup_m": 7.122
+   "banda90_sup_m": 7.083
   }
  ]
 }
