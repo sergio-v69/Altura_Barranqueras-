@@ -1,5 +1,5 @@
 {
- "revisado": "2026-12-12T19:38:15",
+ "revisado": "2026-12-13T03:09:27",
  "informe_fecha": "2026-12-12",
  "informe_nota": "tabla leída con Tesseract",
  "reporte_ok": true,
@@ -133,7 +133,10 @@
    "var": "Q_Itaipu_INA",
    "tipo": "q",
    "usa": false,
-   "base": null,
+   "base": [
+    "2026-12-12",
+    20600.0
+   ],
    "reporte": [
     "2026-12-11",
     17000.0
@@ -142,7 +145,7 @@
     "2026-12-12",
     20600.0
    ],
-   "accion": "guardado 2026-12-12 (solo comparación)",
+   "accion": "al día, coincide",
    "ons": [
     "2026-12-11",
     20224.0
@@ -152,7 +155,10 @@
    "var": "Q_Guaira",
    "tipo": "q",
    "usa": false,
-   "base": null,
+   "base": [
+    "2026-12-12",
+    20000.0
+   ],
    "reporte": [
     "2026-12-11",
     18000.0
@@ -161,13 +167,16 @@
     "2026-12-12",
     20000.0
    ],
-   "accion": "guardado 2026-12-12 (solo comparación)"
+   "accion": "al día, coincide"
   },
   {
    "var": "Q_Confluencia",
    "tipo": "q",
    "usa": false,
-   "base": null,
+   "base": [
+    "2026-12-12",
+    21574.0
+   ],
    "reporte": [
     "2026-12-11",
     19719.0
@@ -176,7 +185,7 @@
     "2026-12-12",
     21574.0
    ],
-   "accion": "guardado 2026-12-12 (solo comparación)"
+   "accion": "al día, coincide"
   }
  ]
 }
