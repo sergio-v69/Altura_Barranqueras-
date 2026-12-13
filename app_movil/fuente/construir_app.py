@@ -17,7 +17,7 @@ const = "\n".join([
     "const L = " + json.dumps(Dfull["lags"]) + ";",
     "const QTMAX = " + str(round(Dfull["qtmax"])) + ";",
 ])
-i = SIM.index("const RD="); j = SIM.index("const S=expand(")
+i = SIM.index("// ---------- rango de datos previos"); j = SIM.index("const S=expand(")
 motor = SIM[i:j].strip()
 
 def construir(salida, data_json):

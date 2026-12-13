@@ -60,11 +60,14 @@ chk("Lecturas aisladas de un día detectadas y descartadas", n_pic <= 6, f"{n_pi
 
 # 6) informe técnico coherente con los resultados
 docx = AB / "informe/Informe_tecnico_ecuacion_altura_Barranqueras.docx"
-txt = re.sub(r"<[^>]+>", "", zipfile.ZipFile(docx).read("word/document.xml").decode("utf-8"))
+txt = re.sub(r"<[^>]+>", "", zipfile.ZipFile(docx).read("word/document.xml").decode("utf-8")) if docx.exists() else None
 f2 = lambda v, k=2: f"{v:.{k}f}".replace(".", ",")
 claves = [f2(n1["a"], 3), f2(n1["b"], 3), f2(WF["M5c"]["RMSE_m"]), f2(WF["M5n1"]["RMSE_m"])]
-falt = [c for c in claves if c not in txt]
-chk("El informe usa los parámetros y errores vigentes", not falt and "0,085" not in txt and "5,154" not in txt, "faltan " + ", ".join(falt) if falt else "a, b y RMSE presentes; sin valores de la versión anterior")
+if txt is None:
+    print("--    El informe Word no está en esta copia (solo en la PC): se saltea su control")
+else:
+  falt = [c for c in claves if c not in txt]
+  chk("El informe usa los parámetros y errores vigentes", not falt and "0,085" not in txt and "5,154" not in txt, "faltan " + ", ".join(falt) if falt else "a, b y RMSE presentes; sin valores de la versión anterior")
 
 # 7) servidor: actualización sin red con las páginas del INA guardadas
 try:

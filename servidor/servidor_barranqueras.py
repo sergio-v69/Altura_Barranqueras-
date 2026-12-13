@@ -61,7 +61,7 @@ ML_SCRIPT = BASE / "ml" / "pronostico_operativo.py"
 ML_JSON = BASE / "ml" / "resultados" / "pronostico_operativo.json"
 PARAM = BASE / "resultados" / "parametros.json"
 INDEX = next((p for p in (BASE / "servidor" / "index.html", AQUI / "index.html") if p.exists()), BASE / "servidor" / "index.html")
-DIAS_API = 155
+DIAS_API = 400   # 1 año de datos previos para los gráficos + 35 días de arranque
 PUERTO_FIJO = 18642          # puerto propio del simulador (poco usado); el .bat usa siempre este
 UA = {"User-Agent": "Mozilla/5.0 (servidor-barranqueras; SSAH Chaco)", "Accept": "*/*"}
 

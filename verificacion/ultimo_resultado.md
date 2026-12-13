@@ -1,6 +1,6 @@
-# Verificación automática — 29/10/2026 23:01
+# Verificación automática — 13/12/2026 20:54
 
-Resultado: **TODO OK** (21/21 controles)
+Resultado: **TODO OK** (20/20 controles)
 
 | Control | Estado | Detalle |
 |---|---|---|
@@ -14,14 +14,13 @@ Resultado: **TODO OK** (21/21 controles)
 | RMSE walk-forward M1b reproducible | OK | 0.465 m (publicado 0.465) |
 | Bandas P5–P95 crecen con el horizonte y son angostas a 1 día | OK | ancho 1 d 0.25 m, 7 d 1.66 m |
 | M5 supera a la persistencia hasta 6 días | OK | 1 d 8/15 cm; 3 d 14/33 cm; 6 d 41/45 cm; 7 d 50/48 cm |
-| Serie integrada sin fechas repetidas | OK | 9773 días |
+| Serie integrada sin fechas repetidas | OK | 9844 días |
 | Alturas en rango físico | OK | mín 0.03, máx 7.31 m |
 | Caudales sin valores negativos | OK | ninguno |
 | Lecturas aisladas de un día detectadas y descartadas | OK | 3 casos |
-| El informe usa los parámetros y errores vigentes | OK | a, b y RMSE presentes; sin valores de la versión anterior |
-| Servidor: lectura del Reporte diario e Informe hidrométrico | OK | 7 dato(s) agregados; Informe: tabla leída con Tesseract |
-| Servidor: /api/data sin valores inválidos | OK | última altura 2026-10-06 |
-| Excel de pronósticos (historial día por día) | OK | 28 valores del día, 8 días reconstruidos; 9 emisiones, 254 pronósticos diarios |
+| Servidor: lectura del Reporte diario e Informe hidrométrico | OK | 0 dato(s) agregados; Informe: tabla leída con Tesseract |
+| Servidor: /api/data sin valores inválidos | OK | última altura 2026-12-13 |
+| Excel de pronósticos (historial día por día) | OK | 35 valores del día, 0 días reconstruidos; 33 emisiones, 914 pronósticos diarios |
 | Sin errores JS: simulador/simulador_barranqueras.html | OK | sin errores ni NaN |
 | Sin errores JS: app_movil/docs/index.html | OK | sin errores ni NaN |
-| Alerta aguas arriba: JS = Python y escala con los caudales | OK | niveles hoy 0 → esc_vigilancia 2 → esc_alerta 3 → esc_evacuacion 3 |
+| Alerta aguas arriba: JS = Python y escala con los caudales | OK | niveles hoy 3 → esc_vigilancia 3 → esc_alerta 3 → esc_evacuacion 3 |

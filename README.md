@@ -421,3 +421,12 @@ Los controles de «Caudales futuros» llegan ahora hasta los valores extremos pr
 ## 27. Prefectura Naval Argentina como fuente alternativa de alturas (13/12/2026)
 
 En el paso 3/7 de cada actualización se lee una vez la tabla de https://contenidosweb.prefecturanaval.gob.ar/alturas/ (respetando su robots.txt). Si para Barranqueras, Corrientes, Formosa, Itá Ibaté, Ituzaingó, Posadas, Bermejo o Pilcomayo trae una altura de un día más nuevo que la base (INA), la agrega, salvo que el salto respecto del último valor supere 0,15 + 0,35·días m (máximo 1 m). Si es del mismo día, solo compara y registra la diferencia. Guarda además Paso de la Patria, Itatí, Empedrado, Bella Vista, Goya y Reconquista como puertos adicionales. Cada dato queda marcado con su fuente en la tabla `origen` de la base, y el detalle de la última lectura en `datos/pna_ultimo.json`.
+
+## 28. Cantidad de datos previos en los gráficos (13/12/2026)
+
+Los gráficos «Próximos 5 días», «Canal 16», «Altura en Barranqueras» (principal) y «Altura con los caudales de Yacyretá y del Paraguay» (con su gráfico de caudales) tienen arriba una botonera **Datos previos: 15 días · 1 mes · 3 meses · 6 meses · 1 año**. La elección de cada gráfico se recuerda en el navegador. En la app del celular la botonera está en «Próximos 5 días», «Canal 16» y el gráfico de la pestaña Hoy.
+
+- El servidor manda ahora **400 días** (`DIAS_API = 400`: un año más 35 días de arranque), y también el `data.json` de la app. La base tiene la serie completa del último año sin huecos en altura y caudales, así que todos los rangos quedan habilitados. Si la base tuviera menos días, los botones que no alcanzan se desactivan.
+- El simulador independiente (`simulador/simulador_barranqueras.html`) trae embebidos esos 400 días, actualizados al 13/12/2026.
+- Con más de 60 días previos (gráficos principal y Yacyretá + Paraguay) o más de 7 días (5 días y Canal 16), el pasado se comprime a la izquierda y el pronóstico conserva su ancho, para que siga legible. Las fechas del eje se espacian solas: cada 7 días hasta 2 meses, cada 14 días hasta 3 meses, cada 30 días hasta 6 meses y cada 61 días para 1 año.
+- El gráfico del Canal 16 muestra ahora también el nivel observado de los días previos (altura de Barranqueras menos el desnivel, en cota MOP).
