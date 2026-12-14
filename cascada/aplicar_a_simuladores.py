@@ -39,7 +39,7 @@ function simulate(s){
   for(let t=0;t<T;t++){Qt[t]=O3[t]+n1.mu*QP[t]+n1.q0; H[t]=hq5(Qt[t],QP[t]);}
   const corr = D.H[t0]-H[t0];
   const Hs=[], lo=[], hi=[];
-  for(let k=1;k<=HZ;k++){const h=H[t0+k]+corr, j=Math.min(k,14)-1; Hs.push(h); lo.push(h+M5.BP05[j]); hi.push(h+M5.BP95[j]);}
+  for(let k=1;k<=HZ;k++){const h=H[t0+k]+corr, j=Math.min(k,M5.BP05.length)-1; Hs.push(h); lo.push(h+M5.BP05[j]); hi.push(h+M5.BP95[j]);}
   const eqQt = s.it + n2.lam*s.ig + n2.q + YOFF + n1.mu*s.py + n1.q0;
   const Heq = hq5(eqQt, s.py)+corr;
   return {Hs,lo,hi,corr,eqQt,Heq,QtMax:Math.max(...Qt.slice(t0)),QY:QY.slice(t0+1)};

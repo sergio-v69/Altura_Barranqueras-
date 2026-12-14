@@ -454,3 +454,13 @@ Los gráficos que dependen de valores que se pueden cambiar tienen, junto a «Co
 - Gráfico principal (simulador de Itaipú, Iguazú y Paraguay) y, en la app, «Altura simulada»: escenario «Sin cambios».
 - «Altura con Yacyretá y Paraguay» y su gráfico de caudales: «Sin cambios» de Yacyretá y Paraguay (caudales de hoy, 3 días para cambiar, sostenido, sin copiar el Paraguay).
 - Canal 16: desnivel puerto − canal en 0,50 m.
+
+## 31. Revisión de las curvas proyectadas (14/12/2026)
+
+Se recalcularon todos los métodos con los datos al 13/12 (6,11 m) y se buscaron quiebres (cambios bruscos de pendiente de un día al otro):
+
+- **Líneas centrales** (M5 general y El Niño, M1, mediana Montecarlo, Yacyretá + Paraguay, 5 días): suaves; la pendiente cambia menos de 2 cm/día entre días consecutivos. El cálculo en Python del servidor y en los simuladores da los mismos valores.
+- **Bandas P5–P95 de M5** (corregido): se calculaban solo hasta 14 días y desde el día 15 quedaban congeladas, lo que hacía un quiebre en las curvas de máximo y mínimo probable; además los percentiles empíricos tenían escalones (días 4–6 y 8–10). Ahora `cascada/bandas_30_dias.py` recalcula el error del pronóstico operativo a 1–30 días con el mismo procedimiento de validación (general: 2019–2026; El Niño: dejando cada episodio afuera) y lo suaviza con un polinomio cúbico en escala log-log (desvío máximo respecto del percentil empírico: 0,12–0,20 m). Los días 1–14 reproducen los valores anteriores dentro de ese margen.
+- **Cambios de caudal de los escenarios** (corregido): la transición era una rampa lineal, que al terminar producía un quiebre en la altura (por ejemplo, «Itaipú en alerta» quedaba plana y subía de golpe). Ahora es una transición en S de la misma duración.
+- **Escala vertical**: el gráfico principal y el de Yacyretá + Paraguay ya no fuerzan el eje hasta aguas bajas (1,93 m) cuando la altura está lejos; la línea de aguas bajas aparece solo si entra en el rango.
+- Sin cambios: el abanico Montecarlo se abre de golpe el día 1 (P95 +0,27 m) porque su ruido diario está calibrado sobre la simulación; el ML tiene ondulaciones de ±5 cm entre días porque cada horizonte es un modelo distinto; el INA son puntos semanales.

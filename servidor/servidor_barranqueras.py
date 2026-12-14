@@ -1023,7 +1023,7 @@ def _sim_m5_constante(P, D, cur, HZ=30):
     corr = D["H"][t0] - H[t0]
     Hs, lo, hi = [], [], []
     for k in range(1, HZ + 1):
-        h, j = H[t0 + k] + corr, min(k, 14) - 1
+        h, j = H[t0 + k] + corr, min(k, len(P["BP05"])) - 1
         Hs.append(h); lo.append(h + P["BP05"][j]); hi.append(h + P["BP95"][j])
     eq = cur["it"] + n2["lam"] * cur["ig"] + n2["q"] + yoff + n1["mu"] * cur["py"] + n1["q0"]
     return {"Hs": Hs, "lo": lo, "hi": hi, "corr": corr, "eqQt": eq, "Heq": hq(eq, cur["py"]) + corr, "yoff": yoff}
