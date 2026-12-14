@@ -411,8 +411,8 @@ const dlabel=s=>{const [y,m,d]=s.split('-');return d+'/'+m};
 const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
 
 // ---------- rango de datos previos de los gráficos (15 días a 1 año)
-const RNG_OPC=[[15,'15 días'],[30,'1 mes'],[90,'3 meses'],[182,'6 meses'],[365,'1 año']];
-const RNG={main:30,yp:30,c5:15,canal:15};
+const RNG_OPC=[[15,'15 días'],[30,'1 mes'],[60,'2 meses'],[90,'3 meses'],[182,'6 meses'],[365,'1 año']];
+const RNG={main:30,yp:30,c5:15,canal:15,sim:30,q:60};
 try{for(const k in RNG){const v=parseInt(localStorage.getItem('rng_'+k));if(RNG_OPC.some(o=>o[0]===v))RNG[k]=v}}catch(e){}
 const rngPast=k=>Math.max(2,Math.min(RNG[k],D.fechas.length-1));
 const rngTick=p=>p<=15?3:p<=31?7:p<=91?14:p<=183?30:61;
@@ -422,14 +422,14 @@ function ejeMixto(nP,nF,x0,x1,chico){const w=x1-x0;if(nP<=(chico?5:7)){const n=n
 function rngUI(){document.querySelectorAll('.rng').forEach(div=>{const k=div.dataset.k;if(!div.dataset.ok){div.dataset.ok=1;
     div.innerHTML='<span>Datos previos:</span>'+RNG_OPC.map(([v,t])=>`<button type="button" data-v="${v}">${t}</button>`).join('');
     div.querySelectorAll('button').forEach(b=>b.onclick=()=>{RNG[k]=+b.dataset.v;try{localStorage.setItem('rng_'+k,b.dataset.v)}catch(e){};rngUI();
-      if(typeof draw==='function')draw();else if(typeof renderHoy==='function')renderHoy()})}
+      if(typeof render==='function')render();else if(typeof draw==='function')draw()})}
   div.querySelectorAll('button').forEach(b=>{const v=+b.dataset.v;b.classList.toggle('on',v===RNG[k]);b.disabled=v>D.fechas.length-1;b.title=b.disabled?'No hay tantos días en la base':''})})}
 
 // eje de índices (0..nT-1, hoy = past-1): con más de 60 días previos el pasado se comprime en el 65 % del ancho
 function ejeIdx(past,nT,x0,x1){if(past<=60){const X=i=>x0+(x1-x0)*i/(nT-1);X.inv=x=>Math.round((x-x0)/(x1-x0)*(nT-1));return X}
   const xh=x0+(x1-x0)*0.65, X=i=>i<=past-1?x0+(xh-x0)*i/(past-1):xh+(x1-xh)*(i-past+1)/(nT-past);
   X.inv=x=>x<=xh?Math.round((x-x0)/(xh-x0)*(past-1)):past-1+Math.round((x-xh)/(x1-xh)*(nT-past));return X}
-function ejeTicks(past,nT){const sp=past<=60?7:rngTick(past),t=[];for(let i=past-1;i>=0;i-=sp)t.unshift(i);for(let i=past-1+7;i<nT-1;i+=7)t.push(i);return t}
+function ejeTicks(past,nT,X,gap=46){const sp=past<=60?7:rngTick(past),a=[past-1],b=[];let u=past-1;for(let i=past-1-sp;i>=0;i-=sp)if(!X||X(u)-X(i)>=gap){a.unshift(i);u=i}u=past-1;for(let i=past-1+7;i<nT-1;i+=7)if(!X||X(i)-X(u)>=gap){b.push(i);u=i}return a.concat(b)}
 const RD=(s,k)=>[s['r'+k]??s.ramp??3, s['d'+k]??s.dur??30];
 function expand(v){const o={...v};['It','Ig','Py'].forEach(k=>{if(o['r'+k]==null)o['r'+k]=v.ramp??3;if(o['d'+k]==null)o['d'+k]=v.dur??30});delete o.ramp;delete o.dur;return o}
 function serie(target, base, ramp, dur){
@@ -732,7 +732,7 @@ function draw(){
   el('text',{x:X(past-1)+4,y:mt+10,'font-size':10.5,fill:css('--ink2')},svg,'hoy '+dlabel(D.fechas[t0]));
   {const xs=X(past-1+6); el('rect',{x:xs,y:mt,width:W-mr-xs,height:Hh-mt-mb,fill:css('--ink2'),'fill-opacity':.05},svg); el('line',{x1:xs,x2:xs,y1:mt,y2:Hh-mb,stroke:css('--ink2'),'stroke-dasharray':'1 3'},svg); el('text',{x:xs+4,y:mt+24,'font-size':10,fill:css('--ink2')},svg,'escenario →');}
   // ejes x
-  for(const i of ejeTicks(past,nT)){const f=i<past?obsF[i]:futF[i-past]; el('text',{x:X(i),y:Hh-mb+18,'text-anchor':'middle','font-size':10.5,fill:css('--ink2')},svg,dlabel(f));el('line',{x1:X(i),x2:X(i),y1:Hh-mb,y2:Hh-mb+4,stroke:css('--ink2')},svg)}
+  for(const i of ejeTicks(past,nT,X)){const f=i<past?obsF[i]:futF[i-past]; el('text',{x:X(i),y:Hh-mb+18,'text-anchor':'middle','font-size':10.5,fill:css('--ink2')},svg,dlabel(f));el('line',{x1:X(i),x2:X(i),y1:Hh-mb,y2:Hh-mb+4,stroke:css('--ink2')},svg)}
   el('line',{x1:ml,x2:W-mr,y1:Hh-mb,y2:Hh-mb,stroke:css('--ink2')},svg);
   // banda ML (1–7 días)
   if(showMl&&showBand){let d='M'+X(past-1)+','+Y(obsH[past-1]);const ks=ML.map(p=>futF.indexOf(p.f));ML.forEach((p,i)=>{if(ks[i]>=0)d+=' L'+X(past+ks[i])+','+Y(p.hi)});for(let i=ML.length-1;i>=0;i--){if(ks[i]>=0)d+=' L'+X(past+ks[i])+','+Y(ML[i].lo)}d+='Z';el('path',{d,fill:css('--ml'),'fill-opacity':.12,stroke:'none'},svg)}
@@ -880,7 +880,7 @@ function drawYP(){
   [[LV.alert,'alerta 6,00 · MOP 47,59','--warn'],[LV.evac,'evacuación 6,50 · MOP 48,09','--crit'],[LV.low,'aguas bajas 1,93 · MOP 43,52','--low']].forEach(([v,t,c])=>{if(v>ymin&&v<ymax){el('line',{x1:ml,x2:W-mr,y1:Y(v),y2:Y(v),stroke:css(c),'stroke-width':1.2,'stroke-dasharray':'5 4'},svg);el('text',{x:ml+6,y:Y(v)-4,'font-size':10.5,fill:css(c)},svg,t)}});
   el('line',{x1:X(past-1),x2:X(past-1),y1:mt,y2:Hh-mb,stroke:css('--ink2')},svg); el('text',{x:X(past-1)+4,y:mt+10,'font-size':10.5,fill:css('--ink2')},svg,'hoy '+dlabel(D.fechas[t0]));
   {const xs=X(past-1+6); el('rect',{x:xs,y:mt,width:W-mr-xs,height:Hh-mt-mb,fill:css('--ink2'),'fill-opacity':.05},svg); el('line',{x1:xs,x2:xs,y1:mt,y2:Hh-mb,stroke:css('--ink2'),'stroke-dasharray':'1 3'},svg); el('text',{x:xs+4,y:mt+24,'font-size':10,fill:css('--ink2')},svg,'escenario →');}
-  for(const i of ejeTicks(past,nT)){el('text',{x:X(i),y:Hh-mb+18,'text-anchor':'middle','font-size':10.5,fill:css('--ink2')},svg,dlabel(fd(i)))}
+  for(const i of ejeTicks(past,nT,X)){el('text',{x:X(i),y:Hh-mb+18,'text-anchor':'middle','font-size':10.5,fill:css('--ink2')},svg,dlabel(fd(i)))}
   el('line',{x1:ml,x2:W-mr,y1:Hh-mb,y2:Hh-mb,stroke:css('--ink2')},svg);
   const h0=obsH[past-1], path=a=>{let d='M'+X(past-1)+','+Y(h0);a.forEach((v,k)=>d+=' L'+X(past+k)+','+Y(v));return d};
   {let d=path(r.hi);for(let k=HZ-1;k>=0;k--)d+=' L'+X(past+k)+','+Y(r.lo[k]);el('path',{d:d+'Z',fill:css('--yband'),stroke:'none'},svg)}
@@ -928,7 +928,7 @@ function drawYP(){
   el('text',{x:ml+2,y:Hq-mbq-5,'font-size':10,fill:css('--ink2')},q,log?'escala logarítmica':'escala lineal');
   el('line',{x1:X(past-1),x2:X(past-1),y1:mtq,y2:Hq-mbq,stroke:css('--ink2')},q);
   {const xs=X(past-1+6); el('rect',{x:xs,y:mtq,width:W-mr-xs,height:Hq-mtq-mbq,fill:css('--ink2'),'fill-opacity':.05},q)}
-  for(const i of ejeTicks(past,nT)) el('text',{x:X(i),y:Hq-mbq+16,'text-anchor':'middle','font-size':10,fill:css('--ink2')},q,dlabel(fd(i)));
+  for(const i of ejeTicks(past,nT,X)) el('text',{x:X(i),y:Hq-mbq+16,'text-anchor':'middle','font-size':10,fill:css('--ink2')},q,dlabel(fd(i)));
   vis.forEach(s=>{let dO='',dF='';s.v.forEach((v,i)=>{if(v==null||v<=0){if(i<past)dO+='';return}const p=X(i)+','+Yq(v);if(i<past)dO+=(dO&&s.v[i-1]!=null?' L':' M')+p;if(s.f&&i>=past-1)dF+=(dF?' L':'M')+p});
     el('path',{d:dO.trim(),fill:'none',stroke:css(s.c),'stroke-width':s.w,'stroke-dasharray':s.d||'','stroke-linejoin':'round'},q);
     if(dF)el('path',{d:dF,fill:'none',stroke:css(s.c),'stroke-width':s.w,'stroke-dasharray':'5 3'},q)});

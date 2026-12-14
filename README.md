@@ -424,9 +424,16 @@ En el paso 3/7 de cada actualización se lee una vez la tabla de https://conteni
 
 ## 28. Cantidad de datos previos en los gráficos (13/12/2026)
 
-Los gráficos «Próximos 5 días», «Canal 16», «Altura en Barranqueras» (principal) y «Altura con los caudales de Yacyretá y del Paraguay» (con su gráfico de caudales) tienen arriba una botonera **Datos previos: 15 días · 1 mes · 3 meses · 6 meses · 1 año**. La elección de cada gráfico se recuerda en el navegador. En la app del celular la botonera está en «Próximos 5 días», «Canal 16» y el gráfico de la pestaña Hoy.
+Los gráficos «Próximos 5 días», «Canal 16», «Altura en Barranqueras» (principal) y «Altura con los caudales de Yacyretá y del Paraguay» (con su gráfico de caudales) tienen arriba una botonera **Datos previos: 15 días · 1 mes · 2 meses · 3 meses · 6 meses · 1 año**. La elección de cada gráfico se recuerda en el navegador. En la app del celular la botonera está en «Próximos 5 días», «Canal 16», el gráfico de la pestaña Hoy y los tres gráficos de la pestaña Simular.
 
 - El servidor manda ahora **400 días** (`DIAS_API = 400`: un año más 35 días de arranque), y también el `data.json` de la app. La base tiene la serie completa del último año sin huecos en altura y caudales, así que todos los rangos quedan habilitados. Si la base tuviera menos días, los botones que no alcanzan se desactivan.
 - El simulador independiente (`simulador/simulador_barranqueras.html`) trae embebidos esos 400 días, actualizados al 13/12/2026.
 - Con más de 60 días previos (gráficos principal y Yacyretá + Paraguay) o más de 7 días (5 días y Canal 16), el pasado se comprime a la izquierda y el pronóstico conserva su ancho, para que siga legible. Las fechas del eje se espacian solas: cada 7 días hasta 2 meses, cada 14 días hasta 3 meses, cada 30 días hasta 6 meses y cada 61 días para 1 año.
 - El gráfico del Canal 16 muestra ahora también el nivel observado de los días previos (altura de Barranqueras menos el desnivel, en cota MOP).
+
+### App del celular: simulador de Yacyretá + Paraguay y caudales de los ríos
+
+La pestaña **Simular** de la app suma, debajo del simulador de Itaipú:
+
+- **Altura con Yacyretá y Paraguay**: las mismas barras, escenarios y ecuación (nivel 1 de M5) que el simulador de escritorio; el código se copia de `servidor/index.html` al armar la app (`construir_app.py`, marcador `/*@@YP@@*/`). Muestra pico, altura a 5 días, equilibrio y los días que tarda en llegar a Barranqueras un cambio en Yacyretá.
+- **Caudales de los ríos**: Yacyretá, Paraguay, Itaipú e Iguazú observados en los días previos elegidos (15 días a 1 año), y en línea punteada el escenario de Yacyretá y Paraguay.

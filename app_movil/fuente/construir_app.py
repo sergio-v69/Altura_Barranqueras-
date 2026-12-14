@@ -19,12 +19,13 @@ const = "\n".join([
 ])
 i = SIM.index("// ---------- rango de datos previos"); j = SIM.index("const S=expand(")
 motor = SIM[i:j].strip()
+yp = SIM[SIM.index("const SY="):SIM.index("const YQ=")].strip()
 
 def construir(salida, data_json):
     salida = Path(salida); salida.mkdir(parents=True, exist_ok=True)
     data = Path(data_json).read_text(encoding="utf-8")
     html = (AQUI / "app_plantilla.html").read_text(encoding="utf-8")
-    html = html.replace("/*@@CONST@@*/", const).replace("/*@@MOTOR@@*/", motor).replace("/*@@DATA0@@*/", data)
+    html = html.replace("/*@@CONST@@*/", const).replace("/*@@MOTOR@@*/", motor).replace("/*@@DATA0@@*/", data).replace("/*@@YP@@*/", yp)
     assert "@@" not in html
     (salida / "index.html").write_text(html, encoding="utf-8")
     (salida / "manifest.webmanifest").write_text(json.dumps({

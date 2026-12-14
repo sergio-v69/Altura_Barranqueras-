@@ -17,7 +17,7 @@
   --bg:#f2f4f1; --panel:#ffffff; --ink:#14211e; --ink2:#55605c; --line:#d9ded9; --grid:#e6e9e5;
   --accent:#16507a; --itaipu:#2a78d6; --iguazu:#eb6834; --paraguay:#1baf7a;
   --warn:#c98500; --crit:#d23c3b; --low:#7a8b86; --ok:#1d7a4e;
-  --band:rgba(42,120,214,.16); --sim:#16507a; --base:#9aa6a2; --m1:#4a3aa7; --mc:#b8336a; --mcband:rgba(184,51,106,.13); --ml:#0a7f3f; --mlband:rgba(10,127,63,.14); --ina:#eb6834;
+  --band:rgba(42,120,214,.16); --sim:#16507a; --base:#9aa6a2; --m1:#4a3aa7; --mc:#b8336a; --mcband:rgba(184,51,106,.13); --ml:#0a7f3f; --mlband:rgba(10,127,63,.14); --ina:#eb6834; --yac:#4a3aa7; --yband:rgba(74,58,167,.14);
   --f-body:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
   --f-mono:ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace;
   --tab-h:62px;
@@ -26,12 +26,12 @@
   --bg:#111816; --panel:#18211e; --ink:#e8eeeb; --ink2:#a5b1ac; --line:#2c3833; --grid:#24302b;
   --accent:#7cb6e6; --itaipu:#3987e5; --iguazu:#d95926; --paraguay:#199e70;
   --warn:#e0a128; --crit:#e66767; --low:#8fa09a; --ok:#4cc38a;
-  --band:rgba(57,135,229,.22); --sim:#7cb6e6; --base:#5d6b66; --m1:#9085e9; --mc:#e87ba4; --mcband:rgba(232,123,164,.17); --ml:#3fbf6f; --mlband:rgba(63,191,111,.18); --ina:#f08a4b; color-scheme:dark}}
+  --band:rgba(57,135,229,.22); --sim:#7cb6e6; --base:#5d6b66; --m1:#9085e9; --mc:#e87ba4; --mcband:rgba(232,123,164,.17); --ml:#3fbf6f; --mlband:rgba(63,191,111,.18); --ina:#f08a4b; --yac:#9085e9; --yband:rgba(144,133,233,.2); color-scheme:dark}}
 :root[data-theme="dark"]{
   --bg:#111816; --panel:#18211e; --ink:#e8eeeb; --ink2:#a5b1ac; --line:#2c3833; --grid:#24302b;
   --accent:#7cb6e6; --itaipu:#3987e5; --iguazu:#d95926; --paraguay:#199e70;
   --warn:#e0a128; --crit:#e66767; --low:#8fa09a; --ok:#4cc38a;
-  --band:rgba(57,135,229,.22); --sim:#7cb6e6; --base:#5d6b66; --m1:#9085e9; --mc:#e87ba4; --mcband:rgba(232,123,164,.17); --ml:#3fbf6f; --mlband:rgba(63,191,111,.18); --ina:#f08a4b; color-scheme:dark}
+  --band:rgba(57,135,229,.22); --sim:#7cb6e6; --base:#5d6b66; --m1:#9085e9; --mc:#e87ba4; --mcband:rgba(232,123,164,.17); --ml:#3fbf6f; --mlband:rgba(63,191,111,.18); --ina:#f08a4b; --yac:#9085e9; --yband:rgba(144,133,233,.2); color-scheme:dark}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.4}
 body{padding-bottom:calc(var(--tab-h) + env(safe-area-inset-bottom))}
@@ -89,7 +89,12 @@ table.dias td small{display:block;color:var(--ink2);font-size:11px}
 .sw{width:12px;height:12px;border-radius:3px;display:inline-block}
 .src input[type=number]{width:96px;font:inherit;font-family:var(--f-mono);font-size:16px;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);text-align:right}
 input[type=range]{width:100%;height:34px;accent-color:var(--accent);margin:4px 0 0}
-input[type=range].it{accent-color:var(--itaipu)} input[type=range].ig{accent-color:var(--iguazu)} input[type=range].py{accent-color:var(--paraguay)}
+input[type=range].it{accent-color:var(--itaipu)} input[type=range].ig{accent-color:var(--iguazu)} input[type=range].py{accent-color:var(--paraguay)} input[type=range].yy{accent-color:var(--yac)}
+#presetsYP{display:flex;gap:8px;overflow-x:auto;padding:2px 0 6px;scrollbar-width:none}
+#presetsYP button{flex:none;appearance:none;border:1px solid var(--line);background:var(--panel);color:var(--ink);font:inherit;font-size:14px;padding:9px 13px;border-radius:999px;cursor:pointer;min-height:40px}
+#presetsYP button.on{background:var(--yac);border-color:var(--yac);color:var(--panel)}
+.leg{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;color:var(--ink2);margin-top:4px}.leg i{display:inline-block;width:16px;border-top:3px solid;vertical-align:middle;margin-right:4px}
+.chk{display:flex;align-items:center;gap:8px;font-size:13.5px;margin-top:8px}.chk input{width:18px;height:18px;accent-color:var(--yac)}
 .meta{display:flex;justify-content:space-between;font-size:12px;color:var(--ink2)}
 .td{display:grid;grid-template-columns:1fr 1fr;gap:0 14px;margin-top:4px}
 .td label{display:flex;flex-direction:column;font-size:12.5px;color:var(--ink2)}
@@ -238,6 +243,7 @@ nav.tabs button[aria-selected="true"]{color:var(--accent);font-weight:700}
     </div>
     <div class="card">
       <h2>Altura simulada · 30 días</h2>
+      <div class="rng" data-k="sim" role="group" aria-label="Cantidad de datos previos"></div>
       <svg class="ch" id="chSim" viewBox="0 0 360 240" role="img" aria-label="Altura simulada para el escenario"></svg>
       <div class="tip" id="tipSim"></div>
       <div class="tog" role="group" aria-label="Métodos visibles">
@@ -256,6 +262,50 @@ nav.tabs button[aria-selected="true"]{color:var(--accent);font-weight:700}
     <div id="sWarn"></div>
     <div class="card" id="ctl">
       <h2>Caudales futuros</h2>
+    </div>
+    <div class="card">
+      <h2>Altura con Yacyretá y Paraguay · 30 días</h2>
+      <p class="meta" style="display:block;margin:-2px 0 8px">Cálculo directo con el caudal que sale de Yacyretá y el del Paraguay en Pto. Pilcomayo. Sirve para probar los caudales que anuncia la EBY o el informe del INA.</p>
+      <div class="rng" data-k="yp" role="group" aria-label="Cantidad de datos previos"></div>
+      <svg class="ch" id="chYP" viewBox="0 0 360 240" role="img" aria-label="Altura calculada con Yacyretá y Paraguay"></svg>
+      <div class="tip" id="tipYP"></div>
+      <div class="leg"><span><i style="border-color:var(--ink)"></i>Observada</span><span><i style="border-color:var(--yac)"></i>Yacyretá + Paraguay</span><span><i style="border-color:var(--sim);border-top-style:dashed"></i>M5 (gráfico de arriba)</span></div>
+    </div>
+    <div class="kpis">
+      <div class="kpi"><span class="k">Pico en 30 días</span><span class="v num" id="yPico">–</span><span class="d" id="yPicoD"></span></div>
+      <div class="kpi"><span class="k">A 5 días</span><span class="v num" id="y5">–</span><span class="d" id="y5D"></span></div>
+      <div class="kpi"><span class="k">Equilibrio</span><span class="v num" id="yEq">–</span><span class="d" id="yEqD"></span></div>
+      <div class="kpi"><span class="k">Llega a Barranqueras</span><span class="v num" id="yVj">–</span><span class="d">días después del cambio en Yacyretá (50 % · 95 %)</span></div>
+    </div>
+    <div class="card">
+      <h2>Caudales de Yacyretá y Paraguay</h2>
+      <div class="src">
+        <div class="row"><label class="nm" for="rYY"><span class="sw" style="background:var(--yac)"></span>Yacyretá (efluente)</label>
+          <input id="nYY" type="number" inputmode="numeric" min="5000" max="95000" step="100" aria-label="Yacyretá (efluente) en m³/s"></div>
+        <input id="rYY" class="yy" type="range" min="5000" max="95000" step="100" aria-label="Yacyretá (efluente)">
+        <div class="meta"><span id="oYY"></span><span>alerta 25.000 · evac. 30.000</span></div>
+        <div class="td"><label><span class="lb">Tarda en cambiar <b id="vRYY"></b></span><input id="rRYY" class="yy" type="range" min="1" max="10" step="1" aria-label="Yacyretá: días que tarda en cambiar"></label>
+        <label><span class="lb">Se mantiene <b id="vDYY"></b></span><input id="rDYY" class="yy" type="range" min="1" max="30" step="1" aria-label="Yacyretá: días que se mantiene el caudal"></label></div>
+      </div>
+      <div class="src">
+        <div class="row"><label class="nm" for="rYP"><span class="sw" style="background:var(--paraguay)"></span>Paraguay (Pto. Pilcomayo)</label>
+          <input id="nYP" type="number" inputmode="numeric" min="500" max="16000" step="50" aria-label="Paraguay (Pto. Pilcomayo) en m³/s"></div>
+        <input id="rYP" class="py" type="range" min="500" max="16000" step="50" aria-label="Paraguay (Pto. Pilcomayo)">
+        <div class="meta"><span id="oYP"></span><span>máx. 12.579 (1983)</span></div>
+        <div class="td"><label><span class="lb">Tarda en cambiar <b id="vRYP"></b></span><input id="rRYP" class="py" type="range" min="1" max="10" step="1" aria-label="Paraguay: días que tarda en cambiar"></label>
+        <label><span class="lb">Se mantiene <b id="vDYP"></b></span><input id="rDYP" class="py" type="range" min="1" max="30" step="1" aria-label="Paraguay: días que se mantiene el caudal"></label></div>
+      </div>
+      <h2 style="margin-top:12px">Escenarios</h2>
+      <div id="presetsYP"></div>
+      <label class="chk"><input type="checkbox" id="ypLink"> Copiar el Paraguay del simulador de Itaipú</label>
+      <div id="yWarn"></div>
+    </div>
+    <div class="card">
+      <h2>Caudales de los ríos (m³/s)</h2>
+      <div class="rng" data-k="q" role="group" aria-label="Cantidad de datos previos"></div>
+      <svg class="ch" id="chQ" viewBox="0 0 360 230" role="img" aria-label="Caudales observados y del escenario"></svg>
+      <div class="tip" id="tipQ"></div>
+      <div class="leg"><span><i style="border-color:var(--yac)"></i>Yacyretá</span><span><i style="border-color:var(--paraguay)"></i>Paraguay</span><span><i style="border-color:var(--itaipu)"></i>Itaipú</span><span><i style="border-color:var(--iguazu)"></i>Iguazú</span><span>línea punteada: escenario</span></div>
     </div>
   </section>
 
@@ -321,8 +371,8 @@ const HZ = 30;
 let D, N, t0, cur, ML = [], INA = [], META = {};
 /* ===================== motor de cálculo (idéntico al simulador de escritorio) ===================== */
 // ---------- rango de datos previos de los gráficos (15 días a 1 año)
-const RNG_OPC=[[15,'15 días'],[30,'1 mes'],[90,'3 meses'],[182,'6 meses'],[365,'1 año']];
-const RNG={main:30,yp:30,c5:15,canal:15};
+const RNG_OPC=[[15,'15 días'],[30,'1 mes'],[60,'2 meses'],[90,'3 meses'],[182,'6 meses'],[365,'1 año']];
+const RNG={main:30,yp:30,c5:15,canal:15,sim:30,q:60};
 try{for(const k in RNG){const v=parseInt(localStorage.getItem('rng_'+k));if(RNG_OPC.some(o=>o[0]===v))RNG[k]=v}}catch(e){}
 const rngPast=k=>Math.max(2,Math.min(RNG[k],D.fechas.length-1));
 const rngTick=p=>p<=15?3:p<=31?7:p<=91?14:p<=183?30:61;
@@ -332,14 +382,14 @@ function ejeMixto(nP,nF,x0,x1,chico){const w=x1-x0;if(nP<=(chico?5:7)){const n=n
 function rngUI(){document.querySelectorAll('.rng').forEach(div=>{const k=div.dataset.k;if(!div.dataset.ok){div.dataset.ok=1;
     div.innerHTML='<span>Datos previos:</span>'+RNG_OPC.map(([v,t])=>`<button type="button" data-v="${v}">${t}</button>`).join('');
     div.querySelectorAll('button').forEach(b=>b.onclick=()=>{RNG[k]=+b.dataset.v;try{localStorage.setItem('rng_'+k,b.dataset.v)}catch(e){};rngUI();
-      if(typeof draw==='function')draw();else if(typeof renderHoy==='function')renderHoy()})}
+      if(typeof render==='function')render();else if(typeof draw==='function')draw()})}
   div.querySelectorAll('button').forEach(b=>{const v=+b.dataset.v;b.classList.toggle('on',v===RNG[k]);b.disabled=v>D.fechas.length-1;b.title=b.disabled?'No hay tantos días en la base':''})})}
 
 // eje de índices (0..nT-1, hoy = past-1): con más de 60 días previos el pasado se comprime en el 65 % del ancho
 function ejeIdx(past,nT,x0,x1){if(past<=60){const X=i=>x0+(x1-x0)*i/(nT-1);X.inv=x=>Math.round((x-x0)/(x1-x0)*(nT-1));return X}
   const xh=x0+(x1-x0)*0.65, X=i=>i<=past-1?x0+(xh-x0)*i/(past-1):xh+(x1-xh)*(i-past+1)/(nT-past);
   X.inv=x=>x<=xh?Math.round((x-x0)/(xh-x0)*(past-1)):past-1+Math.round((x-xh)/(x1-xh)*(nT-past));return X}
-function ejeTicks(past,nT){const sp=past<=60?7:rngTick(past),t=[];for(let i=past-1;i>=0;i-=sp)t.unshift(i);for(let i=past-1+7;i<nT-1;i+=7)t.push(i);return t}
+function ejeTicks(past,nT,X,gap=46){const sp=past<=60?7:rngTick(past),a=[past-1],b=[];let u=past-1;for(let i=past-1-sp;i>=0;i-=sp)if(!X||X(u)-X(i)>=gap){a.unshift(i);u=i}u=past-1;for(let i=past-1+7;i<nT-1;i+=7)if(!X||X(i)-X(u)>=gap){b.push(i);u=i}return a.concat(b)}
 const RD=(s,k)=>[s['r'+k]??s.ramp??3, s['d'+k]??s.dur??30];
 function expand(v){const o={...v};['It','Ig','Py'].forEach(k=>{if(o['r'+k]==null)o['r'+k]=v.ramp??3;if(o['d'+k]==null)o['d'+k]=v.dur??30});delete o.ramp;delete o.dur;return o}
 function serie(target, base, ramp, dur){
@@ -668,7 +718,7 @@ function grafico(svg, tipEl, o){
   const step=(y1-y0)>6?2:1;
   for(let v=y0;v<=y1;v+=step){el('line',{x1:ml,x2:W-mr,y1:Y(v),y2:Y(v),stroke:css('--grid')},svg);el('text',{x:ml-5,y:Y(v)+4,'text-anchor':'end','font-size':10,fill:css('--ink2')},svg,v)}
   if(LV.alert>y0&&LV.alert<y1){el('line',{x1:ml,x2:W-mr,y1:Y(LV.alert),y2:Y(LV.alert),stroke:css('--warn'),'stroke-width':1.2,'stroke-dasharray':'5 4'},svg);el('text',{x:ml+4,y:Y(LV.alert)-4,'font-size':10,fill:css('--warn')},svg,'alerta 6,00')}
-  for(const i of ejeTicks(past,nT)){const f=i<past?obsF[i]:futF[i-past];el('text',{x:X(i),y:Hh-8,'text-anchor':'middle','font-size':10,fill:css('--ink2')},svg,dl(f))}
+  for(const i of ejeTicks(past,nT,X)){const f=i<past?obsF[i]:futF[i-past];el('text',{x:X(i),y:Hh-8,'text-anchor':'middle','font-size':10,fill:css('--ink2')},svg,dl(f))}
   const xh=X(past-1); el('line',{x1:xh,x2:xh,y1:mt,y2:Hh-mb,stroke:css('--ink2'),'stroke-dasharray':'2 3'},svg);
   el('text',{x:xh+3,y:mt+9,'font-size':10,fill:css('--ink2')},svg,'hoy');
   if(fut>6){const xs=X(past-1+6); el('rect',{x:xs,y:mt,width:W-mr-xs,height:Hh-mt-mb,fill:css('--ink2'),'fill-opacity':.06},svg); el('line',{x1:xs,x2:xs,y1:mt,y2:Hh-mb,stroke:css('--ink2'),'stroke-dasharray':'1 3'},svg); el('text',{x:W-mr-3,y:Hh-mb-5,'font-size':9.5,'text-anchor':'end',fill:css('--ink2')},svg,'escenario (>6 d)');}
@@ -693,6 +743,90 @@ function grafico(svg, tipEl, o){
     else{const k=i-past,f=futF[k],parts=[];(o.series||[]).forEach(s=>{if(s.v[k]!=null)parts.push(`${s.n} ${fmt(s.v[k])}`)});(o.puntos||[]).filter(p=>p.f===f).forEach(p=>parts.push(`${p.tipo==='ina'?'INA':'ML'} ${fmt(p.m)}`));tipEl.textContent=`${dname(f)} ${dl(f)} · `+parts.join(' · ')}};
   hit.addEventListener('pointerdown',leer);hit.addEventListener('pointermove',e=>{if(e.pressure>0||e.pointerType==='mouse')leer(e)});
   tipEl.textContent='Tocá el gráfico para ver los valores de cada día.';
+}
+
+
+const SY={yy:null,yp:null,rYY:3,dYY:30,rYP:3,dYP:30}; let ypKey=null, curYY=null, iyYY=-1;
+function ypInit(){
+  const QYo=D.QY||[]; iyYY=-1; for(let t=Math.min(t0,QYo.length-1);t>=0;t--) if(QYo[t]!=null){iyYY=t;break}
+  curYY=iyYY>=0?QYo[iyYY]:(D.QI[t0]+D.QG[t0]);
+  Object.assign(SY,{yy:curYY,yp:cur.py,rYY:3,dYY:30,rYP:3,dYP:30});
+  document.getElementById('oYY').textContent='hoy '+nf.format(Math.round(curYY))+(iyYY>=0&&iyYY<t0?' (al '+dlabel(D.fechas[iyYY])+')':'');
+  document.getElementById('oYP').textContent='hoy '+nf.format(Math.round(cur.py));
+  const PR=[['Sin cambios',{yy:curYY,yp:cur.py,rYY:3,dYY:30}],
+    ['Mín. probable INA 30/09 (14.900)',{yy:14900,rYY:4,dYY:30}],['Máx. probable INA 30/09 (25.500)',{yy:25500,rYY:6,dYY:30}],
+    ['Alerta EBY/INA (25.000)',{yy:25000,rYY:5,dYY:30}],['Evacuación EBY/INA (30.000)',{yy:30000,rYY:7,dYY:30}],
+    ['Pulso 22.000 por 7 días',{yy:22000,rYY:3,dYY:7}],['Paraguay en crecida (7.000)',{yp:7000,rYP:10,dYP:30}]];
+  const box=document.getElementById('presetsYP'); box.innerHTML='';
+  PR.forEach(([n,v],i)=>{const b=document.createElement('button');b.type='button';b.textContent=n;b.onclick=()=>{Object.assign(SY,v);ypSync();drawYP();[...box.children].forEach((c,j)=>c.classList.toggle('on',j===i))};box.appendChild(b)});
+  box.children[0].classList.add('on'); ypSync();
+}
+function ypSync(){[['YY','yy'],['YP','yp']].forEach(([id,k])=>{document.getElementById('r'+id).value=SY[k];document.getElementById('n'+id).value=Math.round(SY[k]);document.getElementById('rR'+id).value=SY['r'+id];document.getElementById('rD'+id).value=SY['d'+id]})}
+function ypOff(){[...document.getElementById('presetsYP').children].forEach(c=>c.classList.remove('on'))}
+[['YY','yy'],['YP','yp']].forEach(([id,k])=>{
+  const r=document.getElementById('r'+id), n=document.getElementById('n'+id);
+  r.addEventListener('input',()=>{SY[k]=+r.value;n.value=r.value;ypOff();drawYP()});
+  n.addEventListener('change',()=>{const v=Math.min(+n.max,Math.max(+n.min,+n.value||0));SY[k]=v;r.value=v;n.value=v;ypOff();drawYP()});
+  document.getElementById('rR'+id).addEventListener('input',e=>{SY['r'+id]=+e.target.value;ypOff();drawYP()});
+  document.getElementById('rD'+id).addEventListener('input',e=>{SY['d'+id]=+e.target.value;ypOff();drawYP()});
+});
+document.getElementById('ypLink').addEventListener('change',()=>drawYP());
+// tiempo de llegada a Barranqueras de un cambio en Yacyretá (escalón, retardo + embalse lineal)
+function ypViaje(n1,lag){const [a,b]=cf(n1.K);let o=0,ip=0,op=0,t50=null,t95=null;for(let t=1;t<=60;t++){const i=t>lag?1:0;op=o;o=a*i+a*ip+b*o;ip=i;const c=u=>t-1+(u-op)/(o-op);if(t50==null&&o>=.5)t50=c(.5);if(t95==null&&o>=.95){t95=c(.95);break}}return [t50,t95]}
+function simYP(s){
+  const n1=M5A.n1, lag=M5A.lags.Yacyreta, QYo=D.QY||[], QP=D.QP.slice(0,t0+1), QY=new Array(t0+1);
+  let last=QYo[0]??curYY; for(let t=0;t<=t0;t++){if(t<QYo.length&&QYo[t]!=null&&t<=iyYY)last=QYo[t];QY[t]=last}
+  const fy=serie(s.yy,curYY,s.rYY,s.dYY), fp=serie(s.yp,cur.py,s.rYP,s.dYP);
+  for(let t=iyYY+1;t<=t0;t++) QY[t]=curYY;
+  for(let k=0;k<HZ;k++){QY.push(fy[k]);QP.push(fp[k])}
+  const T=QY.length,[a3,b3]=cf(n1.K),I=t=>QY[Math.max(0,t-lag)],O=new Array(T),H=new Array(T),Qt=new Array(T);
+  O[0]=I(0); for(let t=1;t<T;t++) O[t]=a3*I(t)+a3*I(t-1)+b3*O[t-1];
+  for(let t=0;t<T;t++){Qt[t]=O[t]+n1.mu*QP[t]+n1.q0;H[t]=hq5(Qt[t],QP[t])}
+  const corr=D.H[t0]-H[t0], Hs=[],lo=[],hi=[];
+  for(let k=1;k<=HZ;k++){const h=H[t0+k]+corr,j=Math.min(k,14)-1;Hs.push(h);lo.push(h+M5A.BP05[j]);hi.push(h+M5A.BP95[j])}
+  const eqQt=s.yy+n1.mu*s.yp+n1.q0, Heq=hq5(eqQt,s.yp)+corr;
+  return {Hs,lo,hi,corr,Heq,eqQt,QtMax:Math.max(...Qt.slice(t0)),QY,QP};
+}
+function drawYP(){
+  const key=D.fechas[t0]+'|'+D.H[t0]; if(key!==ypKey){ypKey=key;ypInit()}
+  {const lk=$('ypLink').checked; if(lk){SY.yp=S.py;SY.rYP=S.rPy;SY.dYP=S.dPy;ypSync()} ['rYP','nYP','rRYP','rDYP'].forEach(i=>$(i).disabled=lk)}
+  ['YY','YP'].forEach(k=>{$('vR'+k).textContent=dias(SY['r'+k]);$('vD'+k).textContent=SY['d'+k]>=30?'sostenido':dias(SY['d'+k])});
+  const r=simYP(SY), m5=simulate(S), f=D.fechas[t0];
+  const [t50,t95]=ypViaje(M5A.n1,M5A.lags.Yacyreta), marcas=[];
+  if(Math.abs(SY.yy-curYY)>=Math.max(200,0.02*curYY)) marcas.push({d:SY.rYY/2+t50,c:'--yac',t:'Yacyretá 50 %'},{d:SY.rYY+t95,c:'--yac',t:'Yacyretá 95 %'});
+  grafico($('chYP'),$('tipYP'),{past:rngPast('yp'),fut:HZ,bandas:[{lo:r.lo,hi:r.hi,c:'--yband'}],
+    series:[{v:m5.Hs,c:'--sim',w:1.6,dash:'6 4',n:'M5'},{v:r.Hs,c:'--yac',w:2.6,n:'Yac+Py'}],marcas});
+  const pk=Math.max(...r.Hs),kp=r.Hs.indexOf(pk),[t]=estado(pk),ka=r.Hs.findIndex(v=>v>=LV.alert);
+  $('yPico').textContent=fmt(pk)+' m'; $('yPicoD').textContent=`${dl(addDays(f,kp+1))} · ${t.toLowerCase()}`+(ka<0?'':` · alerta el ${dl(addDays(f,ka+1))}`);
+  $('y5').textContent=fmt(r.Hs[4])+' m'; $('y5D').textContent=`${fmt(r.lo[4])} a ${fmt(r.hi[4])} m (90 %)`;
+  $('yEq').textContent=fmt(r.Heq)+' m'; $('yEqD').textContent=`caudal total ${nf.format(Math.round(r.eqQt))} m³/s`;
+  $('yVj').textContent=`${fmt(t50-1,1)} · ${fmt(t95-1,1)}`;
+  $('yWarn').innerHTML=(r.QtMax>M5.qtmax*1.02||r.eqQt>M5.qtmax*1.02)?`<div class="warnbox" style="margin-top:10px">El caudal total supera el máximo calibrado (${nf.format(Math.round(M5.qtmax))} m³/s): resultado extrapolado.</div>`:'';
+  graficoQ($('chQ'),$('tipQ'),rngPast('q'),r);
+}
+// caudales observados de los días previos y del escenario (Yacyretá y Paraguay del simulador de arriba)
+function graficoQ(svg,tipEl,past,r){
+  const W=360,Hh=+svg.getAttribute('viewBox').split(' ')[3],ml=34,mr=8,mt=10,mb=26,fut=HZ,nT=past+fut,i0=N-past;
+  const obsF=D.fechas.slice(i0), futF=[...Array(fut)].map((_,k)=>addDays(D.fechas[t0],k+1));
+  const S4=[{n:'Yacyretá',c:'--yac',o:(D.QY||[]).slice(i0),f:r.QY.slice(t0+1,t0+1+fut)},{n:'Paraguay',c:'--paraguay',o:D.QP.slice(i0),f:r.QP.slice(t0+1,t0+1+fut)},
+    {n:'Itaipú',c:'--itaipu',o:D.QI.slice(i0)},{n:'Iguazú',c:'--iguazu',o:D.QG.slice(i0)}];
+  const vals=S4.flatMap(s=>[...s.o,...(s.f||[])]).filter(v=>v!=null&&v>0), vmax=Math.max(...vals,1000);
+  const st=vmax>60000?20000:vmax>24000?10000:5000, y1=Math.ceil(vmax*1.05/st)*st;
+  const X=ejeIdx(past,nT,ml,W-mr), Y=v=>mt+(Hh-mt-mb)*(1-v/y1);
+  svg.innerHTML='';
+  for(let v=0;v<=y1;v+=st){el('line',{x1:ml,x2:W-mr,y1:Y(v),y2:Y(v),stroke:css('--grid')},svg);el('text',{x:ml-4,y:Y(v)+4,'text-anchor':'end','font-size':10,fill:css('--ink2')},svg,v?Math.round(v/1000)+'k':'0')}
+  for(const i of ejeTicks(past,nT,X)) el('text',{x:X(i),y:Hh-8,'text-anchor':'middle','font-size':10,fill:css('--ink2')},svg,dl(i<past?obsF[i]:futF[i-past]));
+  const xh=X(past-1); el('line',{x1:xh,x2:xh,y1:mt,y2:Hh-mb,stroke:css('--ink2'),'stroke-dasharray':'2 3'},svg); el('text',{x:xh+3,y:mt+9,'font-size':10,fill:css('--ink2')},svg,'hoy');
+  {const xs=X(past-1+6); el('rect',{x:xs,y:mt,width:W-mr-xs,height:Hh-mt-mb,fill:css('--ink2'),'fill-opacity':.06},svg)}
+  S4.forEach(s=>{let d='';s.o.forEach((v,i)=>{if(v==null||v<=0){d+='';return}d+=(d&&s.o[i-1]!=null?' L':' M')+X(i)+','+Y(v)});el('path',{d,fill:'none',stroke:css(s.c),'stroke-width':s.f?2.2:1.6,'stroke-linejoin':'round'},svg);
+    if(s.f){const v0=s.o[past-1];let df=v0!=null?'M'+xh+','+Y(v0):'';s.f.forEach((v,k)=>{df+=(df?' L':'M')+X(past+k)+','+Y(v)});el('path',{d:df,fill:'none',stroke:css(s.c),'stroke-width':2,'stroke-dasharray':'4 3'},svg)}});
+  const cur_=el('line',{y1:mt,y2:Hh-mb,stroke:css('--ink2'),visibility:'hidden'},svg), hit=el('rect',{x:ml,y:mt,width:W-ml-mr,height:Hh-mt-mb,fill:'transparent'},svg);
+  const leer=e=>{const pt=svg.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;const p=pt.matrixTransform(svg.getScreenCTM().inverse());
+    const i=Math.max(0,Math.min(nT-1,X.inv(p.x)));cur_.setAttribute('x1',X(i));cur_.setAttribute('x2',X(i));cur_.setAttribute('visibility','visible');
+    const fe=i<past?obsF[i]:futF[i-past], parts=S4.map(s=>{const v=i<past?s.o[i]:(s.f?s.f[i-past]:null);return v==null?null:`${s.n} ${nf.format(Math.round(v))}`}).filter(Boolean);
+    tipEl.textContent=`${dname(fe)} ${dl(fe)}${i<past?'':' (escenario)'} · ${parts.join(' · ')}`};
+  hit.addEventListener('pointerdown',leer);hit.addEventListener('pointermove',e=>{if(e.pressure>0||e.pointerType==='mouse')leer(e)});
+  tipEl.textContent='Tocá el gráfico para ver los caudales de cada día.';
 }
 
 /* ===================== vistas ===================== */
@@ -786,13 +920,14 @@ function renderSim(){
   const vj=VIAJE[M5A===M5N?'nino':'todos'];
   [['it','It','Itaipú','--itaipu',...vj.it],['ig','Ig','Iguazú','--iguazu',...vj.ig]].forEach(([q,k,nom,c,tm,t95])=>{if(Math.abs(S[q]-cur[q])<Math.max(200,0.02*cur[q]))return;
     const r=S['r'+k];marcas.push({d:r/2+tm,c,t:nom+' 50 %'},{d:r+t95,c,t:nom+' 95 %'})});
-  grafico($('chSim'),$('tipSim'),{past:20,fut:HZ,bandas:ban,series:ser,marcas});
+  grafico($('chSim'),$('tipSim'),{past:rngPast('sim'),fut:HZ,bandas:ban,series:ser,marcas});
   const pk=Math.max(...r.Hs),kp=r.Hs.indexOf(pk),[t]=estado(pk);
   $('sPico').textContent=fmt(pk)+' m'; $('sPicoD').textContent=`${dl(addDays(f,kp+1))} · ${t.toLowerCase()}`;
   $('sProb').textContent=Math.round(mc.pAny*100)+' %'; const ka=r.Hs.findIndex(v=>v>=LV.alert); $('sProbD').textContent=ka<0?'supera 6,00 m en 30 días':'M5 llega el '+dl(addDays(f,ka+1));
   $('s7').textContent=fmt(r.Hs[4])+' m'; $('s7D').textContent=`${fmt(r.lo[4])} a ${fmt(r.hi[4])} m (90 %)`;
   $('sEq').textContent=fmt(r.Heq)+' m';
   FU.forEach(([k])=>{$('vR'+k).textContent=dias(S['r'+k]);$('vD'+k).textContent=S['d'+k]>=30?'sostenido':dias(S['d'+k])});
+  try{drawYP()}catch(e){console.error(e)}
   $('sWarn').innerHTML=(r.QtMax>M5.qtmax*1.02||r.eqQt>M5.qtmax*1.02)?`<div class="warnbox">El caudal total supera el máximo usado en la calibración (${nf.format(Math.round(M5.qtmax))} m³/s): el resultado es una extrapolación.</div>`:'';
 }
 let vista='hoy';
