@@ -443,7 +443,7 @@ async function actualizar(manual){
 
 /* ===================== gráfico ===================== */
 function grafico(svg, tipEl, o){
-  const W=360, Hh=+svg.getAttribute('viewBox').split(' ')[3], ml=30, mr=8, mt=10, mb=26;
+  const W=360, Hh=+svg.getAttribute('viewBox').split(' ')[3], ml=30, mr=8+limniAncho(1,0), mt=10, mb=26;
   const past=o.past, fut=o.fut, nT=past+fut;
   const obsF=D.fechas.slice(N-past), obsH=D.H.slice(N-past);
   const futF=[...Array(fut)].map((_,k)=>addDays(D.fechas[t0],k+1));
@@ -468,6 +468,7 @@ function grafico(svg, tipEl, o){
   (o.series||[]).forEach(s=>el('path',{d:P0+poly(s.v.slice(0,fut)),fill:'none',stroke:css(s.c),'stroke-width':s.w||2,'stroke-dasharray':s.dash||'','stroke-linejoin':'round'},svg));
   let dob='';obsH.forEach((v,i)=>{if(v!=null)dob+=(dob?' L':'M')+X(i)+','+Y(v)});el('path',{d:dob,fill:'none',stroke:css('--ink'),'stroke-width':2.2,'stroke-linejoin':'round'},svg);
   el('circle',{cx:xh,cy:Y(h0),r:3.5,fill:css('--ink')},svg);
+  {const ps=(o.series||[]).find(q=>q.pico)||(o.series||[])[(o.series||[]).length-1]; limni(svg,{x:W-mr+1,Y,y0,y1,top:mt,bot:Hh-mb,hoy:h0,pico:ps?Math.max(...ps.v.slice(0,fut).filter(v=>v!=null)):null,chico:true})}
   (o.puntos||[]).forEach(p=>{const k=futF.indexOf(p.f);if(k<0)return;const x=X(past+k);
     if(p.tipo==='ina'){el('line',{x1:x,x2:x,y1:Y(p.lo),y2:Y(p.hi),stroke:css('--ina'),'stroke-width':1.5},svg);el('rect',{x:x-4.5,y:Y(p.m)-4.5,width:9,height:9,fill:css('--ina'),transform:`rotate(45 ${x} ${Y(p.m)})`},svg)}
     else el('circle',{cx:x,cy:Y(p.m),r:3,fill:css('--ml')},svg)});
@@ -588,7 +589,7 @@ function renderHoy(){
   const nML=mlv.findIndex(v=>v==null); const mlL=nML<0?fut:nML;
   grafico($('chHoy'),$('tipHoy'),{past:rngPast('main'),fut,
     bandas:[{lo:base.lo,hi:base.hi,c:'--band'}].concat(mlL?[{lo:ML.slice(0,mlL).map(p=>p.lo),hi:ML.slice(0,mlL).map(p=>p.hi),c:'--mlband'}]:[]),
-    series:[{v:base.Hs,c:'--sim',w:1.8,dash:'6 4',n:'M5'}].concat(mlL?[{v:mlv.slice(0,mlL),c:'--ml',w:2.4,dash:'2 3',n:'ML'}]:[]),
+    series:[{v:base.Hs,c:'--sim',w:1.8,dash:'6 4',n:'M5',pico:1}].concat(mlL?[{v:mlv.slice(0,mlL),c:'--ml',w:2.4,dash:'2 3',n:'ML'}]:[]),
     puntos:INA.map(p=>({...p,tipo:'ina'}))});
   const pk=Math.max(...base.Hs), kp=base.Hs.indexOf(pk);
   $('kPico').textContent=fmt(pk)+' m'; $('kPicoD').textContent=pk>h+0.03?`${dname(addDays(f,kp+1))} ${dl(addDays(f,kp+1))} · si no cambian los caudales`:'sin subas con los caudales actuales';

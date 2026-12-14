@@ -437,3 +437,12 @@ La pestaña **Simular** de la app suma, debajo del simulador de Itaipú:
 
 - **Altura con Yacyretá y Paraguay**: las mismas barras, escenarios y ecuación (nivel 1 de M5) que el simulador de escritorio; el código se copia de `servidor/index.html` al armar la app (`construir_app.py`, marcador `/*@@YP@@*/`). Muestra pico, altura a 5 días, equilibrio y los días que tarda en llegar a Barranqueras un cambio en Yacyretá.
 - **Caudales de los ríos**: Yacyretá, Paraguay, Itaipú e Iguazú observados en los días previos elegidos (15 días a 1 año), y en línea punteada el escenario de Yacyretá y Paraguay.
+
+## 29. Escala hidrométrica en cada gráfico de altura (13/12/2026)
+
+Cada gráfico de altura lleva a la derecha una escala hidrométrica (limnímetro) con la misma escala vertical que el gráfico: marcas cada 10 cm y números cada 0,5 m o 1 m, la altura de hoy (raya gruesa) y el pico pronosticado (triángulo y relleno hasta el pico).
+
+- **Próximos 5 días** y **Yacyretá + Paraguay**: escala PNA, y en la PC también la cota MOP de cada marca.
+- **Canal 16**: escala del canal (cota MOP − 41,59), al costado del eje en cota MOP.
+- **Gráfico principal**: conserva su limnímetro al lado, y ahora también aparece en la imagen que se copia con «Copiar imagen».
+- **App del celular**: las escalas están en Próximos 5 días, Canal 16, el gráfico de Hoy y los dos gráficos de altura de Simular.

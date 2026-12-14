@@ -430,6 +430,25 @@ function ejeIdx(past,nT,x0,x1){if(past<=60){const X=i=>x0+(x1-x0)*i/(nT-1);X.inv
   const xh=x0+(x1-x0)*0.65, X=i=>i<=past-1?x0+(xh-x0)*i/(past-1):xh+(x1-xh)*(i-past+1)/(nT-past);
   X.inv=x=>x<=xh?Math.round((x-x0)/(xh-x0)*(past-1)):past-1+Math.round((x-xh)/(x1-xh)*(nT-past));return X}
 function ejeTicks(past,nT,X,gap=46){const sp=past<=60?7:rngTick(past),a=[past-1],b=[];let u=past-1;for(let i=past-1-sp;i>=0;i-=sp)if(!X||X(u)-X(i)>=gap){a.unshift(i);u=i}u=past-1;for(let i=past-1+7;i<nT-1;i+=7)if(!X||X(i)-X(u)>=gap){b.push(i);u=i}return a.concat(b)}
+
+// limnímetro (escala hidrométrica) dibujado dentro del gráfico, a la derecha; off = cota del cero de la escala en unidades del gráfico
+function limniAncho(chico,mop){return chico?44:(mop?100:62)}
+function limni(svg,o){
+  const ch=o.chico, gw=ch?11:18, x=o.x+(ch?6:12), off=o.off||0, fs=o.fs||(ch?9.5:11), Y=o.Y, rg=o.y1-o.y0, lst=rg>4.2?1:0.5;
+  const E=v=>v-off, V=e=>e+off, f1=e=>Math.abs(e-Math.round(e))<1e-6?String(Math.round(e)):fmt(e,1), g=el('g',{},svg);
+  el('rect',{x,y:o.top,width:gw,height:o.bot-o.top,fill:css('--panel'),stroke:css('--ink'),'stroke-width':1},g);
+  if(o.pico!=null&&o.pico>o.y0){const yp=Math.max(o.top,Y(Math.min(o.pico,o.y1)));el('rect',{x:x+1,y:yp,width:gw-2,height:o.bot-yp,fill:css('--sim'),'fill-opacity':.35},g)}
+  const sm=rg>8?0.5:0.1;
+  for(let e=Math.ceil(E(o.y0)/sm-1e-9)*sm;V(e)<=o.y1+1e-9;e+=sm){const m=Math.round(e*10)%10, y=Y(V(e)); if(m===0) continue; el('line',{x1:x,x2:x+(m===5||m===-5?gw*.7:gw*.4),y1:y,y2:y,stroke:css('--ink2'),'stroke-width':.8},g)}
+  for(let e=Math.ceil(E(o.y0)/lst-1e-9)*lst;V(e)<=o.y1+1e-9;e+=lst){const y=Y(V(e)), ent=Math.abs(e-Math.round(e))<1e-6;
+    el('line',{x1:x,x2:x+gw,y1:y,y2:y,stroke:css('--ink'),'stroke-width':ent?1.5:1},g);
+    if(y>o.top+4&&y<o.bot-2){el('text',{x:x+gw+3,y:y+fs*.36,'font-size':fs,'font-weight':ent?700:400,fill:css('--ink')},g,f1(e));
+      if(o.mop&&!ch) el('text',{x:x+gw+62,y:y+fs*.36,'text-anchor':'end','font-size':fs-1.5,fill:css('--ink2')},g,fmt(V(e)+o.mop))}}
+  if(o.hoy!=null){const y=Y(o.hoy); el('line',{x1:x-5,x2:x+gw,y1:y,y2:y,stroke:css('--ink'),'stroke-width':2.2},g)}
+  if(o.pico!=null&&o.pico<=o.y1){const y=Y(o.pico); el('path',{d:`M${x-1},${y} l-6,-4 v8 z`,fill:css('--sim')},g)}
+  el('text',{x:x+gw/2,y:o.bot+(ch?13:16),'text-anchor':'middle','font-size':fs-1,fill:css('--ink2')},g,o.rotulo||'PNA');
+  if(o.mop&&!ch) el('text',{x:x+gw+62,y:o.bot+16,'text-anchor':'end','font-size':fs-1.5,fill:css('--ink2')},g,'MOP');
+}
 const RD=(s,k)=>[s['r'+k]??s.ramp??3, s['d'+k]??s.dur??30];
 function expand(v){const o={...v};['It','Ig','Py'].forEach(k=>{if(o['r'+k]==null)o['r'+k]=v.ramp??3;if(o['d'+k]==null)o['d'+k]=v.dur??30});delete o.ramp;delete o.dur;return o}
 function serie(target, base, ramp, dur){
@@ -519,7 +538,7 @@ function htmlAlertaAA(a){
 // ---------- gráfico de los próximos 5 días (caudales medidos del día sostenidos; no depende de los controles)
 function drawCinco(svgId, tablaId, W){
   const svg=document.getElementById(svgId); if(!svg) return; svg.innerHTML='';
-  W=W||760; const chico=W<500, H=chico?250:290, ml=chico?34:46, mr=chico?10:18, mt=chico?16:20, mb=chico?30:34, fs=chico?10:11.5;
+  W=W||760; const chico=W<500, H=chico?250:290, ml=chico?34:46, mr=(chico?10:18)+limniAncho(chico,1), mt=chico?16:20, mb=chico?30:34, fs=chico?10:11.5;
   svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
   const r=simulate(expand({it:cur.it,ig:cur.ig,py:cur.py,ramp:1,dur:30}));
   const f0=D.fechas[t0], h0=D.H[t0], nP=Math.min(rngPast('c5'),t0), dd=s=>s.slice(8,10)+'/'+s.slice(5,7), m2=v=>v.toLocaleString('es-AR',{minimumFractionDigits:2,maximumFractionDigits:2});
@@ -537,7 +556,7 @@ function drawCinco(svgId, tablaId, W){
   // eje x
   const todas=[...obsF,f0,...fut];
   const pT=X0<=7?1:rngTick(X0)*(chico?2:1), lbl=i=>i>=X0||(X0-i)%pT===0;
-  todas.forEach((f,i)=>{if(!lbl(i))return;el('text',{x:X(i),y:H-mb+15,'text-anchor':'middle','font-size':fs-1,fill:css(i===X0?'--ink':'--ink2'),'font-weight':i===X0?700:400},svg,(chico||(i<X0&&X0>7)?'':dia(f)+' ')+dd(f));
+  todas.forEach((f,i)=>{if(!lbl(i))return;el('text',{x:X(i),y:H-mb+15,'text-anchor':'middle','font-size':fs-1,fill:css(i===X0?'--ink':'--ink2'),'font-weight':i===X0?700:400},svg,(chico||(i<X0&&X0>7)||xf(1)-xf(0)<64?'':dia(f)+' ')+dd(f));
     if(i>X0) el('text',{x:X(i),y:H-mb+27,'text-anchor':'middle','font-size':fs-2,fill:css('--ink2')},svg,'+'+(i-X0)+' d')});
   el('line',{x1:X(X0),x2:X(X0),y1:mt,y2:H-mb,stroke:css('--ink2'),'stroke-dasharray':'2 3'},svg);
   el('text',{x:X(X0)+4,y:mt+fs,'font-size':fs-1,fill:css('--ink2')},svg,'hoy');
@@ -558,6 +577,7 @@ function drawCinco(svgId, tablaId, W){
   el('circle',{cx:X(X0),cy:Y(h0),r:4.5,fill:css('--ink')},svg);
   el('text',{x:X(X0)-6,y:Y(h0)+(hs[0]>=h0?16:-8),'text-anchor':'end','font-size':fs,'font-weight':700,fill:css('--ink')},svg,m2(h0));
   if(!conNiv) el('text',{x:W-mr-2,y:H-mb-6,'text-anchor':'end','font-size':fs-2,fill:css('--ink2')},svg,`alerta 6,00 m fuera de escala (margen ${m2(LV.alert-Math.max(...hi))} m)`);
+  limni(svg,{x:W-mr+(chico?2:6),Y,y0,y1,top:mt,bot:H-mb,hoy:h0,pico:Math.max(...hs),chico,mop:CANAL_MOP});
   // tabla
   const tb=document.getElementById(tablaId); if(!tb) return;
   const est=v=>v>=LV.evac?'<b style="color:var(--crit)">Evacuación</b>':v>=LV.alert?'<b style="color:var(--warn)">Alerta</b>':v>=LV.alert-0.5?'<span style="color:var(--warn)">Cerca de alerta</span>':v<=LV.low?'Aguas bajas':'Normal';
@@ -575,7 +595,7 @@ function drawCanal(svgId, tablaId, W){
   const inp=document.getElementById('canalDes');
   if(inp&&!inp.dataset.ok){inp.dataset.ok=1;inp.value=CANAL_DES.toFixed(2);
     inp.addEventListener('input',()=>{const v=parseFloat(String(inp.value).replace(',','.'));if(isFinite(v)&&v>-5&&v<5){CANAL_DES=v;try{localStorage.setItem('canal16_desnivel',String(v))}catch(e){};drawCanal(svgId,tablaId,W)}})}
-  W=W||760; const chico=W<500, H=chico?260:300, ml=chico?40:54, mr=chico?10:18, mt=chico?16:20, mb=chico?30:34, fs=chico?10:11.5, ND=7;
+  W=W||760; const chico=W<500, H=chico?260:300, ml=chico?40:54, mr=(chico?10:18)+limniAncho(chico,0), mt=chico?16:20, mb=chico?30:34, fs=chico?10:11.5, ND=7;
   svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
   const r=simulate(expand({it:cur.it,ig:cur.ig,py:cur.py,ramp:1,dur:30}));
   const des=CANAL_DES, cI=h=>h-des+CANAL_MOP;   // cota MOP del canal 16
@@ -596,7 +616,7 @@ function drawCanal(svgId, tablaId, W){
   {const pT=nP<=7?1:rngTick(nP)*(chico?2:1);fP.forEach((f,i)=>{const k=i-nP;if((-k)%pT)return;el('text',{x:X(k),y:H-mb+15,'text-anchor':'middle','font-size':fs-1,fill:css('--ink2')},svg,(chico||nP>7?'':dia(f)+' ')+dd(f))});
    el('line',{x1:X(0),x2:X(0),y1:mt,y2:H-mb,stroke:css('--ink2'),'stroke-dasharray':'2 3'},svg);
    let dO='';hP.forEach((v,i)=>{if(v!=null)dO+=(dO?' L':'M')+X(i-nP)+','+Y(cI(v))});dO+=(dO?' L':'M')+X(0)+','+Y(cI(h0));el('path',{d:dO,fill:'none',stroke:css('--ink'),'stroke-width':2.2},svg)}
-  [f0,...fut].forEach((f,k)=>{el('text',{x:X(k),y:H-mb+15,'text-anchor':'middle','font-size':fs-1,fill:css(k===0?'--ink':'--ink2'),'font-weight':k===0?700:400},svg,(chico||nP>7?'':dia(f)+' ')+dd(f));
+  [f0,...fut].forEach((f,k)=>{if(k%2&&X(1)-X(0)<32)return;el('text',{x:X(k),y:H-mb+15,'text-anchor':'middle','font-size':fs-1,fill:css(k===0?'--ink':'--ink2'),'font-weight':k===0?700:400},svg,(chico||nP>7||X(1)-X(0)<64?'':dia(f)+' ')+dd(f));
     if(k>0) el('text',{x:X(k),y:H-mb+27,'text-anchor':'middle','font-size':fs-2,fill:css('--ink2')},svg,'+'+k+' d')});
   if(ND>6){const xs=(X(6)+X(7))/2;el('rect',{x:xs,y:mt,width:W-mr-xs,height:H-mt-mb,fill:css('--ink2'),'fill-opacity':.06},svg)}
   let d='M'+X(0)+','+Y(cI(h0)); hi.forEach((v,k)=>d+=' L'+X(k+1)+','+Y(cI(v))); for(let k=ND-1;k>=0;k--) d+=' L'+X(k+1)+','+Y(cI(lo[k])); el('path',{d:d+' Z',fill:css('--band'),stroke:'none'},svg);
@@ -609,6 +629,7 @@ function drawCanal(svgId, tablaId, W){
   el('circle',{cx:X(0),cy:Y(cI(h0)),r:4.5,fill:css('--ink')},svg);
   el('text',{x:X(0),y:Y(cI(h0))+18,'text-anchor':'middle','font-size':fs,'font-weight':700,fill:css('--ink')},svg,m2(cI(h0)));
   if(!conNiv) el('text',{x:W-mr-2,y:H-mb-6,'text-anchor':'end','font-size':fs-2,fill:css('--ink2')},svg,`puerto en alerta → canal ${m2(refA)} m MOP (fuera de escala)`);
+  limni(svg,{x:W-mr+(chico?2:6),Y,y0,y1,top:mt,bot:H-mb,hoy:cI(h0),pico:cI(Math.max(...hs)),chico,off:CANAL_MOP,rotulo:'canal'});
   // tabla
   const est=v=>v>=LV.evac?'<b style="color:var(--crit)">Evacuación</b>':v>=LV.alert?'<b style="color:var(--warn)">Alerta</b>':v>=LV.alert-0.5?'<span style="color:var(--warn)">Cerca de alerta</span>':'Normal';
   const tb=document.getElementById(tablaId);
@@ -785,7 +806,7 @@ function draw(){
   el('line',{x1:gx-8,x2:gx+gw,y1:Y(D.H[t0]),y2:Y(D.H[t0]),stroke:css('--ink'),'stroke-width':2},g);
   el('text',{x:gx-10,y:Y(D.H[t0])+4,'text-anchor':'end','font-size':10,fill:css('--ink')},g,'hoy');
   el('path',{d:`M${gx-2},${Y(pk)} l-9,-5 v10 z`,fill:css('--sim')},g);
-  el('text',{x:gx-12,y:Y(pk)-8,'text-anchor':'end','font-size':10,fill:css('--sim')},g,'pico');
+  el('text',{x:1,y:Y(pk)-8,'text-anchor':'start','font-size':10,fill:css('--sim')},g,'pico');
   el('text',{x:gx+gw/2,y:Hh-mb+18,'text-anchor':'middle','font-size':10,fill:css('--ink2')},g,'PNA');if(gW){el('text',{x:111,y:Hh-mb+18,'text-anchor':'end','font-size':10,fill:css('--ink2')},g,'MOP');}
 
   // KPIs
@@ -873,7 +894,7 @@ function drawYP(){
   // --- alturas
   const all=[...obsH.filter(v=>v!=null),...r.lo,...r.hi,...m5.Hs,LV.alert,LV.low];
   let ymin=Math.floor(Math.min(...all)-0.3), ymax=Math.ceil(Math.max(...all)+0.3); if(ymax-ymin<4) ymax=ymin+4;
-  const W=760,Hh=330,ml=44,mr=14,mt=14,mb=30, X=ejeIdx(past,nT,ml,W-mr), Y=v=>mt+(Hh-mt-mb)*(1-(v-ymin)/(ymax-ymin));
+  const W=760,Hh=330,ml=44,mr=14+limniAncho(0,1),mt=14,mb=30, X=ejeIdx(past,nT,ml,W-mr), Y=v=>mt+(Hh-mt-mb)*(1-(v-ymin)/(ymax-ymin));
   const svg=document.getElementById('chartYP'); svg.innerHTML='';
   [[ymin,LV.low,'--low',.10],[LV.alert,LV.evac,'--warn',.12],[LV.evac,ymax,'--crit',.10]].forEach(([a,c,col,op])=>{const y1=Y(Math.min(c,ymax)),y0=Y(Math.max(a,ymin));if(y0>y1)el('rect',{x:ml,y:y1,width:W-ml-mr,height:y0-y1,fill:css(col),'fill-opacity':op},svg)});
   for(let v=ymin;v<=ymax;v++){el('line',{x1:ml,x2:W-mr,y1:Y(v),y2:Y(v),stroke:css('--grid')},svg);el('text',{x:ml-8,y:Y(v)+4,'text-anchor':'end','font-size':11,fill:css('--ink2')},svg,v+',0')}
@@ -894,6 +915,7 @@ function drawYP(){
   const pk=Math.max(...r.Hs), kp=r.Hs.indexOf(pk);
   el('circle',{cx:X(past+kp),cy:Y(pk),r:4.5,fill:css('--yac'),stroke:css('--panel'),'stroke-width':2},svg);
   el('text',{x:Math.min(X(past+kp),W-mr-4),y:Y(pk)-10,'text-anchor':kp>22?'end':'middle','font-size':11.5,'font-weight':600,fill:css('--ink')},svg,fmt(pk)+' m · '+dlabel(futF[kp]));
+  limni(svg,{x:W-mr+4,Y,y0:ymin,y1:ymax,top:mt,bot:Hh-mb,hoy:D.H[t0],pico:pk,chico:false,mop:CANAL_MOP});
   {const hov=el('g',{},svg),hl=el('line',{y1:mt,y2:Hh-mb,stroke:css('--ink2'),visibility:'hidden'},hov),ht=el('text',{'font-size':11.5,'font-weight':600,fill:css('--ink'),visibility:'hidden'},hov),hit=el('rect',{x:ml,y:mt,width:W-ml-mr,height:Hh-mt-mb,fill:'transparent'},svg);
    hit.addEventListener('pointermove',e=>{const pt=svg.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;const p=pt.matrixTransform(svg.getScreenCTM().inverse());let i=Math.max(0,Math.min(nT-1,X.inv(p.x)));
      const v=i<past?obsH[i]:r.Hs[i-past];if(v==null)return;hl.setAttribute('x1',X(i));hl.setAttribute('x2',X(i));hl.setAttribute('visibility','visible');
@@ -1093,7 +1115,7 @@ new MutationObserver(()=>{draw();drawCmp()}).observe(document.documentElement,{a
     t.textContent=msg;t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('on'),2600)}
   // SVG del gráfico con título, fecha y fondo, listo para rasterizar
   function svgParaImagen(svg){
-    const vb=(svg.getAttribute('viewBox')||'0 0 760 300').split(/[\s,]+/).map(Number), W=vb[2], H=vb[3], cab=34, pie=20;
+    const vb=(svg.getAttribute('viewBox')||'0 0 760 300').split(/[\s,]+/).map(Number); let W=vb[2]; const H=vb[3], cab=34, pie=20;
     const cs=getComputedStyle(svg), ff=cs.fontFamily||'Arial, sans-serif', tinta=cssv('--ink')||'#111', tinta2=cssv('--ink2')||'#666';
     const ns='http://www.w3.org/2000/svg', out=document.createElementNS(ns,'svg');
     out.setAttribute('xmlns',ns); out.setAttribute('width',W); out.setAttribute('height',H+cab+pie); out.setAttribute('viewBox',`0 0 ${W} ${H+cab+pie}`);
@@ -1105,6 +1127,9 @@ new MutationObserver(()=>{draw();drawCmp()}).observe(document.documentElement,{a
     c.setAttribute('x',0); c.setAttribute('y',cab); c.setAttribute('width',W); c.setAttribute('height',H);
     c.querySelectorAll('[visibility="hidden"]').forEach(e=>e.remove());
     out.appendChild(c);
+    if(svg.id==='chart'){const gs=document.getElementById('gauge'); if(gs){const gv=(gs.getAttribute('viewBox')||'0 0 92 380').split(/[\s,]+/).map(Number), gc=gs.cloneNode(true);
+      gc.removeAttribute('id');gc.removeAttribute('class');gc.removeAttribute('style');gc.setAttribute('x',W);gc.setAttribute('y',cab);gc.setAttribute('width',gv[2]);gc.setAttribute('height',H);out.appendChild(gc);
+      W+=gv[2]; out.setAttribute('width',W); out.setAttribute('viewBox',`0 0 ${W} ${H+cab+pie}`)}}
     const p=document.createElementNS(ns,'text'); p.setAttribute('x',W-8); p.setAttribute('y',H+cab+pie-6); p.setAttribute('text-anchor','end'); p.setAttribute('font-size',W<500?9:11); p.setAttribute('fill',tinta2); p.setAttribute('font-family',getComputedStyle(document.body).fontFamily);
     p.textContent='Puerto Barranqueras · río Paraná'+(fechaDatos()?' · datos al '+fechaDatos():''); out.appendChild(p);
     return {txt:new XMLSerializer().serializeToString(out), W, H:H+cab+pie};
