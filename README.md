@@ -446,3 +446,11 @@ Cada gráfico de altura lleva a la derecha una escala hidrométrica (limnímetro
 - **Canal 16**: escala del canal (cota MOP − 41,59), al costado del eje en cota MOP.
 - **Gráfico principal**: conserva su limnímetro al lado, y ahora también aparece en la imagen que se copia con «Copiar imagen».
 - **App del celular**: las escalas están en Próximos 5 días, Canal 16, el gráfico de Hoy y los dos gráficos de altura de Simular.
+
+## 30. Botón «Restablecer» en los gráficos de los simuladores (13/12/2026)
+
+Los gráficos que dependen de valores que se pueden cambiar tienen, junto a «Copiar imagen», un botón **Restablecer** que vuelve a los valores del día:
+
+- Gráfico principal (simulador de Itaipú, Iguazú y Paraguay) y, en la app, «Altura simulada»: escenario «Sin cambios».
+- «Altura con Yacyretá y Paraguay» y su gráfico de caudales: «Sin cambios» de Yacyretá y Paraguay (caudales de hoy, 3 días para cambiar, sostenido, sin copiar el Paraguay).
+- Canal 16: desnivel puerto − canal en 0,50 m.

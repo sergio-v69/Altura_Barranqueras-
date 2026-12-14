@@ -996,7 +996,8 @@ const mq=window.matchMedia('(prefers-color-scheme: dark)'); mq.addEventListener?
 new MutationObserver(()=>{draw();drawCmp()}).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
 // ---------- herramientas de los gráficos: pantalla completa y copiar como imagen
 (function(){
-  const IC={fs:'<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>',
+  const IC={rs:'<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg>',
+    fs:'<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>',
     cp:'<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg>',
     x:'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>'};
   const cssv=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
@@ -1069,16 +1070,19 @@ new MutationObserver(()=>{draw();drawCmp()}).observe(document.documentElement,{a
   document.addEventListener('fullscreenchange',()=>{if(capa&&!document.fullscreenElement)cerrar()});
   // barra de botones arriba de cada gráfico
   window.gtInstalar=function(ids){
-    ids.forEach(([id,conFs])=>{
+    ids.forEach(([id,conFs,reset])=>{
       const svg=document.getElementById(id); if(!svg||svg.dataset.gt) return; svg.dataset.gt=1;
       const bar=document.createElement('div'); bar.className='gt-bar';
-      bar.innerHTML=(conFs?`<button type="button" class="gt-b" data-a="fs" title="Ver en pantalla completa">${IC.fs}<span>Pantalla completa</span></button>`:'')+
+      bar.innerHTML=(reset?`<button type="button" class="gt-b" data-a="rs" title="Volver a los caudales de hoy (sin cambios)">${IC.rs}<span>Restablecer</span></button>`:'')+(conFs?`<button type="button" class="gt-b" data-a="fs" title="Ver en pantalla completa">${IC.fs}<span>Pantalla completa</span></button>`:'')+
         `<button type="button" class="gt-b" data-a="cp" title="Copiar el gráfico como imagen">${IC.cp}<span>Copiar imagen</span></button>`;
       const ref=svg.parentNode.classList.contains('chartbox')?svg.parentNode:svg; ref.parentNode.insertBefore(bar,ref);
       if(conFs) bar.querySelector('[data-a=fs]').onclick=()=>ampliar(svg);
       bar.querySelector('[data-a=cp]').onclick=()=>copiar(svg);
+      if(reset) bar.querySelector('[data-a=rs]').onclick=reset;
     });
   };
 })();
-gtInstalar([['ch5',1],['chCanal',1],['chart',0],['chartYP',0],['chartYQ',1],['cHz',1],['cPk',1],['cVal',1]]);
+function gtReset(q){const b=document.querySelector(q);if(b)b.click()}
+function gtResetCanal(){CANAL_DES=0.50;try{localStorage.removeItem('canal16_desnivel')}catch(e){};const i=document.getElementById('canalDes');if(i)i.value='0.50';if(typeof render==='function')render();else draw()}
+gtInstalar([['ch5',1],['chCanal',1,gtResetCanal],['chart',0,()=>gtReset('#presets button')],['chartYP',0,()=>gtReset('#presetsYP button')],['chartYQ',1,()=>gtReset('#presetsYP button')],['cHz',1],['cPk',1],['cVal',1]]);
 </script>
