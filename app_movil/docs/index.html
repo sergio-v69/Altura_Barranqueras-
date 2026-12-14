@@ -775,12 +775,12 @@ function ypInit(){
   Object.assign(SY,{yy:curYY,yp:cur.py,rYY:3,dYY:30,rYP:3,dYP:30});
   document.getElementById('oYY').textContent='hoy '+nf.format(Math.round(curYY))+(iyYY>=0&&iyYY<t0?' (al '+dlabel(D.fechas[iyYY])+')':'');
   document.getElementById('oYP').textContent='hoy '+nf.format(Math.round(cur.py));
-  const PR=[['Sin cambios',{yy:curYY,yp:cur.py,rYY:3,dYY:30}],
+  const PR=[['Sin cambios',{yy:curYY,yp:cur.py,rYY:3,dYY:30,rYP:3,dYP:30}],
     ['Mín. probable INA 30/09 (14.900)',{yy:14900,rYY:4,dYY:30}],['Máx. probable INA 30/09 (25.500)',{yy:25500,rYY:6,dYY:30}],
     ['Alerta EBY/INA (25.000)',{yy:25000,rYY:5,dYY:30}],['Evacuación EBY/INA (30.000)',{yy:30000,rYY:7,dYY:30}],
     ['Pulso 22.000 por 7 días',{yy:22000,rYY:3,dYY:7}],['Paraguay en crecida (7.000)',{yp:7000,rYP:10,dYP:30}]];
   const box=document.getElementById('presetsYP'); box.innerHTML='';
-  PR.forEach(([n,v],i)=>{const b=document.createElement('button');b.type='button';b.textContent=n;b.onclick=()=>{Object.assign(SY,v);ypSync();drawYP();[...box.children].forEach((c,j)=>c.classList.toggle('on',j===i))};box.appendChild(b)});
+  PR.forEach(([n,v],i)=>{const b=document.createElement('button');b.type='button';b.textContent=n;b.onclick=()=>{Object.assign(SY,v);if(i===0){const lk=document.getElementById('ypLink');if(lk)lk.checked=false}ypSync();drawYP();[...box.children].forEach((c,j)=>c.classList.toggle('on',j===i))};box.appendChild(b)});
   box.children[0].classList.add('on'); ypSync();
 }
 function ypSync(){[['YY','yy'],['YP','yp']].forEach(([id,k])=>{document.getElementById('r'+id).value=SY[k];document.getElementById('n'+id).value=Math.round(SY[k]);document.getElementById('rR'+id).value=SY['r'+id];document.getElementById('rD'+id).value=SY['d'+id]})}
