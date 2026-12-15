@@ -85,7 +85,7 @@
    ],
    "pico": 8.05,
    "dias_pico": 30,
-   "dias_estabiliza": 13,
+   "dias_estabiliza": 12,
    "itaipu_mas_iguazu_sin_ajuste": 27235,
    "nivel_modelo": 3,
    "nivel_caudales": 3,

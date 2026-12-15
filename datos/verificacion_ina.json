@@ -1,9 +1,9 @@
 {
- "revisado": "2026-12-15T15:22:39",
- "informe_fecha": "2026-12-14",
+ "revisado": "2026-12-15T23:53:56",
+ "informe_fecha": "2026-12-15",
  "informe_nota": "tabla leída con Tesseract",
  "reporte_ok": true,
- "informe_valores": 9,
+ "informe_valores": 10,
  "agregados": 0,
  "filas": [
   {
@@ -15,14 +15,15 @@
     6.56
    ],
    "reporte": [
-    "2026-12-14",
-    6.3
+    "2026-12-15",
+    6.56
    ],
    "informe": [
-    "2026-12-14",
-    6.3
+    "2026-12-15",
+    0.26,
+    "dudoso"
    ],
-   "accion": "la base tiene un dato más nuevo"
+   "accion": "al día, coincide"
   },
   {
    "var": "H_Corrientes",
@@ -33,14 +34,15 @@
     6.68
    ],
    "reporte": [
-    "2026-12-14",
-    6.29
+    "2026-12-15",
+    6.68
    ],
    "informe": [
-    "2026-12-14",
-    6.29
+    "2026-12-15",
+    0.39,
+    "dudoso"
    ],
-   "accion": "la base tiene un dato más nuevo"
+   "accion": "al día, coincide"
   },
   {
    "var": "H_Pilcomayo",
@@ -51,15 +53,15 @@
     7.53
    ],
    "reporte": [
-    "2026-12-14",
-    6.86
+    "2026-12-15",
+    7.53
    ],
    "informe": [
-    "2026-12-14",
-    6.06,
+    "2026-12-15",
+    0.33,
     "dudoso"
    ],
-   "accion": "la base tiene un dato más nuevo"
+   "accion": "al día, coincide"
   },
   {
    "var": "H_Formosa",
@@ -70,11 +72,14 @@
     7.54
    ],
    "reporte": [
-    "2026-12-14",
-    7.27
+    "2026-12-15",
+    7.54
    ],
-   "informe": null,
-   "accion": "la base tiene un dato más nuevo"
+   "informe": [
+    "2026-12-15",
+    7.54
+   ],
+   "accion": "al día, coincide"
   },
   {
    "var": "Q_Andresito",
@@ -85,14 +90,14 @@
     2274.23
    ],
    "reporte": [
-    "2026-12-14",
-    1735.0
+    "2026-12-15",
+    2274.0
    ],
    "informe": [
-    "2026-12-14",
-    1735.0
+    "2026-12-15",
+    2274.0
    ],
-   "accion": "la base tiene un dato más nuevo"
+   "accion": "al día, coincide"
   },
   {
    "var": "Q_Yacyreta_af",
@@ -103,14 +108,14 @@
     36700.0
    ],
    "reporte": [
-    "2026-12-14",
-    35000.0
+    "2026-12-15",
+    36700.0
    ],
    "informe": [
-    "2026-12-14",
-    35000.0
+    "2026-12-15",
+    36700.0
    ],
-   "accion": "la base tiene un dato más nuevo"
+   "accion": "al día, coincide"
   },
   {
    "var": "Q_Yacyreta_ef",
@@ -121,14 +126,14 @@
     36900.0
    ],
    "reporte": [
-    "2026-12-14",
-    31800.0
+    "2026-12-15",
+    36900.0
    ],
    "informe": [
-    "2026-12-14",
-    31800.0
+    "2026-12-15",
+    36900.0
    ],
-   "accion": "la base tiene un dato más nuevo"
+   "accion": "al día, coincide"
   },
   {
    "var": "Q_Itaipu_INA",
@@ -139,14 +144,14 @@
     24000.0
    ],
    "reporte": [
-    "2026-12-14",
+    "2026-12-15",
     24000.0
    ],
    "informe": [
-    "2026-12-14",
-    24000.0
+    "2026-12-15",
+    24400.0
    ],
-   "accion": "al día, coincide",
+   "accion": "guardado 2026-12-15 (solo comparación)",
    "ons": [
     "2026-12-14",
     23487.0
@@ -161,14 +166,15 @@
     24000.0
    ],
    "reporte": [
-    "2026-12-14",
+    "2026-12-15",
     24000.0
    ],
    "informe": [
-    "2026-12-14",
-    24000.0
+    "2026-12-15",
+    23500.0,
+    "dudoso"
    ],
-   "accion": "al día, coincide"
+   "accion": "guardado 2026-12-15 (solo comparación)"
   },
   {
    "var": "Q_Confluencia",
@@ -179,14 +185,14 @@
     25735.0
    ],
    "reporte": [
-    "2026-12-14",
-    25735.0
+    "2026-12-15",
+    26274.0
    ],
    "informe": [
-    "2026-12-14",
-    25735.0
+    "2026-12-15",
+    26674.0
    ],
-   "accion": "al día, coincide"
+   "accion": "guardado 2026-12-15 (solo comparación)"
   }
  ]
 }
