@@ -375,7 +375,7 @@ const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim
 
 // ---------- rango de datos previos de los gráficos (15 días a 1 año)
 const RNG_OPC=[[15,'15 días'],[30,'1 mes'],[60,'2 meses'],[90,'3 meses'],[182,'6 meses'],[365,'1 año']];
-const RNG={main:30,yp:30,c5:15,canal:15,sim:30,q:60};
+const RNG={main:30,yp:30,c5:15,canal:15,sim:30,q:60,hyp:30};
 try{for(const k in RNG){const v=parseInt(localStorage.getItem('rng_'+k));if(RNG_OPC.some(o=>o[0]===v))RNG[k]=v}}catch(e){}
 const rngPast=k=>Math.max(2,Math.min(RNG[k],D.fechas.length-1));
 const rngTick=p=>p<=15?3:p<=31?7:p<=91?14:p<=183?30:61;

@@ -464,3 +464,7 @@ Se recalcularon todos los métodos con los datos al 13/12 (6,11 m) y se buscaron
 - **Cambios de caudal de los escenarios** (corregido): la transición era una rampa lineal, que al terminar producía un quiebre en la altura (por ejemplo, «Itaipú en alerta» quedaba plana y subía de golpe). Ahora es una transición en S de la misma duración.
 - **Escala vertical**: el gráfico principal y el de Yacyretá + Paraguay ya no fuerzan el eje hasta aguas bajas (1,93 m) cuando la altura está lejos; la línea de aguas bajas aparece solo si entra en el rango.
 - Sin cambios: el abanico Montecarlo se abre de golpe el día 1 (P95 +0,27 m) porque su ruido diario está calibrado sobre la simulación; el ML tiene ondulaciones de ±5 cm entre días porque cada horizonte es un modelo distinto; el INA son puntos semanales.
+
+### App: «Próximos días con Yacyretá y Paraguay» (15/12/2026)
+
+En la pestaña Hoy, debajo de «Próximos días», un gráfico con la altura calculada con los caudales del día de Yacyretá (efluente) y del Paraguay en Pto. Pilcomayo, sin cambios (misma ecuación que el simulador Yacyretá + Paraguay), con su banda P5–P95, la curva M5 sin cambios para comparar, los puntos del INA, la escala hidrométrica y la botonera de datos previos. No depende de lo que se mueva en la pestaña Simular.
