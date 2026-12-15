@@ -1,5 +1,5 @@
 {
- "revisado": "2026-12-15T11:39:42",
+ "revisado": "2026-12-15T15:22:39",
  "informe_fecha": "2026-12-14",
  "informe_nota": "tabla leída con Tesseract",
  "reporte_ok": true,
@@ -11,8 +11,8 @@
    "tipo": "h",
    "usa": true,
    "base": [
-    "2026-12-14",
-    6.3
+    "2026-12-15",
+    6.56
    ],
    "reporte": [
     "2026-12-14",
@@ -22,15 +22,15 @@
     "2026-12-14",
     6.3
    ],
-   "accion": "al día, coincide"
+   "accion": "la base tiene un dato más nuevo"
   },
   {
    "var": "H_Corrientes",
    "tipo": "h",
    "usa": true,
    "base": [
-    "2026-12-14",
-    6.29
+    "2026-12-15",
+    6.68
    ],
    "reporte": [
     "2026-12-14",
@@ -40,15 +40,15 @@
     "2026-12-14",
     6.29
    ],
-   "accion": "al día, coincide"
+   "accion": "la base tiene un dato más nuevo"
   },
   {
    "var": "H_Pilcomayo",
    "tipo": "h",
    "usa": true,
    "base": [
-    "2026-12-14",
-    7.28
+    "2026-12-15",
+    7.53
    ],
    "reporte": [
     "2026-12-14",
@@ -59,30 +59,30 @@
     6.06,
     "dudoso"
    ],
-   "accion": "al día, difiere 0.42 m"
+   "accion": "la base tiene un dato más nuevo"
   },
   {
    "var": "H_Formosa",
    "tipo": "h",
    "usa": true,
    "base": [
-    "2026-12-14",
-    7.27
+    "2026-12-15",
+    7.54
    ],
    "reporte": [
     "2026-12-14",
     7.27
    ],
    "informe": null,
-   "accion": "al día, coincide"
+   "accion": "la base tiene un dato más nuevo"
   },
   {
    "var": "Q_Andresito",
    "tipo": "q",
    "usa": true,
    "base": [
-    "2026-12-14",
-    1735.13
+    "2026-12-15",
+    2274.23
    ],
    "reporte": [
     "2026-12-14",
@@ -92,15 +92,15 @@
     "2026-12-14",
     1735.0
    ],
-   "accion": "al día, coincide"
+   "accion": "la base tiene un dato más nuevo"
   },
   {
    "var": "Q_Yacyreta_af",
    "tipo": "q",
    "usa": true,
    "base": [
-    "2026-12-14",
-    35000.0
+    "2026-12-15",
+    36700.0
    ],
    "reporte": [
     "2026-12-14",
@@ -110,15 +110,15 @@
     "2026-12-14",
     35000.0
    ],
-   "accion": "al día, coincide"
+   "accion": "la base tiene un dato más nuevo"
   },
   {
    "var": "Q_Yacyreta_ef",
    "tipo": "q",
    "usa": true,
    "base": [
-    "2026-12-14",
-    31800.0
+    "2026-12-15",
+    36900.0
    ],
    "reporte": [
     "2026-12-14",
@@ -128,7 +128,7 @@
     "2026-12-14",
     31800.0
    ],
-   "accion": "al día, coincide"
+   "accion": "la base tiene un dato más nuevo"
   },
   {
    "var": "Q_Itaipu_INA",
@@ -148,8 +148,8 @@
    ],
    "accion": "al día, coincide",
    "ons": [
-    "2026-12-13",
-    23660.0
+    "2026-12-14",
+    23487.0
    ]
   },
   {
