@@ -5,15 +5,15 @@
  "caudales": {
   "itaipu": 23660,
   "iguazu": 1735,
-  "paraguay": 6526
+  "paraguay": 7047
  },
  "peor": {
   "calibracion": "El Niño",
-  "H_equilibrio": 7.4,
-  "Qt_equilibrio": 39158,
+  "H_equilibrio": 7.38,
+  "Qt_equilibrio": 39679,
   "itaipu_mas_iguazu": 32632,
-  "umbral_alerta": 22376,
-  "umbral_evacuacion": 25698,
+  "umbral_alerta": 22343,
+  "umbral_evacuacion": 25722,
   "dias_alerta": 1,
   "dias_alerta_banda": [
    1,
@@ -24,7 +24,7 @@
    2,
    4
   ],
-  "pico": 7.39,
+  "pico": 7.38,
   "dias_pico": 30,
   "dias_estabiliza": 16,
   "itaipu_mas_iguazu_sin_ajuste": 26847,
@@ -39,11 +39,11 @@
  "calibraciones": [
   {
    "calibracion": "El Niño",
-   "H_equilibrio": 7.4,
-   "Qt_equilibrio": 39158,
+   "H_equilibrio": 7.38,
+   "Qt_equilibrio": 39679,
    "itaipu_mas_iguazu": 32632,
-   "umbral_alerta": 22376,
-   "umbral_evacuacion": 25698,
+   "umbral_alerta": 22343,
+   "umbral_evacuacion": 25722,
    "dias_alerta": 1,
    "dias_alerta_banda": [
     1,
@@ -54,7 +54,7 @@
     2,
     4
    ],
-   "pico": 7.39,
+   "pico": 7.38,
    "dias_pico": 30,
    "dias_estabiliza": 16,
    "itaipu_mas_iguazu_sin_ajuste": 26847,
@@ -68,11 +68,11 @@
   },
   {
    "calibracion": "general",
-   "H_equilibrio": 7.38,
-   "Qt_equilibrio": 39403,
+   "H_equilibrio": 7.36,
+   "Qt_equilibrio": 39924,
    "itaipu_mas_iguazu": 32877,
-   "umbral_alerta": 22526,
-   "umbral_evacuacion": 25928,
+   "umbral_alerta": 22493,
+   "umbral_evacuacion": 25951,
    "dias_alerta": 1,
    "dias_alerta_banda": [
     1,
@@ -83,7 +83,7 @@
     1,
     4
    ],
-   "pico": 7.38,
+   "pico": 7.36,
    "dias_pico": 30,
    "dias_estabiliza": 12,
    "itaipu_mas_iguazu_sin_ajuste": 26663,
