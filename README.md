@@ -468,3 +468,9 @@ Se recalcularon todos los métodos con los datos al 13/12 (6,11 m) y se buscaron
 ### App: «Próximos días con Yacyretá y Paraguay» (15/12/2026)
 
 En la pestaña Hoy, debajo de «Próximos días», un gráfico con la altura calculada con los caudales del día de Yacyretá (efluente) y del Paraguay en Pto. Pilcomayo, sin cambios (misma ecuación que el simulador Yacyretá + Paraguay), con su banda P5–P95, la curva M5 sin cambios para comparar, los puntos del INA, la escala hidrométrica y la botonera de datos previos. No depende de lo que se mueva en la pestaña Simular.
+
+### App: «Actualizar desde las fuentes oficiales» (17/12/2026)
+
+En la pestaña Hoy, el botón **Actualizar desde las fuentes** pide a GitHub que corra ya la actualización completa (`actualizar.yml`: INA, Prefectura, ONS, informe del INA, machine learning, data.json y Excel), muestra el paso en curso, espera a que GitHub publique la app y carga los datos nuevos (3 a 6 minutos). El botón redondo de arriba sigue siendo la recarga rápida (data.json publicado + lectura directa del INA).
+
+Necesita, una vez por equipo, una clave de GitHub de la cuenta dueña del repositorio: *fine-grained token* limitado al repositorio `Altura_Barranqueras-` con permiso **Actions: Read and write** y nada más. Se guarda solo en el navegador de ese equipo (se puede borrar desde la misma tarjeta) y solo se envía a api.github.com. Quien no tenga la clave puede seguir usando la recarga rápida.

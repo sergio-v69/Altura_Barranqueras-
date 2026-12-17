@@ -108,6 +108,16 @@ input[type=range].it{accent-color:var(--itaipu)} input[type=range].ig{accent-col
 .tog label{display:inline-flex;align-items:center;gap:6px;font-size:13px;border:1px solid var(--line);border-radius:999px;padding:6px 11px;min-height:36px}
 .tog input{accent-color:var(--accent);width:16px;height:16px;margin:0}
 .warnbox{border-left:4px solid var(--warn);background:color-mix(in srgb,var(--warn) 10%,transparent);padding:10px 12px;border-radius:8px;font-size:14px}
+.btn2{appearance:none;border:1px solid var(--line);background:var(--panel);color:var(--ink);font:inherit;font-size:14px;padding:10px 14px;border-radius:10px;cursor:pointer;min-height:44px}
+#cFuentes .pasos{margin:10px 0 0;padding:0;list-style:none;font-size:13px;line-height:1.5}
+#cFuentes .pasos li{padding:2px 0 2px 22px;position:relative;color:var(--ink2)}
+#cFuentes .pasos li::before{content:'';position:absolute;left:4px;top:8px;width:9px;height:9px;border-radius:50%;border:2px solid var(--line)}
+#cFuentes .pasos li.ok{color:var(--ink)}#cFuentes .pasos li.ok::before{background:var(--sim);border-color:var(--sim)}
+#cFuentes .pasos li.run{color:var(--ink);font-weight:600}#cFuentes .pasos li.run::before{border-color:var(--accent);border-top-color:transparent;animation:gira 1s linear infinite}
+#cFuentes .pasos li.err{color:var(--crit)}#cFuentes .pasos li.err::before{background:var(--crit);border-color:var(--crit)}
+@keyframes gira{to{transform:rotate(360deg)}}
+#cFuentes details{margin-top:10px;font-size:13px;color:var(--ink2)}#cFuentes summary{cursor:pointer;min-height:32px;display:flex;align-items:center}
+#cFuentes input[type=password]{width:100%;font:inherit;font-size:16px;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink);margin:6px 0}
 .status{font-size:13px;color:var(--ink2);text-align:center}
 .status:empty{display:none}
 .status.err{color:var(--crit)}
@@ -169,6 +179,21 @@ nav.tabs button[aria-selected="true"]{color:var(--accent);font-weight:700}
         <div style="text-align:right"><span class="pill" id="hPill"></span><div class="sub" id="hVar" style="margin-top:6px"></div></div>
       </div>
       <div class="meter" id="meter" aria-hidden="true"></div>
+    </div>
+
+    <div class="card" id="cFuentes">
+      <h2>Actualizar desde las fuentes oficiales</h2>
+      <p class="meta" style="display:block;margin:-2px 0 10px">Descarga ahora alturas y caudales del INA y Prefectura, la descarga de Itaipú del ONS y el informe del INA, y recalcula todos los pronósticos (lo mismo que la actualización automática de las 11:37 y las 18:07). Tarda 3 a 6 minutos.</p>
+      <button class="btn" id="btnFuentes" type="button">Actualizar desde las fuentes</button>
+      <ul class="pasos" id="fPasos" hidden></ul>
+      <details id="fClave">
+        <summary id="fClaveEstado">Clave de GitHub: no configurada</summary>
+        <p style="margin:6px 0">Para pedir la actualización hace falta una clave de GitHub de la cuenta dueña del repositorio. Se guarda solo en este equipo y se usa solo con GitHub.</p>
+        <p style="margin:6px 0">Cómo crearla: GitHub → Settings → Developer settings → Personal access tokens → <b>Fine-grained tokens</b> → Generate new token. En «Repository access» elegí solo <b>Altura_Barranqueras-</b> y en «Permissions» → «Actions» poné <b>Read and write</b>. Nada más.</p>
+        <label for="fToken">Clave (empieza con github_pat_)</label>
+        <input type="password" id="fToken" autocomplete="off" spellcheck="false" placeholder="github_pat_…">
+        <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn2" id="fGuardar" type="button">Guardar clave</button><button class="btn2" id="fOlvidar" type="button">Borrar clave de este equipo</button></div>
+      </details>
     </div>
 
     <div class="card">
@@ -664,6 +689,56 @@ document.querySelectorAll('nav.tabs button').forEach(b=>b.addEventListener('clic
 ['oBand','oMC','oM1'].forEach(i=>$(i).addEventListener('change',renderSim));
 $('oNino').addEventListener('change',e=>{M5A=e.target.checked?M5N:M5;renderHoy();renderSim()});
 $('btnUpd').addEventListener('click',()=>actualizar(true));
+/* ===================== actualización desde las fuentes (GitHub Actions) ===================== */
+const GH=(()=>{const h=location.hostname, seg=location.pathname.split('/').filter(Boolean)[0];
+  return h.endsWith('.github.io')&&seg?{own:h.split('.')[0],repo:seg}:{own:'sergio-v69',repo:'Altura_Barranqueras-'}})();
+const ghTok={get(){try{return localStorage.getItem('gh_token')||''}catch(e){return ''}},set(v){try{v?localStorage.setItem('gh_token',v):localStorage.removeItem('gh_token')}catch(e){}}};
+function ghEstadoClave(){const t=ghTok.get();$('fClaveEstado').textContent=t?'Clave de GitHub: guardada en este equipo (tocá para cambiarla)':'Clave de GitHub: no configurada (tocá para configurarla)'}
+async function ghApi(ruta,op={}){const r=await fetch(`https://api.github.com/repos/${GH.own}/${GH.repo}${ruta}`,{...op,cache:'no-store',
+  headers:{'Accept':'application/vnd.github+json','Authorization':'Bearer '+ghTok.get(),'X-GitHub-Api-Version':'2022-11-28',...(op.body?{'Content-Type':'application/json'}:{})}});
+  if(r.status===401) throw new Error('La clave de GitHub no es válida o venció.');
+  if(r.status===403||r.status===404) throw new Error('La clave no tiene permiso de «Actions: Read and write» sobre el repositorio '+GH.repo+'.');
+  if(!r.ok) throw new Error('GitHub respondió '+r.status+'.');
+  return r.status===204?null:r.json()}
+const espera=ms=>new Promise(r=>setTimeout(r,ms));
+function fPasos(lista){const ul=$('fPasos');ul.hidden=false;ul.innerHTML=lista.map(([t,c])=>`<li class="${c||''}">${t}</li>`).join('')}
+async function actualizarFuentes(){
+  const b=$('btnFuentes');
+  if(!ghTok.get()){$('fClave').open=true;$('fToken').focus();aviso('Configurá la clave de GitHub para pedir la actualización (más abajo).',true);return}
+  b.disabled=true; const t0s=Date.now(), genAntes=META&&META.generado;
+  const P=[['Pedido enviado a GitHub','run'],['Descargando y recalculando',''],['Publicando la app',''],['Cargando los datos nuevos','']];
+  const marca=(i,c,txt)=>{P[i][1]=c;if(txt)P[i][0]=txt;fPasos(P)}; fPasos(P);
+  try{
+    await ghApi('/actions/workflows/actualizar.yml/dispatches',{method:'POST',body:JSON.stringify({ref:'main'})});
+    marca(0,'ok'); marca(1,'run');
+    let run=null;
+    for(let i=0;i<40&&!run;i++){await espera(4000);
+      const r=await ghApi('/actions/workflows/actualizar.yml/runs?event=workflow_dispatch&per_page=5');
+      run=(r.workflow_runs||[]).find(x=>Date.parse(x.created_at)>=t0s-60e3)}
+    if(!run) throw new Error('GitHub no inició la actualización. Probá de nuevo en unos minutos.');
+    while(true){
+      const j=await ghApi(`/actions/runs/${run.id}/jobs`).catch(()=>null), st=j&&j.jobs&&j.jobs[0]&&j.jobs[0].steps||[], cur_=st.find(x=>x.status==='in_progress');
+      run=await ghApi(`/actions/runs/${run.id}`);
+      if(run.status==='completed') break;
+      marca(1,'run',`Descargando y recalculando${cur_?': '+cur_.name.replace(/^Run /,''):run.status==='queued'?' (en cola)':''}`);
+      if(Date.now()-t0s>20*60e3) throw new Error('La actualización tarda demasiado; quedó corriendo en GitHub.');
+      await espera(8000)}
+    if(run.conclusion!=='success'){marca(1,'err','La actualización terminó con error en GitHub'); throw new Error('La actualización falló ('+run.conclusion+'). Se siguen mostrando los datos anteriores.')}
+    marca(1,'ok','Descargado y recalculado'); marca(2,'run');
+    let api=null;
+    for(let i=0;i<45;i++){await espera(i?8000:15000);
+      try{const a=await traerJSON('data.json?t='+Date.now()); if(a.generado&&a.generado!==genAntes){api=a;break}}catch(e){}}
+    if(!api){marca(2,'err','La publicación demora; los datos nuevos aparecerán al rato'); throw new Error('GitHub todavía no publicó los datos nuevos. Tocá el botón de arriba en unos minutos.')}
+    marca(2,'ok'); marca(3,'run'); aplicar(api); try{const n=await directoINA(); if(n) META.directo=D.fechas[t0]}catch(e){} render(); marca(3,'ok',`Datos cargados: altura del ${dl(D.fechas[t0])}, generados ${api.generado.slice(8,10)}/${api.generado.slice(5,7)} ${api.generado.slice(11,16)}`);
+    aviso(`Actualizado desde las fuentes: altura del ${dl(D.fechas[t0])}.`);
+  }catch(e){ const i=P.findIndex(x=>x[1]==='run'); if(i>=0) marca(i,'err'); aviso(e.message,true) }
+  b.disabled=false;
+}
+$('btnFuentes').addEventListener('click',actualizarFuentes);
+$('fGuardar').addEventListener('click',()=>{const v=$('fToken').value.trim(); if(!v){aviso('Pegá la clave antes de guardar.',true);return} ghTok.set(v); $('fToken').value=''; ghEstadoClave(); $('fClave').open=false; aviso('Clave guardada en este equipo.')});
+$('fOlvidar').addEventListener('click',()=>{ghTok.set('');ghEstadoClave();aviso('Clave borrada de este equipo.')});
+ghEstadoClave();
+
 matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change',render);
 
 // instalación
