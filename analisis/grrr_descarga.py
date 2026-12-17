@@ -30,7 +30,7 @@ try:
         except Exception as e: p(sub, "ERROR", e)
     loc = abrir("hybas_outlet_locations_UNOFFICIAL.zarr"); p("\nUBICACIONES\n", loc)
     rea = abrir("reanalysis/streamflow.zarr"); p("\nREANALISIS\n", rea)
-    ids = loc["gauge_id"].values.astype(str) if "gauge_id" in loc.coords or "gauge_id" in loc else None
+    ids = np.asarray(loc["gauge_id"].values).astype("U24")
     latn = [v for v in loc.variables if "lat" in v.lower()][0]; lonn = [v for v in loc.variables if "lon" in v.lower()][0]
     LAT = loc[latn].values; LON = loc[lonn].values
     filas = []
@@ -62,6 +62,7 @@ try:
         try: gids = pd.read_csv(OUT / "puntos.csv").gauge_id.tolist()
         except Exception: gids = [gid]
         for g in gids:
+            if (OUT / f"reforecast_{g}.csv").exists(): continue
             try:
                 x = rf[var].sel(gauge_id=g).compute().to_dataframe().reset_index()
                 x.to_csv(OUT / f"reforecast_{g}.csv", index=False); p("reforecast", g, x.shape)
