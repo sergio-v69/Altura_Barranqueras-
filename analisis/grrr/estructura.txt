@@ -1,0 +1,43 @@
+contenido: ['flood-forecasting/hydrologic_predictions/model_id_8583a5c2_v0/LICENSE_CC-BY-4.0.txt', 'flood-forecasting/hydrologic_predictions/model_id_8583a5c2_v0/hybas_outlet_locations_UNOFFICIAL.zarr', 'flood-forecasting/hydrologic_predictions/model_id_8583a5c2_v0/reanalysis', 'flood-forecasting/hydrologic_predictions/model_id_8583a5c2_v0/reforecast', 'flood-forecasting/hydrologic_predictions/model_id_8583a5c2_v0/return_periods.zarr']
+reanalysis : ['flood-forecasting/hydrologic_predictions/model_id_8583a5c2_v0/reanalysis/streamflow.zarr']
+reforecast : ['flood-forecasting/hydrologic_predictions/model_id_8583a5c2_v0/reforecast/streamflow.zarr']
+
+UBICACIONES
+ <xarray.Dataset> Size: 33MB
+Dimensions:    (gauge_id: 1034083)
+Coordinates:
+  * gauge_id   (gauge_id) StringDType() 17MB 'hybas_1120000010' ... 'hybas_91...
+Data variables:
+    latitude   (gauge_id) float64 8MB ...
+    longitude  (gauge_id) float64 8MB ...
+
+REANALISIS
+ <xarray.Dataset> Size: 66GB
+Dimensions:     (gauge_id: 1031646, time: 16063)
+Coordinates:
+  * gauge_id    (gauge_id) <U16 66MB 'hybas_1120000010' ... 'hybas_9120169950'
+  * time        (time) datetime64[ns] 129kB 1980-01-01 1980-01-02 ... 2023-12-23
+Data variables:
+    streamflow  (gauge_id, time) float32 66GB ...
+ERROR reanálisis
+TypeError: Casting from StringDType to a fixed-width dtype with an unspecified size is not currently supported, specify an explicit size for the output dtype instead.
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/home/runner/work/Altura_Barranqueras-/Altura_Barranqueras-/analisis/grrr_descarga.py", line 33, in <module>
+    ids = loc["gauge_id"].values.astype(str) if "gauge_id" in loc.coords or "gauge_id" in loc else None
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+TypeError: cannot cast dtype StringDType() to <class 'numpy.dtypes.StrDType'>.
+
+
+REFORECAST flood-forecasting/hydrologic_predictions/model_id_8583a5c2_v0/reforecast/streamflow.zarr 
+ <xarray.Dataset> Size: 90GB
+Dimensions:     (gauge_id: 1031646, issue_time: 2738, lead_time: 8)
+Coordinates:
+  * gauge_id    (gauge_id) <U16 66MB 'hybas_1120000010' ... 'hybas_9120169950'
+  * issue_time  (issue_time) datetime64[ns] 22kB 2016-01-01 ... 2023-06-30
+  * lead_time   (lead_time) int64 64B 0 1 2 3 4 5 6 7
+Data variables:
+    streamflow  (gauge_id, issue_time, lead_time) float32 90GB ...
+reforecast hybas_6120816240 (21904, 4)
