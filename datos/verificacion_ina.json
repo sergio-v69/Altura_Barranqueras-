@@ -1,5 +1,5 @@
 {
- "revisado": "2026-12-16T22:19:45",
+ "revisado": "2026-12-17T01:46:09",
  "informe_fecha": "2026-12-16",
  "informe_nota": "tabla leída con Tesseract",
  "reporte_ok": true,
@@ -141,8 +141,8 @@
    "tipo": "q",
    "usa": false,
    "base": [
-    "2026-12-15",
-    24000.0
+    "2026-12-16",
+    22600.0
    ],
    "reporte": [
     "2026-12-16",
@@ -152,7 +152,7 @@
     "2026-12-16",
     22600.0
    ],
-   "accion": "guardado 2026-12-16 (solo comparación)",
+   "accion": "al día, coincide",
    "ons": [
     "2026-12-15",
     23517.0
@@ -163,8 +163,8 @@
    "tipo": "q",
    "usa": false,
    "base": [
-    "2026-12-15",
-    24000.0
+    "2026-12-16",
+    25000.0
    ],
    "reporte": [
     "2026-12-16",
@@ -174,15 +174,15 @@
     "2026-12-16",
     25000.0
    ],
-   "accion": "guardado 2026-12-16 (solo comparación)"
+   "accion": "al día, coincide"
   },
   {
    "var": "Q_Confluencia",
    "tipo": "q",
    "usa": false,
    "base": [
-    "2026-12-15",
-    26274.0
+    "2026-12-16",
+    27048.0
    ],
    "reporte": [
     "2026-12-16",
@@ -192,7 +192,7 @@
     "2026-12-16",
     27048.0
    ],
-   "accion": "guardado 2026-12-16 (solo comparación)"
+   "accion": "al día, coincide"
   }
  ]
 }
