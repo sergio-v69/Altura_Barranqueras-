@@ -19,17 +19,12 @@ Coordinates:
   * time        (time) datetime64[ns] 129kB 1980-01-01 1980-01-02 ... 2023-12-23
 Data variables:
     streamflow  (gauge_id, time) float32 66GB ...
-ERROR reanálisis
-TypeError: Casting from StringDType to a fixed-width dtype with an unspecified size is not currently supported, specify an explicit size for the output dtype instead.
-
-The above exception was the direct cause of the following exception:
-
-Traceback (most recent call last):
-  File "/home/runner/work/Altura_Barranqueras-/Altura_Barranqueras-/analisis/grrr_descarga.py", line 33, in <module>
-    ids = loc["gauge_id"].values.astype(str) if "gauge_id" in loc.coords or "gauge_id" in loc else None
-          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-TypeError: cannot cast dtype StringDType() to <class 'numpy.dtypes.StrDType'>.
-
+punto {'punto': 'FloodHub_Barranqueras', 'gauge_id': 'hybas_6120816240', 'lat': -27.431250000000432, 'lon': -58.81458333333529, 'dist_km': 0.0}
+punto {'punto': 'Parana_Ituzaingo_Yacyreta', 'gauge_id': np.str_('hybas_6120815130'), 'lat': -27.360416666666993, 'lon': -56.59375000000193, 'dist_km': 16.9}
+punto {'punto': 'Paraguay_Pilcomayo', 'gauge_id': np.str_('hybas_6120793050'), 'lat': -25.564583333333815, 'lon': -57.581250000001944, 'dist_km': 22.8}
+punto {'punto': 'Iguazu_Andresito', 'gauge_id': np.str_('hybas_6120793320'), 'lat': -25.58125000000041, 'lon': -54.17708333333536, 'dist_km': 18.7}
+punto {'punto': 'Parana_Corrientes', 'gauge_id': np.str_('hybas_6120816240'), 'lat': -27.431250000000432, 'lon': -58.81458333333529, 'dist_km': 6.2}
+reanálisis: 1980-01-01 00:00:00 2023-12-23 00:00:00 (16063, 5)
 
 REFORECAST flood-forecasting/hydrologic_predictions/model_id_8583a5c2_v0/reforecast/streamflow.zarr 
  <xarray.Dataset> Size: 90GB
@@ -40,4 +35,6 @@ Coordinates:
   * lead_time   (lead_time) int64 64B 0 1 2 3 4 5 6 7
 Data variables:
     streamflow  (gauge_id, issue_time, lead_time) float32 90GB ...
-reforecast hybas_6120816240 (21904, 4)
+reforecast hybas_6120815130 (21904, 4)
+reforecast hybas_6120793050 (21904, 4)
+reforecast hybas_6120793320 (21904, 4)
