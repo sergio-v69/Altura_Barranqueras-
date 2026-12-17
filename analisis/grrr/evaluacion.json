@@ -1,0 +1,133 @@
+{
+ "reanalisis": {
+  "Yacyretá": {
+   "n": 8640,
+   "sesgo_%": -5.4,
+   "r": 0.713,
+   "NSE": 0.475,
+   "KGE_beta": 0.946
+  },
+  "Paraguay": {
+   "n": 8261,
+   "sesgo_%": -11.4,
+   "r": 0.634,
+   "NSE": 0.285,
+   "KGE_beta": 0.886
+  },
+  "Iguazú": {
+   "n": 6484,
+   "sesgo_%": -0.5,
+   "r": 0.848,
+   "NSE": 0.703,
+   "KGE_beta": 0.995
+  },
+  "Total Barranqueras (Yac+Py, 2 días antes)": {
+   "n": 8182,
+   "sesgo_%": 6.4,
+   "r": 0.741,
+   "NSE": 0.5,
+   "KGE_beta": 1.064
+  }
+ },
+ "curva_altura": {
+  "coef_ln": [
+   0.69141,
+   -8.42762,
+   19.82931
+  ],
+  "error_altura_val_2016_2023_m": {
+   "sesgo": -0.09,
+   "EMA": 0.56
+  },
+  "umbrales_FloodHub_en_altura_m": {
+   "Advertencia 38.095": 7.86,
+   "Peligro 44.734": 8.87,
+   "Extrema 51.829": 9.82
+  }
+ },
+ "reforecast_2016_2023": [
+  {
+   "dias": 1,
+   "n": 2723,
+   "EMA_GRRR_m": 0.087,
+   "EMA_persistencia_m": 0.084,
+   "EMA_M5_m": 0.046,
+   "P90_GRRR_m": 0.186,
+   "P90_M5_m": 0.1
+  },
+  {
+   "dias": 2,
+   "n": 2719,
+   "EMA_GRRR_m": 0.152,
+   "EMA_persistencia_m": 0.152,
+   "EMA_M5_m": 0.071,
+   "P90_GRRR_m": 0.333,
+   "P90_M5_m": 0.156
+  },
+  {
+   "dias": 3,
+   "n": 2718,
+   "EMA_GRRR_m": 0.203,
+   "EMA_persistencia_m": 0.207,
+   "EMA_M5_m": 0.089,
+   "P90_GRRR_m": 0.449,
+   "P90_M5_m": 0.187
+  },
+  {
+   "dias": 4,
+   "n": 2718,
+   "EMA_GRRR_m": 0.241,
+   "EMA_persistencia_m": 0.249,
+   "EMA_M5_m": 0.124,
+   "P90_GRRR_m": 0.544,
+   "P90_M5_m": 0.272
+  },
+  {
+   "dias": 5,
+   "n": 2718,
+   "EMA_GRRR_m": 0.269,
+   "EMA_persistencia_m": 0.282,
+   "EMA_M5_m": 0.178,
+   "P90_GRRR_m": 0.606,
+   "P90_M5_m": 0.394
+  },
+  {
+   "dias": 6,
+   "n": 2718,
+   "EMA_GRRR_m": 0.292,
+   "EMA_persistencia_m": 0.311,
+   "EMA_M5_m": 0.237,
+   "P90_GRRR_m": 0.66,
+   "P90_M5_m": 0.521
+  },
+  {
+   "dias": 7,
+   "n": 2718,
+   "EMA_GRRR_m": 0.314,
+   "EMA_persistencia_m": 0.34,
+   "EMA_M5_m": 0.29,
+   "P90_GRRR_m": 0.699,
+   "P90_M5_m": 0.621
+  }
+ ],
+ "reforecast_crecidas_H>=5.5": [
+  {
+   "dias": 3,
+   "n": 159,
+   "EMA_GRRR_m": 0.194,
+   "EMA_persistencia_m": 0.182
+  },
+  {
+   "dias": 5,
+   "n": 159,
+   "EMA_GRRR_m": 0.3,
+   "EMA_persistencia_m": 0.297
+  },
+  {
+   "dias": 7,
+   "n": 159,
+   "EMA_GRRR_m": 0.399,
+   "EMA_persistencia_m": 0.407
+  }
+ ]
+}

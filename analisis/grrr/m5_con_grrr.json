@@ -1,0 +1,58 @@
+[
+ {
+  "dias": 1,
+  "n": 1574,
+  "EMA_base_m": 0.048,
+  "EMA_P_m": 0.049,
+  "EMA_PG_m": 0.049,
+  "EMA_PGY_m": 0.049
+ },
+ {
+  "dias": 2,
+  "n": 1572,
+  "EMA_base_m": 0.074,
+  "EMA_P_m": 0.075,
+  "EMA_PG_m": 0.075,
+  "EMA_PGY_m": 0.075
+ },
+ {
+  "dias": 3,
+  "n": 1572,
+  "EMA_base_m": 0.091,
+  "EMA_P_m": 0.091,
+  "EMA_PG_m": 0.091,
+  "EMA_PGY_m": 0.093
+ },
+ {
+  "dias": 4,
+  "n": 1572,
+  "EMA_base_m": 0.132,
+  "EMA_P_m": 0.131,
+  "EMA_PG_m": 0.132,
+  "EMA_PGY_m": 0.134
+ },
+ {
+  "dias": 5,
+  "n": 1572,
+  "EMA_base_m": 0.197,
+  "EMA_P_m": 0.197,
+  "EMA_PG_m": 0.198,
+  "EMA_PGY_m": 0.195
+ },
+ {
+  "dias": 6,
+  "n": 1572,
+  "EMA_base_m": 0.269,
+  "EMA_P_m": 0.268,
+  "EMA_PG_m": 0.27,
+  "EMA_PGY_m": 0.254
+ },
+ {
+  "dias": 7,
+  "n": 1572,
+  "EMA_base_m": 0.333,
+  "EMA_P_m": 0.331,
+  "EMA_PG_m": 0.332,
+  "EMA_PGY_m": 0.301
+ }
+]

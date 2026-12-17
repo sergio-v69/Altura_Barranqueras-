@@ -474,3 +474,13 @@ En la pestaña Hoy, debajo de «Próximos días», un gráfico con la altura cal
 En la pestaña Hoy, el botón **Actualizar desde las fuentes** pide a GitHub que corra ya la actualización completa (`actualizar.yml`: INA, Prefectura, ONS, informe del INA, machine learning, data.json y Excel), muestra el paso en curso, espera a que GitHub publique la app y carga los datos nuevos (3 a 6 minutos). El botón redondo de arriba sigue siendo la recarga rápida (data.json publicado + lectura directa del INA).
 
 Necesita, una vez por equipo, una clave de GitHub de la cuenta dueña del repositorio: *fine-grained token* limitado al repositorio `Altura_Barranqueras-` con permiso **Actions: Read and write** y nada más. Se guarda solo en el navegador de ese equipo (se puede borrar desde la misma tarjeta) y solo se envía a api.github.com. Quien no tenga la clave puede seguir usando la recarga rápida.
+
+## 32. Google Flood Hub / GRRR: evaluación (17/12/2026)
+
+`analisis/grrr_descarga.py` (corre en GitHub Actions, workflow «Descargar GRRR») baja del conjunto público Google Runoff Reanalysis & Reforecast (CC BY 4.0) el punto de Flood Hub `hybas_6120816240` (Paraná en Barranqueras/Corrientes, cuenca 2,09 millones de km²) y los puntos vecinos de Yacyretá, Paraguay e Iguazú: reanálisis diario 1980–2023 y pronósticos pasados 2016–06/2023 a 0–7 días. `analisis/grrr_evaluacion.py` y `analisis/grrr_m5.py` los comparan con la base (resultados en `analisis/grrr/`).
+
+- Reanálisis vs. medido: caudal total en Barranqueras sesgo +6 %, NSE 0,50; Yacyretá NSE 0,48; Paraguay sesgo −11 %, NSE 0,29; Iguazú NSE 0,70. Sirve para tendencias, no para alturas absolutas (error medio 0,56 m al pasar su caudal a altura).
+- Pronóstico de altura 2019–2023 (error medio absoluto): a 1 día M5 0,05 m, GRRR 0,09 m, persistencia 0,09 m; a 3 días 0,09 / 0,22 / 0,22; a 5 días 0,20 / 0,28 / 0,29; a 7 días 0,33 / 0,32 / 0,35. GRRR solo apenas mejora la persistencia; M5 es bastante mejor hasta 5 días.
+- Usado como tendencia dentro de M5: con la tendencia GRRR de Yacyretá, el error a 6–7 días baja de 0,27–0,33 m a 0,25–0,30 m; Paraguay e Iguazú no cambian nada.
+- Umbrales de Flood Hub en altura (con su propia escala de caudal): Advertencia ≈ 7,9 m, Peligro ≈ 8,9 m, Extrema ≈ 9,8 m (aproximado, ±0,5 m).
+- Para usarlo en tiempo real hace falta la API de Flood Forecasting (lista de espera + clave de Google Cloud).
