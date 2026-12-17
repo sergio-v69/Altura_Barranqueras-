@@ -1,0 +1,25 @@
+name: Descargar GRRR (Google Flood Hub) para Barranqueras
+on:
+  workflow_dispatch: {}
+  push:
+    branches: [main]
+    paths: ['.github/workflows/grrr.yml', 'analisis/grrr_descarga.py']
+permissions:
+  contents: write
+jobs:
+  grrr:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - name: Bibliotecas
+        run: pip install xarray zarr gcsfs pandas numpy
+      - name: Descargar reanálisis y reforecast
+        run: python analisis/grrr_descarga.py
+      - name: Guardar resultados
+        run: |
+          git config user.name "github-actions"; git config user.email "github-actions@users.noreply.github.com"
+          git pull --rebase origin main || true
+          git add analisis/grrr && git commit -m "GRRR: datos de Google Flood Hub para Barranqueras" && git push || echo "sin cambios"
