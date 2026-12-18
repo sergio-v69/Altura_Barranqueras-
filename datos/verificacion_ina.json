@@ -1,5 +1,5 @@
 {
- "revisado": "2026-12-17T19:14:53",
+ "revisado": "2026-12-18T00:25:35",
  "informe_fecha": "2026-12-17",
  "informe_nota": "tabla leída con Tesseract",
  "reporte_ok": true,
@@ -69,7 +69,7 @@
    "usa": true,
    "base": [
     "2026-12-17",
-    7.77
+    7.94
    ],
    "reporte": [
     "2026-12-17",
@@ -80,7 +80,7 @@
     0.0,
     "dudoso"
    ],
-   "accion": "al día, coincide"
+   "accion": "al día, difiere 0.17 m"
   },
   {
    "var": "Q_Andresito",
@@ -141,8 +141,8 @@
    "tipo": "q",
    "usa": false,
    "base": [
-    "2026-12-16",
-    22600.0
+    "2026-12-17",
+    25500.0
    ],
    "reporte": [
     "2026-12-17",
@@ -152,7 +152,7 @@
     "2026-12-17",
     25500.0
    ],
-   "accion": "guardado 2026-12-17 (solo comparación)",
+   "accion": "al día, coincide",
    "ons": [
     "2026-12-16",
     25547.0
@@ -163,8 +163,8 @@
    "tipo": "q",
    "usa": false,
    "base": [
-    "2026-12-16",
-    25000.0
+    "2026-12-17",
+    29000.0
    ],
    "reporte": [
     "2026-12-17",
@@ -174,15 +174,15 @@
     "2026-12-17",
     29000.0
    ],
-   "accion": "guardado 2026-12-17 (solo comparación)"
+   "accion": "al día, coincide"
   },
   {
    "var": "Q_Confluencia",
    "tipo": "q",
    "usa": false,
    "base": [
-    "2026-12-16",
-    27048.0
+    "2026-12-17",
+    30085.0
    ],
    "reporte": [
     "2026-12-17",
@@ -192,7 +192,7 @@
     "2026-12-17",
     30085.0
    ],
-   "accion": "guardado 2026-12-17 (solo comparación)"
+   "accion": "al día, coincide"
   }
  ]
 }
