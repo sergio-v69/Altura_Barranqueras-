@@ -1,6 +1,6 @@
 {
- "revisado": "2026-12-18T00:25:35",
- "informe_fecha": "2026-12-17",
+ "revisado": "2026-12-18T16:24:42",
+ "informe_fecha": "2026-12-18",
  "informe_nota": "tabla leída con Tesseract",
  "reporte_ok": true,
  "informe_valores": 10,
@@ -11,92 +11,88 @@
    "tipo": "h",
    "usa": true,
    "base": [
-    "2026-12-17",
-    7.04
+    "2026-12-18",
+    7.31
    ],
    "reporte": [
     "2026-12-17",
     7.04
    ],
    "informe": [
-    "2026-12-17",
-    0.29,
-    "dudoso"
+    "2026-12-18",
+    0.27
    ],
-   "accion": "al día, coincide"
+   "accion": "al día, difiere 7.04 m"
   },
   {
    "var": "H_Corrientes",
    "tipo": "h",
    "usa": true,
    "base": [
-    "2026-12-17",
-    7.2
+    "2026-12-18",
+    7.51
    ],
    "reporte": [
     "2026-12-17",
     7.2
    ],
    "informe": [
-    "2026-12-17",
-    0.3,
-    "dudoso"
+    "2026-12-18",
+    0.31
    ],
-   "accion": "al día, coincide"
+   "accion": "al día, difiere 7.20 m"
   },
   {
    "var": "H_Pilcomayo",
    "tipo": "h",
    "usa": true,
    "base": [
-    "2026-12-17",
-    7.94
+    "2026-12-18",
+    8.09
    ],
    "reporte": [
     "2026-12-17",
     7.94
    ],
    "informe": [
-    "2026-12-17",
-    0.217,
-    "dudoso"
+    "2026-12-18",
+    0.15
    ],
-   "accion": "al día, coincide"
+   "accion": "al día, difiere 7.94 m"
   },
   {
    "var": "H_Formosa",
    "tipo": "h",
    "usa": true,
    "base": [
-    "2026-12-17",
-    7.94
+    "2026-12-18",
+    8.2
    ],
    "reporte": [
     "2026-12-17",
     7.77
    ],
    "informe": [
-    "2026-12-17",
-    0.0,
-    "dudoso"
+    "2026-12-18",
+    0.2
    ],
-   "accion": "al día, difiere 0.17 m"
+   "accion": "al día, difiere 8.00 m"
   },
   {
    "var": "Q_Andresito",
    "tipo": "q",
    "usa": true,
    "base": [
-    "2026-12-17",
-    4585.42
+    "2026-12-18",
+    3433.02
    ],
    "reporte": [
     "2026-12-17",
     4585.0
    ],
    "informe": [
-    "2026-12-17",
-    4585.0
+    "2026-12-18",
+    3433.0
    ],
    "accion": "al día, coincide"
   },
@@ -105,16 +101,16 @@
    "tipo": "q",
    "usa": true,
    "base": [
-    "2026-12-17",
-    36600.0
+    "2026-12-18",
+    37100.0
    ],
    "reporte": [
     "2026-12-17",
     36600.0
    ],
    "informe": [
-    "2026-12-17",
-    36600.0
+    "2026-12-18",
+    37100.0
    ],
    "accion": "al día, coincide"
   },
@@ -123,16 +119,16 @@
    "tipo": "q",
    "usa": true,
    "base": [
-    "2026-12-17",
-    39200.0
+    "2026-12-18",
+    38600.0
    ],
    "reporte": [
     "2026-12-17",
     39200.0
    ],
    "informe": [
-    "2026-12-17",
-    39200.0
+    "2026-12-18",
+    38600.0
    ],
    "accion": "al día, coincide"
   },
@@ -149,13 +145,13 @@
     25500.0
    ],
    "informe": [
-    "2026-12-17",
-    25500.0
+    "2026-12-18",
+    28500.0
    ],
-   "accion": "al día, coincide",
+   "accion": "guardado 2026-12-18 (solo comparación)",
    "ons": [
-    "2026-12-16",
-    25547.0
+    "2026-12-17",
+    27752.0
    ]
   },
   {
@@ -171,10 +167,10 @@
     29000.0
    ],
    "informe": [
-    "2026-12-17",
-    29000.0
+    "2026-12-18",
+    26000.0
    ],
-   "accion": "al día, coincide"
+   "accion": "guardado 2026-12-18 (solo comparación)"
   },
   {
    "var": "Q_Confluencia",
@@ -189,10 +185,10 @@
     30085.0
    ],
    "informe": [
-    "2026-12-17",
-    30085.0
+    "2026-12-18",
+    31933.0
    ],
-   "accion": "al día, coincide"
+   "accion": "guardado 2026-12-18 (solo comparación)"
   }
  ]
 }
