@@ -124,6 +124,7 @@ input[type=range].it{accent-color:var(--itaipu)} input[type=range].ig{accent-col
 #v-parte .est .v{font-size:42px;font-weight:800;line-height:1.05}#v-parte .est p{margin:4px 0 0;font-size:14px}
 #v-parte .recos li{margin:6px 0;line-height:1.4}#v-parte .recos b{color:var(--crit)}
 #v-parte .flyer{width:100%;max-width:420px;display:block;margin:0 auto;border-radius:12px;box-shadow:0 2px 12px rgba(0,0,0,.18)}
+#v-parte .flys{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}#v-parte figure{margin:0}#v-parte figcaption{text-align:center;font-size:13px;color:var(--ink2);margin-top:6px}
 #v-parte .acc{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;justify-content:center}
 #v-parte .tel{font-size:14px;line-height:1.6}#v-parte .tel a{color:var(--accent);font-weight:700}
 .status{font-size:13px;color:var(--ink2);text-align:center}
@@ -360,9 +361,14 @@ nav.tabs button[aria-selected="true"]{color:var(--accent);font-weight:700}
   <section class="view" id="v-parte" aria-label="Parte hidrométrico" hidden>
     <div id="pEstado"></div>
     <div class="card">
-      <h2>Flyer para compartir</h2>
-      <img class="flyer" id="pFlyer" alt="Flyer del parte hidrométrico del puerto Barranqueras" loading="lazy">
-      <div class="acc"><button class="btn" id="pShare" type="button">Compartir flyer</button><button class="btn2" id="pBajar" type="button">Descargar imagen</button></div>
+      <h2>Flyers para compartir</h2>
+      <div class="flys">
+        <figure><img class="flyer" id="pFlyerS" alt="Flyer simplificado: nivel del río en Barranqueras, qué se espera y recomendaciones" loading="lazy"><figcaption>Simplificado, para difusión</figcaption>
+          <div class="acc"><button class="btn" type="button" data-fly="s">Compartir</button><button class="btn2" type="button" data-baj="s">Descargar</button></div></figure>
+        <figure><img class="flyer" id="pFlyerT" alt="Flyer técnico: alturas de los últimos días, pronóstico del modelo y del INA" loading="lazy"><figcaption>Técnico: observado y proyección</figcaption>
+          <div class="acc"><button class="btn" type="button" data-fly="t">Compartir</button><button class="btn2" type="button" data-baj="t">Descargar</button></div></figure>
+      </div>
+      <div class="acc"><button class="btn" id="pShareAmbos" type="button">Compartir los dos</button></div>
       <p class="meta" id="pFlyerNota" style="display:block;text-align:center;margin-top:8px"></p>
     </div>
     <div class="card"><h2>Alturas observadas en Barranqueras</h2><p class="meta" style="display:block;margin:-2px 0 8px">Escala de Prefectura Naval Argentina (m). Media diaria publicada por el INA o lectura de Prefectura.</p><div id="pObs"></div></div>
@@ -745,17 +751,21 @@ function renderParte(){
     `<tr><td><b>Hoy</b></td><td class="n"><b>${m2(p.altura)}</b></td><td></td></tr></tbody></table>`;
   $('pRecTit').textContent={3:'Nivel de evacuación: recomendaciones',2:'Alerta por crecida: recomendaciones',1:'Vigilancia',0:'Recomendaciones'}[p.nivel];
   $('pRec').innerHTML=p.recomendaciones.map(([b,n])=>`<li><b>${esc(b)}</b> ${esc(n)}</li>`).join('');
-  const url='parte.png?v='+encodeURIComponent(p.generado); if($('pFlyer').dataset.u!==url){$('pFlyer').src=url;$('pFlyer').dataset.u=url}
+  for(const [id,f] of [['pFlyerS','parte_simple.png'],['pFlyerT','parte.png']]){const u=f+'?v='+encodeURIComponent(p.generado); if($(id).dataset.u!==u){$(id).src=u;$(id).dataset.u=u}}
   $('pFlyerNota').textContent=`Generado el ${p.generado.slice(8,10)}/${p.generado.slice(5,7)} a las ${p.generado.slice(11,16)} h.`;
 }
-async function flyerBlob(){const r=await fetch($('pFlyer').dataset.u||'parte.png',{cache:'no-store'}); if(!r.ok) throw new Error('No se pudo bajar el flyer'); return r.blob()}
-$('pShare').addEventListener('click',async()=>{
-  try{const b=await flyerBlob(), f=new File([b],`parte_barranqueras_${(PARTE&&PARTE.fecha)||''}.png`,{type:'image/png'});
-    if(navigator.canShare&&navigator.canShare({files:[f]})) await navigator.share({files:[f],title:'Parte hidrométrico · Puerto Barranqueras',text:PARTE?`Barranqueras ${fmt(PARTE.altura)} m (${PARTE.estado}). ${PARTE.resumen}`:''});
-    else{bajarBlob(b,f.name);aviso('Este navegador no permite compartir imágenes: se descargó el flyer.')}
-  }catch(e){if(e.name!=='AbortError') aviso(e.message,true)}});
+const FLY={s:['pFlyerS','parte_simple.png','simplificado'],t:['pFlyerT','parte.png','tecnico']};
+async function flyerFile(k){const [id,f,n]=FLY[k];const r=await fetch($(id).dataset.u||f,{cache:'no-store'}); if(!r.ok) throw new Error('No se pudo bajar el flyer');
+  return new File([await r.blob()],`parte_barranqueras_${n}_${(PARTE&&PARTE.fecha)||''}.png`,{type:'image/png'})}
 function bajarBlob(b,n){const u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=n;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)}
-$('pBajar').addEventListener('click',async()=>{try{bajarBlob(await flyerBlob(),`parte_barranqueras_${(PARTE&&PARTE.fecha)||''}.png`)}catch(e){aviso(e.message,true)}});
+async function compartir(ks){
+  try{const fs=await Promise.all(ks.map(flyerFile));
+    if(navigator.canShare&&navigator.canShare({files:fs})) await navigator.share({files:fs,title:'Parte hidrométrico · Puerto Barranqueras',text:PARTE?`Barranqueras ${fmt(PARTE.altura)} m (${PARTE.estado}). ${PARTE.resumen}`:''});
+    else{fs.forEach(f=>bajarBlob(f,f.name));aviso('Este navegador no permite compartir imágenes: se descargaron los flyers.')}
+  }catch(e){if(e.name!=='AbortError') aviso(e.message,true)}}
+document.querySelectorAll('[data-fly]').forEach(b=>b.addEventListener('click',()=>compartir([b.dataset.fly])));
+document.querySelectorAll('[data-baj]').forEach(b=>b.addEventListener('click',async()=>{try{const f=await flyerFile(b.dataset.baj);bajarBlob(f,f.name)}catch(e){aviso(e.message,true)}}));
+$('pShareAmbos').addEventListener('click',()=>compartir(['s','t']));
 
 /* ===================== actualización desde las fuentes (GitHub Actions) ===================== */
 const GH=(()=>{const h=location.hostname, seg=location.pathname.split('/').filter(Boolean)[0];

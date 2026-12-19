@@ -507,3 +507,10 @@ El **flyer** 9:16 (`docs/parte.png`, botón «Compartir flyer») lo genera `serv
 ### Flyer: gráficos y referencias (19/12/2026)
 
 «Últimos días» y «Pronóstico» comparten la misma escala vertical, con las líneas de alerta (6,00 m) y evacuación (6,50 m) y la línea punteada del récord de 1983. Colores por nivel: verde normal (< 5,50 m), amarillo vigilancia (5,50–6,00), naranja alerta (6,00–6,50) y rojo evacuación (≥ 6,50); el pronóstico usa los mismos colores en tono claro. Cada día del pronóstico tiene la barra del valor central del modelo M5, la línea vertical con el rango probable (P5–P95, el 90 % de los casos) y, si hay, el rombo del INA con su mínimo y máximo. Crecidas históricas de referencia en la escala de Barranqueras: 1983 8,60 m, 1905 8,57 m, 1992 8,25 m, 1998 8,17 m (APA Chaco; el récord de 1983 también en CONICET) y 2016 7,31 m (mayor registro de la base desde 2000). La pestaña Parte de la app las muestra con la diferencia respecto de la altura del día.
+
+### Dos flyers (19/12/2026)
+
+- `docs/parte.png`, **técnico**: altura del día, últimos 7 días y pronóstico a 10 días (modelo M5 con su rango e INA) con referencias de color, de incertidumbre y crecidas históricas, y los teléfonos. Sin recomendaciones.
+- `docs/parte_simple.png`, **simplificado** para difusión: nivel del río con la variación en 24 h, el nivel de referencia (evacuación o alerta), la banda de estado, «¿Qué se espera?» (tendencia y altura aproximada del modelo dentro de 7 días, redondeada a 5 cm), la recomendación principal, las recomendaciones completas, teléfonos de emergencia y logo de la Municipalidad. El color de la tarjeta y de la banda sigue el nivel.
+
+La pestaña Parte muestra los dos, con «Compartir» y «Descargar» para cada uno y «Compartir los dos».
