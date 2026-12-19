@@ -135,6 +135,14 @@ input[type=range].yy{accent-color:var(--yac)}
 .rng button{font:inherit;font-size:12px;padding:3px 9px;border-radius:999px;border:1px solid var(--grid);background:var(--panel);color:var(--ink2);cursor:pointer}
 .rng button.on{background:var(--ink);color:var(--panel);border-color:var(--ink)}
 .rng button:disabled{opacity:.35;cursor:not-allowed}
+.rec{margin:2px 0 4px}
+.recbar{position:relative;height:8px;margin:0 8px;border-radius:4px;background:var(--grid)}
+.recbar i{position:absolute;top:0;bottom:0;border-radius:4px}.recbar .r90{background:var(--line)}.recbar .r50{background:var(--ink2);opacity:.6}
+.recbar b{position:absolute;top:-3px;width:3px;height:14px;margin-left:-1.5px;border-radius:2px;background:var(--ink)}
+.recl{font-size:11.5px;color:var(--ink2);margin:6px 0 4px}
+.recc{display:flex;flex-wrap:wrap;gap:5px}
+.recc button{appearance:none;border:1px solid var(--line);background:var(--panel);color:var(--ink);font:inherit;font-size:12.5px;line-height:1.2;padding:5px 9px;border-radius:999px;cursor:pointer;min-height:30px}
+.recc button small{color:var(--ink2);font-size:11px}.recc button:hover{border-color:var(--ink2)}
 </style>
 <div class="wrap">
 <header>
@@ -652,6 +660,7 @@ function simMC(s){
 const S=expand({it:cur.it,ig:cur.ig,py:cur.py,ramp:3,dur:30});
 const PRESETS=[
   ['Sin cambios',{it:cur.it,ig:cur.ig,py:cur.py,ramp:3,dur:30}],
+  ...recPreset(),
   ['Itaipú 14.300 (INA)',{it:14300,ig:cur.ig,py:cur.py,ramp:2,dur:30}],
   ['Iguazú baja a 3.000',{it:cur.it,ig:3000,py:cur.py,ramp:5,dur:30}],
   ['Lluvias 3–5/10',{it:17000,ig:10000,py:cur.py,rIt:4,dIt:30,rIg:3,dIg:10,rPy:4,dPy:30}],
@@ -799,19 +808,55 @@ function draw(){
 }
 // ---------- Gráfico 2: altura con los caudales de Yacyretá y del Paraguay (nivel 1 de M5)
 const SY={yy:null,yp:null,rYY:3,dYY:30,rYP:3,dYP:30}; let ypKey=null, curYY=null, iyYY=-1;
+// ---------- valores más recurrentes de los caudales en los últimos 3 meses (densidad por núcleos sobre los datos diarios)
+var REC=null, recKey=null;
+function recCalc(arr,paso){
+  const i0=Math.max(0,t0-91), v=[]; for(let t=i0;t<=t0;t++){const x=arr&&arr[t]; if(x!=null&&x>0)v.push(+x)}
+  if(v.length<20)return null; v.sort((a,b)=>a-b); const n=v.length;
+  const q=p=>{const i=(n-1)*p,f=Math.floor(i);return v[f]+(v[Math.min(f+1,n-1)]-v[f])*(i-f)}, r=x=>Math.round(x/paso)*paso;
+  const m=v.reduce((a,b)=>a+b,0)/n, sd=Math.sqrt(v.reduce((a,b)=>a+(b-m)**2,0)/n);
+  const h=Math.max(paso,0.9*Math.min(sd,(q(.75)-q(.25))/1.34||sd)*Math.pow(n,-.2));      // ancho de Silverman
+  const G=300,g=[],dn=[]; for(let i=0;i<G;i++){const x=v[0]+(v[n-1]-v[0])*i/(G-1);let s=0;for(const y of v)s+=Math.exp(-.5*((x-y)/h)**2);g.push(x);dn.push(s)}
+  const pk=[]; for(let i=0;i<G;i++) if((i===0||dn[i]>=dn[i-1])&&(i===G-1||dn[i]>dn[i+1]))pk.push(i);
+  pk.sort((a,b)=>dn[b]-dn[a]); const modas=[];
+  for(const i of pk){const pct=v.filter(y=>Math.abs(y-g[i])<h).length/n;
+    if(pct>=.10&&modas.every(o=>Math.abs(o.x-g[i])>2*h))modas.push({x:g[i],v:r(g[i]),pct:Math.round(100*pct)}); if(modas.length===2)break}
+  if(!modas.length)modas.push({x:q(.5),v:r(q(.5)),pct:Math.round(100*v.filter(y=>Math.abs(y-q(.5))<h).length/n)});
+  return {n,desde:D.fechas[i0],p10:r(q(.1)),p25:r(q(.25)),p50:r(q(.5)),p75:r(q(.75)),p90:r(q(.9)),modas};
+}
+function recGet(){const k=D.fechas[t0]+'|'+D.fechas.length; if(k!==recKey){recKey=k;
+  REC={it:recCalc(D.QI,100),ig:recCalc(D.QG,100),py:recCalc(D.QP,50),yy:recCalc(D.QY,100)}} return REC}
+function recUI(id,R){
+  const r=document.getElementById(id); if(!r)return; const old=document.getElementById('rec'+id); if(old)old.remove(); if(!R)return;
+  const mn=+r.min,mx=+r.max,pos=x=>Math.max(0,Math.min(100,(x-mn)/(mx-mn)*100)), nfm=x=>nf.format(x);
+  const cerca=x=>R.modas.some(o=>Math.abs(o.v-x)<=0.05*x);
+  const ch=(t,v,tt)=>`<button type="button" data-v="${v}" title="${tt}">${t}</button>`;
+  const b=document.createElement('div'); b.id='rec'+id; b.className='rec';
+  b.innerHTML=`<div class="recbar" title="Últimos 3 meses: franja clara, 8 de cada 10 días; franja oscura, la mitad central; marcas, los valores más frecuentes"><i class="r90" style="left:${pos(R.p10)}%;width:${pos(R.p90)-pos(R.p10)}%"></i><i class="r50" style="left:${pos(R.p25)}%;width:${pos(R.p75)-pos(R.p25)}%"></i>${R.modas.map(o=>`<b style="left:${pos(o.v)}%"></b>`).join('')}</div>`+
+    `<div class="recl">Más recurrentes en los últimos 3 meses (desde el ${R.desde.slice(8,10)}/${R.desde.slice(5,7)}):</div><div class="recc">`+
+    R.modas.map((o,i)=>ch(`${i?'También':'Más frecuente'} ${nfm(o.v)} <small>${o.pct} % de los días</small>`,o.v,'Valor alrededor del cual se concentraron más días')).join('')+
+    (R.modas.some(o=>o.v===R.p50)?'':ch(`Mediana ${nfm(R.p50)}`,R.p50,'La mitad de los días estuvo por debajo'))+(cerca(R.p10)?'':ch(`Bajo ${nfm(R.p10)}`,R.p10,'Solo 1 de cada 10 días estuvo por debajo'))+
+    (cerca(R.p90)?'':ch(`Alto ${nfm(R.p90)}`,R.p90,'Solo 1 de cada 10 días estuvo por encima'))+`</div>`;
+  r.insertAdjacentElement('afterend',b);
+  b.querySelectorAll('button').forEach(x=>x.onclick=()=>{r.value=x.dataset.v;r.dispatchEvent(new Event('input',{bubbles:true}))});
+}
+function recTodos(){const R=recGet();[['rIt',R.it],['rIg',R.ig],['rPy',R.py],['rYY',R.yy],['rYP',R.py]].forEach(([i,x])=>recUI(i,x))}
+function recPreset(){const R=recGet(); return R.it&&R.ig&&R.py?[['Más frecuentes (3 meses)',{it:R.it.modas[0].v,ig:R.ig.modas[0].v,py:R.py.modas[0].v,ramp:4,dur:30}]]:[]}
+
 function ypInit(){
   const QYo=D.QY||[]; iyYY=-1; for(let t=Math.min(t0,QYo.length-1);t>=0;t--) if(QYo[t]!=null){iyYY=t;break}
   curYY=iyYY>=0?QYo[iyYY]:(D.QI[t0]+D.QG[t0]);
   Object.assign(SY,{yy:curYY,yp:cur.py,rYY:3,dYY:30,rYP:3,dYP:30});
   document.getElementById('oYY').textContent='hoy '+nf.format(Math.round(curYY))+(iyYY>=0&&iyYY<t0?' (al '+dlabel(D.fechas[iyYY])+')':'');
   document.getElementById('oYP').textContent='hoy '+nf.format(Math.round(cur.py));
-  const PR=[['Sin cambios',{yy:curYY,yp:cur.py,rYY:3,dYY:30,rYP:3,dYP:30}],
+  const RQ=recGet(), PR=[['Sin cambios',{yy:curYY,yp:cur.py,rYY:3,dYY:30,rYP:3,dYP:30}],
+    ...(RQ.yy&&RQ.py?[[`Más frecuentes 3 meses (${nf.format(RQ.yy.modas[0].v)} · ${nf.format(RQ.py.modas[0].v)})`,{yy:RQ.yy.modas[0].v,yp:RQ.py.modas[0].v,rYY:4,dYY:30,rYP:7,dYP:30}]]:[]),
     ['Mín. probable INA 30/09 (14.900)',{yy:14900,rYY:4,dYY:30}],['Máx. probable INA 30/09 (25.500)',{yy:25500,rYY:6,dYY:30}],
     ['Alerta EBY/INA (25.000)',{yy:25000,rYY:5,dYY:30}],['Evacuación EBY/INA (30.000)',{yy:30000,rYY:7,dYY:30}],
     ['Pulso 22.000 por 7 días',{yy:22000,rYY:3,dYY:7}],['Paraguay en crecida (7.000)',{yp:7000,rYP:10,dYP:30}]];
   const box=document.getElementById('presetsYP'); box.innerHTML='';
   PR.forEach(([n,v],i)=>{const b=document.createElement('button');b.type='button';b.textContent=n;b.onclick=()=>{Object.assign(SY,v);if(i===0){const lk=document.getElementById('ypLink');if(lk)lk.checked=false}ypSync();drawYP();[...box.children].forEach((c,j)=>c.classList.toggle('on',j===i))};box.appendChild(b)});
-  box.children[0].classList.add('on'); ypSync();
+  box.children[0].classList.add('on'); ypSync(); recTodos();
 }
 function ypSync(){[['YY','yy'],['YP','yp']].forEach(([id,k])=>{document.getElementById('r'+id).value=SY[k];document.getElementById('n'+id).value=Math.round(SY[k]);document.getElementById('rR'+id).value=SY['r'+id];document.getElementById('rD'+id).value=SY['d'+id]})}
 function ypOff(){[...document.getElementById('presetsYP').children].forEach(c=>c.classList.remove('on'))}

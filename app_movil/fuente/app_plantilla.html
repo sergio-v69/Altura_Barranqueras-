@@ -171,6 +171,14 @@ nav.tabs button[aria-selected="true"]{color:var(--accent);font-weight:700}
 .rng button{font:inherit;font-size:12px;padding:3px 9px;border-radius:999px;border:1px solid var(--grid);background:var(--panel);color:var(--ink2);cursor:pointer}
 .rng button.on{background:var(--ink);color:var(--panel);border-color:var(--ink)}
 .rng button:disabled{opacity:.35;cursor:not-allowed}
+.rec{margin:2px 0 4px}
+.recbar{position:relative;height:8px;margin:0 8px;border-radius:4px;background:var(--grid)}
+.recbar i{position:absolute;top:0;bottom:0;border-radius:4px}.recbar .r90{background:var(--line)}.recbar .r50{background:var(--ink2);opacity:.6}
+.recbar b{position:absolute;top:-3px;width:3px;height:14px;margin-left:-1.5px;border-radius:2px;background:var(--ink)}
+.recl{font-size:11.5px;color:var(--ink2);margin:6px 0 4px}
+.recc{display:flex;flex-wrap:wrap;gap:5px}
+.recc button{appearance:none;border:1px solid var(--line);background:var(--panel);color:var(--ink);font:inherit;font-size:12.5px;line-height:1.2;padding:5px 9px;border-radius:999px;cursor:pointer;min-height:30px}
+.recc button small{color:var(--ink2);font-size:11px}.recc button:hover{border-color:var(--ink2)}
 </style>
 </head>
 <body>
@@ -621,6 +629,7 @@ let PRESETS=[];
 function mkPresets(){
   PRESETS=[
     ['Sin cambios',{it:cur.it,ig:cur.ig,py:cur.py,ramp:3,dur:30}],
+    ...recPreset(),
     ['Itaipú +2.000',{it:Math.min(35000,cur.it+2000),ig:cur.ig,py:cur.py,ramp:2,dur:30}],
     ['Iguazú baja a 3.000',{it:cur.it,ig:3000,py:cur.py,ramp:5,dur:30}],
     ['Lluvias fuertes',{it:17000,ig:10000,py:cur.py,rIt:4,dIt:30,rIg:3,dIg:10,rPy:4,dPy:30}],

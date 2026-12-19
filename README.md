@@ -524,3 +524,7 @@ Ajustes del 19/12/2026: los flyers solo nombran a la Municipalidad de Resistenci
 ### 35. Fuente alternativa: copernicus.com.ar
 
 `completar_copernicus()` lee https://copernicus.com.ar/rio/barranqueras (título tipo «… HOY — 7,63 m · actualizado 19/12»), respeta su robots.txt y, como las alturas manuales, solo completa días sin dato oficial del INA; descarta saltos poco creíbles. Una carga manual o de copernicus se reemplaza por una lectura más nueva del mismo día, y el dato oficial del INA siempre queda por encima. La revisión cada 2 horas también mira esta página. Resultado de la última lectura: `datos/copernicus.json`.
+
+### 36. Caudales más recurrentes en los simuladores
+
+Debajo de cada barra de caudal (Itaipú, Iguazú, Paraguay, Yacyretá) aparece una franja con la distribución de los últimos 3 meses (clara: 8 de cada 10 días, P10–P90; oscura: la mitad central, P25–P75; marcas: valores más frecuentes) y botones para pasar la barra al valor más frecuente, a un segundo valor frecuente si lo hay, a la mediana, o a los valores bajo (P10) y alto (P90). Los valores más frecuentes son los picos de una densidad por núcleos (ancho de Silverman) sobre los caudales diarios y se recalculan solos con cada actualización. Hay un escenario nuevo, «Más frecuentes (3 meses)», en los dos simuladores. El estudio completo está en `analisis/caudales_recurrentes.py` (resultado en `analisis/caudales_recurrentes.json`).
