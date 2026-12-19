@@ -749,6 +749,36 @@ def completar_con_pna(c):
     return {"ok": True, "puertos": len(pna), "agregados": agregados}
 
 
+MANUAL_CSV = DAT / "alturas_manuales.csv"
+
+def completar_manual(c):
+    """Alturas cargadas a mano (por ejemplo, leídas en la página de Prefectura cuando el INA todavía no publicó).
+    datos/alturas_manuales.csv: fecha,columna,altura,fuente,nota. Solo completan días que la base no tiene;
+    si después llega el dato oficial para ese día, queda el oficial."""
+    if not MANUAL_CSV.exists():
+        return {"ok": True, "agregados": 0}
+    import csv
+    c.execute("CREATE TABLE IF NOT EXISTS origen (fecha TEXT, columna TEXT, fuente TEXT, valor REAL, PRIMARY KEY (fecha, columna))")
+    agregados = 0
+    for r in csv.DictReader(MANUAL_CSV.open(encoding="utf-8")):
+        try:
+            f, col, v = r["fecha"].strip(), r["columna"].strip(), float(r["altura"].replace(",", "."))
+            date.fromisoformat(f)
+        except Exception:
+            continue
+        if col not in columnas(c):
+            continue
+        x = c.execute(f'SELECT "{col}" FROM serie WHERE fecha=?', (f,)).fetchone()
+        if x and x[0] is not None:
+            log(f"   manual {col} {f}: {v:.2f} m · la base ya tiene {x[0]:.2f} m (queda el dato oficial)")
+            continue
+        guardar(c, col, {f: v})
+        c.execute("INSERT OR REPLACE INTO origen VALUES (?,?,?,?)", (f, col, "manual " + r.get("fuente", "").strip(), v))
+        agregados += 1
+        log(f"   manual {col} {f}: {v:.2f} m agregado ({r.get('fuente', '').strip()})")
+    return {"ok": True, "agregados": agregados}
+
+
 def actualizar(con_ml=True):
     with LOCK:
         if ESTADO["estado"] == "corriendo":
@@ -771,6 +801,7 @@ def actualizar(con_ml=True):
                 log(f"   verificación con las páginas del INA: no se pudo completar ({e})")
             try:
                 resumen["pna"] = completar_con_pna(c); c.commit()
+                resumen["manual"] = completar_manual(c); c.commit()
             except Exception as e:
                 log(f"   PNA: no se pudo completar ({e})")
             paso("4/7 Pronóstico oficial del INA", 70)

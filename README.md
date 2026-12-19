@@ -484,3 +484,7 @@ Necesita, una vez por equipo, una clave de GitHub de la cuenta dueña del reposi
 - Usado como tendencia dentro de M5: con la tendencia GRRR de Yacyretá, el error a 6–7 días baja de 0,27–0,33 m a 0,25–0,30 m; Paraguay e Iguazú no cambian nada.
 - Umbrales de Flood Hub en altura (con su propia escala de caudal): Advertencia ≈ 7,9 m, Peligro ≈ 8,9 m, Extrema ≈ 9,8 m (aproximado, ±0,5 m).
 - Para usarlo en tiempo real hace falta la API de Flood Forecasting (lista de espera + clave de Google Cloud).
+
+### Alturas cargadas a mano (19/12/2026)
+
+`datos/alturas_manuales.csv` (fecha, columna, altura, fuente, nota) permite cargar una altura leída en otra fuente, por ejemplo la página de Prefectura, cuando el INA todavía no la publicó y Prefectura no responde desde GitHub. La actualización la agrega solo si la base no tiene ese día, con origen «manual» en la tabla `origen`; si después llega el dato oficial de ese día, queda el oficial.
