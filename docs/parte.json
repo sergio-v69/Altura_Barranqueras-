@@ -3,7 +3,7 @@
  "rio": "Paraná",
  "alerta": 6.0,
  "evacuacion": 6.5,
- "generado": "2026-12-19T16:50-03:00",
+ "generado": "2026-12-19T17:03-03:00",
  "fecha": "2026-12-19",
  "altura": 7.58,
  "variacion_24h": 0.27,
@@ -206,7 +206,7 @@
  },
  "recomendaciones": [
   [
-   "Si vivís en zonas ribereñas o fuera de las defensas,",
+   "Si vivís en zonas ribereñas, bajas o fuera de las defensas,",
    "preparate para evacuar y seguí las indicaciones de Defensa Civil."
   ],
   [
@@ -215,7 +215,11 @@
   ],
   [
    "Cortá la electricidad",
-   "y el gas antes de dejar la vivienda."
+   "y cerrá la garrafa o el tubo de gas antes de dejar la vivienda."
+  ],
+  [
+   "No dejes a tus mascotas solas:",
+   "si tenés que evacuar, llevalas con vos."
   ],
   [
    "Ayudá",
