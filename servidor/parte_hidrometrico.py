@@ -86,7 +86,7 @@ def construir(api=None):
     if proy and nivel >= 2:
         ult = proy[-1]["m5"]
         resumen = (f"El río sigue {'creciendo' if pico['m5'] > h0 + 0.05 else 'alto'}: el modelo proyecta "
-                   f"{(fmt(pico['m5']) + " m")} el {_dl(pico['fecha'])}" + (f" y el INA {(fmt(ina[-1]['central']) + " m")} el {_dl(ina[-1]['fecha'])}" if ina else "") + ".")
+                   f"{(fmt(pico['m5']) + ' m')} el {_dl(pico['fecha'])}" + (f" y el INA {(fmt(ina[-1]['central']) + ' m')} el {_dl(ina[-1]['fecha'])}" if ina else "") + ".")
     else:
         resumen = "Sin crecidas importantes previstas en los próximos días."
     return {"puerto": "Barranqueras", "rio": "Paraná", "alerta": ALERTA, "evacuacion": EVAC,
