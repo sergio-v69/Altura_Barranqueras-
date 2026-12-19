@@ -4,9 +4,9 @@ import json, sqlite3, sys
 from pathlib import Path
 import numpy as np, pandas as pd
 RAIZ = Path(__file__).resolve().parents[1]
-VARS = {"Q_Yacyreta_ef": ("Yacyretá (efluente)", 500), "Q_Pilcomayo": ("Paraguay (Pto. Pilcomayo)", 250),
-        "Q_Itaipu_def": ("Itaipú (descarga)", 500), "Q_Andresito": ("Iguazú (Andresito)", 250),
-        "Q_Corrientes": ("Paraná en Corrientes", 500)}
+VARS = {"Q_Yacyreta_ef": ("Yacyretá (efluente)", 100), "Q_Pilcomayo": ("Paraguay (Pto. Pilcomayo)", 50),
+        "Q_Itaipu_def": ("Itaipú (descarga)", 100), "Q_Andresito": ("Iguazú (Andresito)", 100),
+        "Q_Corrientes": ("Paraná en Corrientes", 100)}
 
 def kde_modas(x, n_mod=3):
     """Picos de una estimación de densidad (núcleo gaussiano, ancho de Silverman): valores más recurrentes."""
@@ -15,7 +15,7 @@ def kde_modas(x, n_mod=3):
     h = 0.9 * min(x.std(), (np.percentile(x, 75) - np.percentile(x, 25)) / 1.34) * len(x) ** -0.2 or x.std() * 0.3
     g = np.linspace(x.min(), x.max(), 600)
     dens = np.exp(-0.5 * ((g[:, None] - x[None, :]) / h) ** 2).sum(1) / (len(x) * h * np.sqrt(2 * np.pi))
-    pk = [i for i in range(1, len(g) - 1) if dens[i] >= dens[i - 1] and dens[i] > dens[i + 1]]
+    pk = [i for i in range(len(g)) if (i == 0 or dens[i] >= dens[i - 1]) and (i == len(g) - 1 or dens[i] > dens[i + 1])]
     pk = sorted(pk, key=lambda i: -dens[i])
     out = []
     for i in pk:   # proporción de días a ±h del pico, para saber cuán "recurrente" es
