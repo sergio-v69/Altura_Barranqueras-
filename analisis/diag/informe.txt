@@ -1,0 +1,53 @@
+== TabProno ==
+20261219 404 7348
+20261218 200 482815
+Title:           TabProno20261218
+Producer:        Skia/PDF m161 Google Docs Renderer
+Custom Metadata: no
+Metadata Stream: no
+Tagged:          yes
+UserProperties:  no
+Suspects:        no
+Form:            none
+JavaScript:      no
+Pages:           1
+Encrypted:       no
+Page size:       596 x 842 pts (A4)
+Page rot:        0
+File size:       482815 bytes
+Optimized:       no
+PDF version:     1.4
+caracteres de texto: 690
+href="../archivos/alerta/Cuadro_2026dic19.pdf"
+href="../archivos/alerta/TabProno20261218.pdf"
+== Prefectura ==
+curl -4: 000 0 B, conexión 0.000000s, total 60.000753s, ip 
+curl -4: falló (28)
+curl -6: 000 0 B, conexión 0.000000s, total 0.255838s, ip 
+curl -6: falló (6)
+curl : 000 0 B, conexión 0.000000s, total 60.000684s, ip 
+curl : falló (28)
+http (sin s): 000 total 30.001172s
+http: falló (28)
+192.231.120.130 contenidosweb.prefecturanaval.gob.ar
+{
+  "ip": "172.208.144.227",
+  "city": "Cheyenne",
+  "region": "Wyoming",
+  "country": "US",
+  "loc": "41.1400,-104.8203",
+  "org": "AS8075 Microsoft Corporation",
+  "postal": "82001",
+  "timezone": "America/Denver",
+  "readme": "https://ipinfo.io/missingauth"
+}
+relay r.jina.ai: 422 740 B
+total 896
+drwxr-xr-x 2 runner runner   4096 Dec 19 18:28 .
+drwxr-xr-x 4 runner runner   4096 Dec 19 18:25 ..
+-rw-r--r-- 1 runner runner 482815 Dec 19 18:25 TabProno_20261218.pdf
+-rw-r--r-- 1 runner runner    690 Dec 19 18:25 TabProno_20261218.txt
+-rw-r--r-- 1 runner runner   1219 Dec 19 18:28 informe.txt
+-rw-r--r-- 1 runner runner 406261 Dec 19 18:25 pag_20261218-1.png
+-rw-r--r-- 1 runner runner   1497 Dec 19 18:25 pag_20261218-1.txt
+-rw-r--r-- 1 runner runner    740 Dec 19 18:28 pna_jina.txt
