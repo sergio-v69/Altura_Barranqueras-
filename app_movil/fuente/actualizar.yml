@@ -43,6 +43,9 @@ jobs:
       - name: Generar data.json de la app
         if: steps.rev.outputs.correr == 'true'
         run: python app_movil/fuente/generar_datos.py docs/data.json
+      - name: Parte hidrométrico y flyer
+        if: steps.rev.outputs.correr == 'true'
+        run: python servidor/parte_hidrometrico.py docs/parte.png || echo "No se pudo generar el flyer"
       - name: Excel de pronósticos para descargar desde la app
         if: steps.rev.outputs.correr == 'true'
         run: cp pronosticos/Pronosticos_Barranqueras.xlsx docs/ 2>/dev/null || echo "Sin Excel"

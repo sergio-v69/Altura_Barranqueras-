@@ -12,6 +12,11 @@ def main(destino=None):
     S.inicializar()
     d = S.datos_api()
     d["generado"] = datetime.now(timezone(timedelta(hours=-3))).isoformat(timespec="minutes")
+    try:
+        import parte_hidrometrico as PH
+        d["parte"] = PH.construir(d)
+    except Exception as e:
+        print("parte hidrométrico: no se pudo armar", e)
     destino = Path(destino) if destino else RAIZ / "docs" / "data.json"
     destino.parent.mkdir(parents=True, exist_ok=True)
     destino.write_text(json.dumps(d, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")

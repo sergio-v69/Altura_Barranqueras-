@@ -118,6 +118,14 @@ input[type=range].it{accent-color:var(--itaipu)} input[type=range].ig{accent-col
 @keyframes gira{to{transform:rotate(360deg)}}
 #cFuentes details{margin-top:10px;font-size:13px;color:var(--ink2)}#cFuentes summary{cursor:pointer;min-height:32px;display:flex;align-items:center}
 #cFuentes input[type=password]{width:100%;font:inherit;font-size:16px;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink);margin:6px 0}
+#v-parte table{width:100%;border-collapse:collapse;font-size:14px}#v-parte th{font-size:12px;font-weight:600;color:var(--ink2);text-align:left;padding:4px 6px;border-bottom:1px solid var(--line)}
+#v-parte td{padding:7px 6px;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}#v-parte td.n{text-align:right}#v-parte th.n{text-align:right}
+#v-parte .est{border-radius:14px;padding:14px 16px;color:#fff;margin-bottom:12px}#v-parte .est h2{color:inherit;opacity:.9;margin:0 0 2px}
+#v-parte .est .v{font-size:42px;font-weight:800;line-height:1.05}#v-parte .est p{margin:4px 0 0;font-size:14px}
+#v-parte .recos li{margin:6px 0;line-height:1.4}#v-parte .recos b{color:var(--crit)}
+#v-parte .flyer{width:100%;max-width:420px;display:block;margin:0 auto;border-radius:12px;box-shadow:0 2px 12px rgba(0,0,0,.18)}
+#v-parte .acc{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;justify-content:center}
+#v-parte .tel{font-size:14px;line-height:1.6}#v-parte .tel a{color:var(--accent);font-weight:700}
 .status{font-size:13px;color:var(--ink2);text-align:center}
 .status:empty{display:none}
 .status.err{color:var(--crit)}
@@ -126,7 +134,7 @@ input[type=range].it{accent-color:var(--itaipu)} input[type=range].ig{accent-col
 .eq{font-family:var(--f-mono);font-size:12.5px;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px;overflow-x:auto;white-space:pre;line-height:1.55}
 .btn{appearance:none;border:0;background:var(--accent);color:var(--panel);font:inherit;font-weight:600;padding:12px 16px;border-radius:12px;width:100%;cursor:pointer;min-height:48px}
 .btn.sec{background:transparent;color:var(--accent);border:1px solid var(--accent)}
-nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--panel);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(3,1fr);padding-bottom:env(safe-area-inset-bottom)}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--panel);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,1fr);padding-bottom:env(safe-area-inset-bottom)}
 nav.tabs button{appearance:none;border:0;background:none;color:var(--ink2);font:inherit;font-size:12px;height:var(--tab-h);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;cursor:pointer}
 nav.tabs button svg{width:24px;height:24px}
 nav.tabs button[aria-selected="true"]{color:var(--accent);font-weight:700}
@@ -349,6 +357,24 @@ nav.tabs button[aria-selected="true"]{color:var(--accent);font-weight:700}
   </section>
 
   <!-- ===================== INFO ===================== -->
+  <section class="view" id="v-parte" aria-label="Parte hidrométrico" hidden>
+    <div id="pEstado"></div>
+    <div class="card">
+      <h2>Flyer para compartir</h2>
+      <img class="flyer" id="pFlyer" alt="Flyer del parte hidrométrico del puerto Barranqueras" loading="lazy">
+      <div class="acc"><button class="btn" id="pShare" type="button">Compartir flyer</button><button class="btn2" id="pBajar" type="button">Descargar imagen</button></div>
+      <p class="meta" id="pFlyerNota" style="display:block;text-align:center;margin-top:8px"></p>
+    </div>
+    <div class="card"><h2>Alturas observadas en Barranqueras</h2><p class="meta" style="display:block;margin:-2px 0 8px">Escala de Prefectura Naval Argentina (m). Media diaria publicada por el INA o lectura de Prefectura.</p><div id="pObs"></div></div>
+    <div class="card"><h2>Pronóstico oficial del INA para Barranqueras</h2><div id="pIna"></div></div>
+    <div class="card"><h2>Proyección diaria del modelo</h2><p class="meta" style="display:block;margin:-2px 0 8px" id="pModNota"></p><div id="pMod"></div></div>
+    <div class="card"><h2>Aguas arriba</h2><p class="meta" style="display:block;margin:-2px 0 8px">Última altura en las escalas que anticipan lo que llega a Barranqueras.</p><div id="pArr"></div></div>
+    <div class="card"><h2 id="pRecTit">Recomendaciones</h2><ul class="recos" id="pRec"></ul></div>
+    <div class="card tel"><h2>Ante cualquier emergencia</h2>
+      ResiBot, Centro de Atención Digital: <a href="tel:+543624858825">3624 858825</a><br>
+      Dirección General de Defensa Civil: <a href="tel:+543625162913">362 516 2913</a> · <a href="tel:+543625299957">362 529 9957</a></div>
+  </section>
+
   <section class="view info" id="v-info" aria-label="Información" hidden>
     <div class="card" id="cInstall">
       <h2>Instalar en el celular</h2>
@@ -391,6 +417,7 @@ H   = 1,371 + 4,516·ln(Q_t/10.000)
 <nav class="tabs" role="tablist" aria-label="Secciones">
   <button role="tab" aria-selected="true" data-v="hoy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 15c2.5-2 4.5-2 7 0s4.5 2 7 0 3-1.5 4-1"/><path d="M3 19c2.5-2 4.5-2 7 0s4.5 2 7 0 3-1.5 4-1"/><path d="M12 3v8M9 8l3 3 3-3"/></svg>Hoy</button>
   <button role="tab" aria-selected="false" data-v="sim"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg>Simular</button>
+  <button role="tab" aria-selected="false" data-v="parte"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/></svg>Parte</button>
   <button role="tab" aria-selected="false" data-v="info"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.01"/></svg>Info</button>
 </nav>
 
@@ -398,7 +425,7 @@ H   = 1,371 + 4,516·ln(Q_t/10.000)
 /* ===================== constantes del modelo (generadas desde el simulador) ===================== */
 /*@@CONST@@*/
 const HZ = 30;
-let D, N, t0, cur, ML = [], INA = [], META = {};
+let D, N, t0, cur, ML = [], INA = [], META = {}, PARTE = null;
 /* ===================== motor de cálculo (idéntico al simulador de escritorio) ===================== */
 /*@@MOTOR@@*/
 
@@ -423,6 +450,7 @@ function aplicar(api){
   cur = {it:D.QI[iq>=0?iq:t0], ig:D.QG[t0], py:D.QP[t0]};
   ML = (api.ML||[]).filter(p=>p.f>D.fechas[t0]);
   INA = (api.INA||[]).filter(p=>p.f>D.fechas[t0]);
+  PARTE = api.parte||null;
   META = api;
   Object.assign(S, expand({it:cur.it,ig:cur.ig,py:cur.py,ramp:3,dur:30}));
   mkPresets(); buildPresets(); sync();
@@ -680,15 +708,50 @@ function renderSim(){
   $('sWarn').innerHTML=(r.QtMax>M5.qtmax*1.02||r.eqQt>M5.qtmax*1.02)?`<div class="warnbox">El caudal total supera el máximo usado en la calibración (${nf.format(Math.round(M5.qtmax))} m³/s): el resultado es una extrapolación.</div>`:'';
 }
 let vista='hoy';
-function render(){ renderHoy(); if(vista==='sim') renderSim(); }
+function render(){ renderHoy(); if(vista==='sim') renderSim(); if(vista==='parte') renderParte(); }
 document.querySelectorAll('nav.tabs button').forEach(b=>b.addEventListener('click',()=>{
   vista=b.dataset.v; document.querySelectorAll('nav.tabs button').forEach(x=>x.setAttribute('aria-selected',x===b));
-  ['hoy','sim','info'].forEach(v=>$('v-'+v).hidden=v!==vista); window.scrollTo(0,0);
-  if(vista==='sim') renderSim(); if(vista==='hoy') renderHoy();
+  ['hoy','sim','parte','info'].forEach(v=>$('v-'+v).hidden=v!==vista); window.scrollTo(0,0);
+  if(vista==='sim') renderSim(); if(vista==='hoy') renderHoy(); if(vista==='parte') renderParte();
 }));
 ['oBand','oMC','oM1'].forEach(i=>$(i).addEventListener('change',renderSim));
 $('oNino').addEventListener('change',e=>{M5A=e.target.checked?M5N:M5;renderHoy();renderSim()});
 $('btnUpd').addEventListener('click',()=>actualizar(true));
+
+/* ===================== parte hidrométrico ===================== */
+
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const m2=v=>v==null?'–':fmt(v);
+const sg=v=>v==null?'–':(v>0?'+':v<0?'−':'')+fmt(Math.abs(v));
+function renderParte(){
+  const p=PARTE; if(!p){$('pEstado').innerHTML='<div class="card">El parte todavía no está disponible: se genera con la próxima actualización.</div>';return}
+  const col={0:'var(--sim)',1:'#b98900',2:'#e07b00',3:'var(--crit)'}[p.nivel];
+  $('pEstado').innerHTML=`<div class="est" style="background:${col}"><h2>Puerto Barranqueras · ${esc(p.estado)}</h2><div class="v">${m2(p.altura)} m</div>
+    <p>${esc(p.estado_texto)} · ${dname(p.fecha)} ${dl(p.fecha)} · ${sg(p.variacion_24h)} m en 24 h, ${sg(p.variacion_7d)} m en 7 días</p><p>${esc(p.resumen)}</p></div>`;
+  $('pObs').innerHTML='<table><thead><tr><th>Día</th><th class="n">Altura</th><th class="n">Variación</th><th>Fuente</th></tr></thead><tbody>'+
+    p.observado.slice().reverse().map((o,i,a)=>`<tr><td>${dname(o.fecha)} ${dl(o.fecha)}</td><td class="n"><b>${m2(o.altura)}</b></td><td class="n">${a[i+1]?sg(o.altura-a[i+1].altura):''}</td><td>${esc(o.fuente)}</td></tr>`).join('')+'</tbody></table>';
+  const iv=p.ina.valores||[];
+  $('pIna').innerHTML=iv.length?`<p class="meta" style="display:block;margin:-2px 0 8px">Emitido el ${dl(p.ina.emision)} (tendencias en valores medios diarios).</p><table><thead><tr><th>Fecha</th><th class="n">Mínimo</th><th class="n">Central</th><th class="n">Máximo</th></tr></thead><tbody>`+
+    iv.map(x=>`<tr><td>${dname(x.fecha)} ${dl(x.fecha)}</td><td class="n">${m2(x.minimo)}</td><td class="n"><b>${m2(x.central)}</b></td><td class="n">${m2(x.maximo)}</td></tr>`).join('')+'</tbody></table>':'<p>Sin pronóstico vigente del INA.</p>';
+  $('pModNota').textContent=`${p.modelo.nombre}, con los caudales de hoy sostenidos; rango probable P5–P95. Machine learning: pronóstico independiente a 7 días.`;
+  $('pMod').innerHTML='<table><thead><tr><th>Fecha</th><th class="n">M5</th><th class="n">Rango</th><th class="n">ML</th></tr></thead><tbody>'+
+    p.modelo.dias.map(q=>{const c=q.m5>=p.evacuacion?'var(--crit)':q.m5>=p.alerta?'#e07b00':'inherit';return `<tr><td>${dname(q.fecha)} ${dl(q.fecha)}</td><td class="n" style="color:${c}"><b>${m2(q.m5)}</b></td><td class="n">${m2(q.m5_min)} a ${m2(q.m5_max)}</td><td class="n">${m2(q.ml)}</td></tr>`}).join('')+'</tbody></table>';
+  $('pArr').innerHTML='<table><thead><tr><th>Escala</th><th>Río</th><th class="n">Altura</th><th class="n">24 h</th></tr></thead><tbody>'+
+    p.aguas_arriba.map(a=>`<tr><td>${esc(a.estacion)}</td><td>${esc(a.rio)}</td><td class="n"><b>${m2(a.altura)}</b>${a.fecha!==p.fecha?` <span class="meta">(${dl(a.fecha)})</span>`:''}</td><td class="n">${sg(a.variacion)}</td></tr>`).join('')+'</tbody></table>';
+  $('pRecTit').textContent={3:'Nivel de evacuación: recomendaciones',2:'Alerta por crecida: recomendaciones',1:'Vigilancia',0:'Recomendaciones'}[p.nivel];
+  $('pRec').innerHTML=p.recomendaciones.map(([b,n])=>`<li><b>${esc(b)}</b> ${esc(n)}</li>`).join('');
+  const url='parte.png?v='+encodeURIComponent(p.generado); if($('pFlyer').dataset.u!==url){$('pFlyer').src=url;$('pFlyer').dataset.u=url}
+  $('pFlyerNota').textContent=`Generado el ${p.generado.slice(8,10)}/${p.generado.slice(5,7)} a las ${p.generado.slice(11,16)} h.`;
+}
+async function flyerBlob(){const r=await fetch($('pFlyer').dataset.u||'parte.png',{cache:'no-store'}); if(!r.ok) throw new Error('No se pudo bajar el flyer'); return r.blob()}
+$('pShare').addEventListener('click',async()=>{
+  try{const b=await flyerBlob(), f=new File([b],`parte_barranqueras_${(PARTE&&PARTE.fecha)||''}.png`,{type:'image/png'});
+    if(navigator.canShare&&navigator.canShare({files:[f]})) await navigator.share({files:[f],title:'Parte hidrométrico · Puerto Barranqueras',text:PARTE?`Barranqueras ${fmt(PARTE.altura)} m (${PARTE.estado}). ${PARTE.resumen}`:''});
+    else{bajarBlob(b,f.name);aviso('Este navegador no permite compartir imágenes: se descargó el flyer.')}
+  }catch(e){if(e.name!=='AbortError') aviso(e.message,true)}});
+function bajarBlob(b,n){const u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=n;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)}
+$('pBajar').addEventListener('click',async()=>{try{bajarBlob(await flyerBlob(),`parte_barranqueras_${(PARTE&&PARTE.fecha)||''}.png`)}catch(e){aviso(e.message,true)}});
+
 /* ===================== actualización desde las fuentes (GitHub Actions) ===================== */
 const GH=(()=>{const h=location.hostname, seg=location.pathname.split('/').filter(Boolean)[0];
   return h.endsWith('.github.io')&&seg?{own:h.split('.')[0],repo:seg}:{own:'sergio-v69',repo:'Altura_Barranqueras-'}})();
