@@ -1,0 +1,19 @@
+name: Diagnóstico de fuentes (TabProno y Prefectura)
+on:
+  workflow_dispatch: {}
+  push:
+    branches: [main]
+    paths: ['.github/workflows/diag.yml', 'analisis/diag_fuentes.sh']
+permissions:
+  contents: write
+jobs:
+  diag:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get install -y -qq tesseract-ocr tesseract-ocr-spa poppler-utils
+      - run: bash analisis/diag_fuentes.sh
+      - run: |
+          git config user.name "github-actions"; git config user.email "github-actions@users.noreply.github.com"
+          git pull --rebase origin main || true; git add -f analisis/diag; git commit -m "Diagnóstico de fuentes" && git push || echo sin cambios
