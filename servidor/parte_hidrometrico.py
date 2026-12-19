@@ -196,6 +196,9 @@ def flyer(p, destino):
             d.line((ix * s, Yv(iv["maximo"]) * s, ix * s, Yv(iv["minimo"]) * s), fill=(23, 64, 140), width=3 * s)
             r = 9; yc = Yv(iv["central"])
             d.polygon([(ix * s, (yc - r) * s), ((ix + r) * s, yc * s), (ix * s, (yc + r) * s), ((ix - r) * s, yc * s)], fill=(23, 64, 140))
+            et = fmt(iv["central"]); fe = F(900, 18); ew = tw(et, fe) + 12                              # valor del INA
+            ex1 = min(ix + 4 + ew / 2, 1078); ex0 = ex1 - ew; ey1 = min(Yv(iv["maximo"]), yc - r) - 6
+            RR((ex0, ey1 - 26, ex1, ey1), 6, fill=(23, 64, 140)); T((ex0 + ex1) / 2, ey1 - 13, et, fe, WHITE, "mm")
         df = date.fromisoformat(q["fecha"]); T(cx, y + alto + 26, f"{DIAC[df.weekday()]} {df.day}", F(700, 20), MUT, "ms")
     y += alto + 36
     # aclaraciones del pronóstico
@@ -205,7 +208,7 @@ def flyer(p, destino):
     T(P + 32, y + 12, "Línea: rango probable del modelo (90 % de los casos entre esos valores)", F(700, 19), INK, "lm"); y += 27
     r = 9; cx0, cy0 = P + 12, y + 12
     d.polygon([(cx0 * s, (cy0 - r) * s), ((cx0 + r) * s, cy0 * s), (cx0 * s, (cy0 + r) * s), ((cx0 - r) * s, cy0 * s)], fill=(23, 64, 140))
-    T(P + 32, y + 12, f"Rombo: pronóstico oficial del INA" + (f" del {_dl(p['ina']['emision'])}" if p["ina"]["emision"] else "") + ", con su mínimo y máximo", F(700, 19), INK, "lm"); y += 31
+    T(P + 32, y + 12, f"Rombo y recuadro azul: pronóstico oficial del INA" + (f" del {_dl(p['ina']['emision'])}" if p["ina"]["emision"] else "") + ", con su mínimo y máximo", F(700, 19), INK, "lm"); y += 31
     # referencias históricas
     for x0 in (P, P + 18): d.line((x0 * s, (y + 13) * s, (x0 + 11) * s, (y + 13) * s), fill=DGREY, width=2 * s)
     T(P + 36, y + 12, "Crecidas históricas:", F(900, 21), INK, "lm"); x = P + 36 + tw("Crecidas históricas:", F(900, 21)) + 10
