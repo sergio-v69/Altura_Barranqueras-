@@ -1,6 +1,6 @@
 #!/bin/bash
 # Diagnóstico de acceso desde GitHub a TabProno (INA) y a la página de alturas de Prefectura. Deja todo en analisis/diag/.
-cd "$(dirname "$0")/diag"; UA="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36"
+mkdir -p "$(dirname "$0")/diag"; cd "$(dirname "$0")/diag"; UA="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36"
 echo "== TabProno ==" > informe.txt
 for i in 0 1 2 3 4 5 6; do f=$(TZ=America/Argentina/Buenos_Aires date -d "-$i day" +%Y%m%d)
   code=$(curl -s -m 60 -A "$UA" -o TabProno_$f.pdf -w "%{http_code} %{size_download}" https://www.ina.gov.ar/archivos/alerta/TabProno$f.pdf); echo "$f $code" >> informe.txt
