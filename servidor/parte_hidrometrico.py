@@ -306,22 +306,23 @@ def flyer_simple(p, destino):
     # ---------- nivel del río ----------
     d0 = date.fromisoformat(p["fecha"]); y = 330
     T(540, y, f"{DIAS[d0.weekday()].capitalize()} {_dl(p['fecha'])} · escala de Prefectura Naval", M(600, 28), GRIS, "ma"); y += 50
-    T(540, y, "Nivel del río", M(800, 44, True), GRIS, "ma"); y += 54
-    num = fmt(p["altura"]) + " m"; fN = M(900, 150, True); wn = tw(num, fN)
+    RR((110, y - 8, 970, y + 262), 34, fill=C)                      # recuadro de la altura, color del nivel
+    T(540, y + 10, "Nivel del río", M(800, 42, True), WHITE, "ma"); y += 60
+    num = fmt(p["altura"]) + " m"; fN = M(900, 146, True); wn = tw(num, fN)
     v = p["variacion_24h"] or 0; var = ("+" if v > 0 else "−" if v < 0 else "") + fmt(abs(v)) + " m"
     fV = M(800, 40); wv = max(tw(var, fV), tw("en 24 h", M(600, 30))) + 70; x0 = 540 - (wn + 30 + wv) / 2
-    T(x0, y, num, fN, GT)
-    ax = x0 + wn + 50; ay = y + 92
+    T(x0, y - 8, num, fN, WHITE)
+    ax = x0 + wn + 50; ay = y + 84
     if abs(v) >= 0.01:
         dn = -1 if v > 0 else 1; tip = ay + dn * 34; bs = tip - dn * 30
-        d.polygon([(ax * s, tip * s), ((ax - 22) * s, bs * s), ((ax + 22) * s, bs * s)], fill=GT)
-        y1, y2 = sorted((bs, ay - dn * 36)); d.rectangle(((ax - 8) * s, y1 * s, (ax + 8) * s, y2 * s), fill=GT)
-    T(ax + 36, y + 60, var, fV, GRIS); T(ax + 36, y + 108, "en 24 h", M(600, 30), GRIS); y += 190
+        d.polygon([(ax * s, tip * s), ((ax - 22) * s, bs * s), ((ax + 22) * s, bs * s)], fill=WHITE)
+        y1, y2 = sorted((bs, ay - dn * 36)); d.rectangle(((ax - 8) * s, y1 * s, (ax + 8) * s, y2 * s), fill=WHITE)
+    T(ax + 36, y + 52, var, fV, WHITE); T(ax + 36, y + 100, "en 24 h", M(600, 30), WHITE); y += 222
     # banda de estado
     ban = {3: "SUPERÓ EL NIVEL DE EVACUACIÓN", 2: "SUPERÓ EL NIVEL DE ALERTA", 1: "CERCA DEL NIVEL DE ALERTA", 0: "SIN ALERTA POR EL RÍO"}[p["nivel"]]
     sub = {3: f"Evacuación: {fmt(EVAC)} m", 2: f"Alerta: {fmt(ALERTA)} m · Evacuación: {fmt(EVAC)} m", 1: f"Alerta: {fmt(ALERTA)} m", 0: f"Alerta: {fmt(ALERTA)} m"}[p["nivel"]]
     fB = M(900, 36, True); wb = tw(ban, fB) + 80
-    RR((540 - wb / 2, y, 540 + wb / 2, y + 70), 35, fill=C); T(540, y + 35, ban, fB, WHITE, "mm"); y += 84
+    RR((540 - wb / 2, y, 540 + wb / 2, y + 70), 35, fill=WHITE, outline=C, width=int(5 * s)); T(540, y + 35, ban, fB, C, "mm"); y += 84
     T(540, y, sub, M(700, 28), GRIS, "ma"); y += 52
     # qué se espera
     dias7 = [q for q in p["modelo"]["dias"] if q["dias"] <= 7]; h0 = p["altura"]

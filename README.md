@@ -516,3 +516,5 @@ El **flyer** 9:16 (`docs/parte.png`, botón «Compartir flyer») lo genera `serv
 La pestaña Parte muestra los dos, con «Compartir» y «Descargar» para cada uno y «Compartir los dos».
 
 El flyer simplificado sigue el diseño de las placas de la Municipalidad de Resistencia («Recomendaciones para los días de lluvia», «El Niño», «Buen Contribuyente»): encabezado gris claro con borde de nube e ícono a color, títulos en Montserrat negrita cursiva, panel verde con tarjeta blanca de bordes amarillo y celeste, íconos de línea grises con texto verde, barra blanca de Defensa Civil y logo de la Municipalidad en blanco. Montserrat (licencia SIL Open Font) está en `servidor/assets_muni/fonts/`; los íconos de casa, enchufe y calle anegada son los de la placa oficial y el resto se dibujan en el mismo estilo.
+
+En el flyer simplificado la altura va en un recuadro del color del nivel (rojo en evacuación) y la banda de estado queda con borde de ese color. En la pestaña Parte cada flyer tiene botones de pantalla completa y compartir sobre la imagen (también se abre tocándola); en pantalla completa hay botones para compartir, descargar y cerrar.

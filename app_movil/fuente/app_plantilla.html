@@ -124,6 +124,11 @@ input[type=range].it{accent-color:var(--itaipu)} input[type=range].ig{accent-col
 #v-parte .est .v{font-size:42px;font-weight:800;line-height:1.05}#v-parte .est p{margin:4px 0 0;font-size:14px}
 #v-parte .recos li{margin:6px 0;line-height:1.4}#v-parte .recos b{color:var(--crit)}
 #v-parte .flyer{width:100%;max-width:420px;display:block;margin:0 auto;border-radius:12px;box-shadow:0 2px 12px rgba(0,0,0,.18)}
+#v-parte .fwrap{position:relative}#v-parte .fwrap img{cursor:zoom-in}#v-parte .fbar{position:absolute;top:6px;right:6px;display:flex;gap:5px}#v-parte .fbar .ib{width:34px;height:34px}
+.ib{appearance:none;border:0;width:40px;height:40px;border-radius:50%;background:rgba(0,0,0,.55);color:#fff;display:grid;place-items:center;cursor:pointer}
+#visor{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.92);display:flex;flex-direction:column}#visor[hidden]{display:none}
+#visor .vbar{display:flex;justify-content:flex-end;gap:8px;padding:10px 12px calc(10px + env(safe-area-inset-top)) 12px}
+#visor .vimg{flex:1;min-height:0;overflow:auto;display:grid;place-items:center;padding:0 8px 12px}#visor img{max-width:100%;max-height:100%;object-fit:contain;touch-action:pinch-zoom}
 #v-parte .flys{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}#v-parte figure{margin:0}#v-parte figcaption{text-align:center;font-size:13px;color:var(--ink2);margin-top:6px}
 #v-parte .acc{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;justify-content:center}
 #v-parte .tel{font-size:14px;line-height:1.6}#v-parte .tel a{color:var(--accent);font-weight:700}
@@ -363,10 +368,12 @@ nav.tabs button[aria-selected="true"]{color:var(--accent);font-weight:700}
     <div class="card">
       <h2>Flyers para compartir</h2>
       <div class="flys">
-        <figure><img class="flyer" id="pFlyerS" alt="Flyer simplificado: nivel del río en Barranqueras, qué se espera y recomendaciones" loading="lazy"><figcaption>Simplificado, para difusión</figcaption>
-          <div class="acc"><button class="btn" type="button" data-fly="s">Compartir</button><button class="btn2" type="button" data-baj="s">Descargar</button></div></figure>
-        <figure><img class="flyer" id="pFlyerT" alt="Flyer técnico: alturas de los últimos días, pronóstico del modelo y del INA" loading="lazy"><figcaption>Técnico: observado y proyección</figcaption>
-          <div class="acc"><button class="btn" type="button" data-fly="t">Compartir</button><button class="btn2" type="button" data-baj="t">Descargar</button></div></figure>
+        <figure class="fwrap"><img class="flyer" id="pFlyerS" alt="Flyer simplificado: nivel del río en Barranqueras, qué se espera y recomendaciones" loading="lazy"><figcaption>Simplificado, para difusión</figcaption>
+          <div class="fbar"><button class="ib" type="button" data-fs="s" aria-label="Ver en pantalla completa" title="Pantalla completa"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button><button class="ib" type="button" data-fly="s" aria-label="Compartir" title="Compartir"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="M8.2 10.8l7.6-4.4M8.2 13.2l7.6 4.4"/></svg></button></div>
+          <div class="acc"><button class="btn" type="button" data-fly="s">Compartir</button><button class="btn2" type="button" data-fs="s">Pantalla completa</button><button class="btn2" type="button" data-baj="s">Descargar</button></div></figure>
+        <figure class="fwrap"><img class="flyer" id="pFlyerT" alt="Flyer técnico: alturas de los últimos días, pronóstico del modelo y del INA" loading="lazy"><figcaption>Técnico: observado y proyección</figcaption>
+          <div class="fbar"><button class="ib" type="button" data-fs="t" aria-label="Ver en pantalla completa" title="Pantalla completa"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button><button class="ib" type="button" data-fly="t" aria-label="Compartir" title="Compartir"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="M8.2 10.8l7.6-4.4M8.2 13.2l7.6 4.4"/></svg></button></div>
+          <div class="acc"><button class="btn" type="button" data-fly="t">Compartir</button><button class="btn2" type="button" data-fs="t">Pantalla completa</button><button class="btn2" type="button" data-baj="t">Descargar</button></div></figure>
       </div>
       <div class="acc"><button class="btn" id="pShareAmbos" type="button">Compartir los dos</button></div>
       <p class="meta" id="pFlyerNota" style="display:block;text-align:center;margin-top:8px"></p>
@@ -382,6 +389,10 @@ nav.tabs button[aria-selected="true"]{color:var(--accent);font-weight:700}
       Dirección General de Defensa Civil: <a href="tel:+543625162913">362 516 2913</a> · <a href="tel:+543625299957">362 529 9957</a></div>
   </section>
 
+  <div id="visor" hidden role="dialog" aria-modal="true" aria-label="Flyer en pantalla completa">
+    <div class="vbar"><button class="ib" type="button" id="vShare" aria-label="Compartir" title="Compartir"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="M8.2 10.8l7.6-4.4M8.2 13.2l7.6 4.4"/></svg></button><button class="ib" type="button" id="vBajar" aria-label="Descargar" title="Descargar"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></button><button class="ib" type="button" id="vCerrar" aria-label="Cerrar" title="Cerrar"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <div class="vimg"><img id="vImg" alt=""></div>
+  </div>
   <section class="view info" id="v-info" aria-label="Información" hidden>
     <div class="card" id="cInstall">
       <h2>Instalar en el celular</h2>
@@ -766,6 +777,18 @@ async function compartir(ks){
 document.querySelectorAll('[data-fly]').forEach(b=>b.addEventListener('click',()=>compartir([b.dataset.fly])));
 document.querySelectorAll('[data-baj]').forEach(b=>b.addEventListener('click',async()=>{try{const f=await flyerFile(b.dataset.baj);bajarBlob(f,f.name)}catch(e){aviso(e.message,true)}}));
 $('pShareAmbos').addEventListener('click',()=>compartir(['s','t']));
+let visorK=null;
+function abrirVisor(k){visorK=k;const [id]=FLY[k];$('vImg').src=$(id).dataset.u||$(id).src;$('vImg').alt=$(id).alt;$('visor').hidden=false;
+  const v=$('visor');try{if(v.requestFullscreen) v.requestFullscreen().catch(()=>{}); else if(v.webkitRequestFullscreen) v.webkitRequestFullscreen()}catch(e){}
+  $('vCerrar').focus()}
+function cerrarVisor(){$('visor').hidden=true;try{if(document.fullscreenElement) document.exitFullscreen()}catch(e){}}
+document.querySelectorAll('[data-fs]').forEach(b=>b.addEventListener('click',()=>abrirVisor(b.dataset.fs)));
+$('pFlyerS').addEventListener('click',()=>abrirVisor('s'));$('pFlyerT').addEventListener('click',()=>abrirVisor('t'));
+$('vCerrar').addEventListener('click',cerrarVisor);
+$('vShare').addEventListener('click',()=>visorK&&compartir([visorK]));
+$('vBajar').addEventListener('click',async()=>{try{const f=await flyerFile(visorK);bajarBlob(f,f.name)}catch(e){aviso(e.message,true)}});
+document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&!$('visor').hidden&&document.fullscreenEnabled) $('visor').hidden=true});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('visor').hidden) cerrarVisor()});
 
 /* ===================== actualización desde las fuentes (GitHub Actions) ===================== */
 const GH=(()=>{const h=location.hostname, seg=location.pathname.split('/').filter(Boolean)[0];
