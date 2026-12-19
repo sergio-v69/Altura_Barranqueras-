@@ -237,138 +237,155 @@ def flyer(p, destino):
 
 
 # ------------------------------------------------------------------ flyer simplificado (para difusión)
+# Diseño de las placas de la Municipalidad de Resistencia (p. ej. «Recomendaciones para los días de lluvia»):
+# fondo gris claro con borde de nube, títulos en Montserrat negrita cursiva, panel verde con tarjeta blanca
+# de bordes amarillo y celeste, íconos de línea grises con texto verde, barra blanca de Defensa Civil y logo blanco.
+RECO_ICONO = {"Si vivís en zonas ribereñas o fuera de las defensas,": "casa", "Prepará un bolso": "bolso",
+              "Cortá la electricidad": "enchufe", "Ayudá": "personas", "No camines ni circules": "anegada",
+              "Informate solo": "celular", "Prepará un plan de evacuación": "bolso", "Poné en altura": "casa",
+              "Si vivís en zonas ribereñas,": "casa", "Seguí los partes": "celular",
+              "El río está cerca del nivel de alerta:": "celular", "Revisá tu plan familiar": "personas",
+              "Sin riesgo de desborde por ahora:": "celular"}
+
+
 def flyer_simple(p, destino):
-    """Versión corta: altura del día, estado, qué se espera, recomendación principal, recomendaciones y teléfonos."""
-    from PIL import Image, ImageDraw, ImageFont
+    import math
+    from PIL import Image, ImageDraw, ImageFont, ImageFilter
     A = lambda *a: str(AQUI / "assets_muni" / Path(*a))
-    s = 2; W, H = 1080 * s, 1920 * s; P = 50
-    WHITE = (255, 255, 255); INK = (22, 33, 52); NAVY = (23, 48, 84); GREEN = (0, 137, 58); DGREY = (67, 64, 65)
-    NIVC = {0: (0, 122, 52), 1: (214, 160, 0), 2: (226, 110, 0), 3: (183, 28, 28)}; C = NIVC[p["nivel"]]
-    F = lambda w, z: ImageFont.truetype(A("fonts", f"Nunito-{w}.ttf"), int(z * s))
-    img = Image.new("RGB", (W, H), (244, 247, 251)); d = ImageDraw.Draw(img)
-    T = lambda x, y, t, f, c=INK, a="la": d.text((x * s, y * s), t, font=f, fill=c, anchor=a)
+    s = 2; W, H = 1080 * s, 1920 * s
+    BG = (241, 241, 241); WHITE = (255, 255, 255); G1 = (0, 146, 63); G2 = (0, 107, 52); GT = (26, 148, 71)
+    GRIS = (77, 77, 77); ICO = (90, 90, 90); AMA = (246, 196, 72); CEL = (110, 190, 228)
+    ROJO = (200, 30, 35); NIVC = {0: G1, 1: (214, 160, 0), 2: (226, 110, 0), 3: ROJO}; C = NIVC[p["nivel"]]
+    def M(w, z, it=False):
+        f = ImageFont.truetype(A("fonts", "Montserrat-Italic-VF.ttf" if it else "Montserrat-VF.ttf"), int(z * s)); f.set_variation_by_axes([w]); return f
+    img = Image.new("RGB", (W, H), BG); d = ImageDraw.Draw(img)
+    T = lambda x, y, t, f, c=GRIS, a="la": d.text((x * s, y * s), t, font=f, fill=c, anchor=a)
     tw = lambda t, f: d.textlength(t, font=f) / s
     RR = lambda b, r, **k: d.rounded_rectangle(tuple(v * s for v in b), radius=r * s, **k)
-    # ---------- fondo: cielo y río ----------
-    import math
-    for yy in range(0, 760):
-        t = yy / 760
-        col = (int(40 + 120 * t), int(98 + 110 * t), int(160 + 70 * t)) if yy < 330 else (int(48 + 150 * (t - .43) / .57 * 1.3), int(110 + 120 * (t - .43) / .57), int(160 + 80 * (t - .43) / .57))
-        col = tuple(min(255, max(0, c)) for c in col)
-        d.rectangle((0, yy * s, W, (yy + 1) * s), fill=col)
-    for k in range(9):                                           # ondas del río
-        y0 = 360 + k * 46; amp = 6 + k
-        pts = [(x * s, (y0 + amp * math.sin(x / 55 + k)) * s) for x in range(0, 1081, 12)]
-        d.line(pts, fill=(255, 255, 255, 0) if False else (200, 225, 245), width=int(3 * s))
-    for yy in range(640, 820):                                    # funde con el fondo claro
-        t = (yy - 640) / 180; base = img.getpixel((10, yy * s))
-        d.rectangle((0, yy * s, W, (yy + 1) * s), fill=tuple(int(b + (g - b) * t) for b, g in zip(base, (244, 247, 251))))
-    # ---------- encabezado ----------
-    for k in range(3):                                            # ícono de ondas
-        y0 = 70 + k * 26; pts = [((P + x) * s, (y0 + 8 * math.sin(x / 16)) * s) for x in range(0, 101, 4)]
-        d.line(pts, fill=WHITE, width=int(10 * s), joint="curve")
-    T(P + 125, 44, "Río Paraná", F(900, 56), WHITE); T(P + 125, 108, "Puerto Barranqueras", F(800, 40), WHITE)
-    d0 = date.fromisoformat(p["fecha"]); fecha = f"{DIAS[d0.weekday()].capitalize()} {_dl(p['fecha'])}"
-    cx = 1080 - P - max(tw(fecha, F(900, 34)), tw("Prefectura Naval", F(700, 28))) - 70
-    RR((cx, 58, cx + 54, 110), 8, outline=WHITE, width=int(5 * s)); d.rectangle((cx * s, 58 * s, (cx + 54) * s, 72 * s), fill=WHITE)
-    for dx in (14, 40): d.line(((cx + dx) * s, 48 * s, (cx + dx) * s, 62 * s), fill=WHITE, width=int(5 * s))
-    T(cx + 70, 56, fecha, F(900, 34), WHITE); T(cx + 70, 98, "Prefectura Naval", F(700, 28), WHITE)
-    # ---------- tarjeta del nivel ----------
-    y = 200; RR((P + 40, y, 1080 - P - 40, y + 400), 34, fill=WHITE)
-    RR((P + 46, y + 6, 1080 - P - 46, y + 300), 30, fill=C); d.rectangle(((P + 46) * s, (y + 270) * s, (1080 - P - 46) * s, (y + 300) * s), fill=C)
-    T(P + 100, y + 26, "Nivel del río", F(900, 52), WHITE)
-    T(P + 92, y + 90, fmt(p["altura"]) + " m", F(900, 168), WHITE)
-    v = p["variacion_24h"] or 0; ax = 742; ay = y + 160
-    if abs(v) >= 0.01:                                            # flecha de subida o bajada
-        dn = -1 if v > 0 else 1; tip = ay + dn * 42; base = tip - dn * 36
-        d.polygon([(ax * s, tip * s), ((ax - 28) * s, base * s), ((ax + 28) * s, base * s)], fill=WHITE)
-        y1, y2 = sorted((base, ay - dn * 42)); d.rectangle(((ax - 10) * s, y1 * s, (ax + 10) * s, y2 * s), fill=WHITE)
-    T(888, y + 124, ("+" if v > 0 else "−" if v < 0 else "") + fmt(abs(v)) + " m", F(900, 42), WHITE, "ma"); T(888, y + 176, "en 24 h", F(800, 32), WHITE, "ma")
-    ref = (f"Nivel de evacuación: ", fmt(EVAC) + " m") if p["nivel"] >= 2 else ("Nivel de alerta: ", fmt(ALERTA) + " m")
-    f1, f2 = F(700, 44), F(900, 52); wt = tw(ref[0], f1) + tw(ref[1], f2)
-    T(540 - wt / 2, y + 352, ref[0], f1, INK, "lm"); T(540 - wt / 2 + tw(ref[0], f1), y + 352, ref[1], f2, NAVY, "lm")
-    # ---------- banda de estado ----------
-    y = 640; ban = {3: "SUPERADO EL NIVEL DE EVACUACIÓN", 2: "SUPERADO EL NIVEL DE ALERTA", 1: "CERCA DEL NIVEL DE ALERTA", 0: "SIN ALERTA POR EL RÍO"}[p["nivel"]]
-    RR((P, y, 1080 - P, y + 92), 46, fill=C)
-    fb = F(900, 40); wb = tw(ban, fb) + 90; bx = 540 - wb / 2
-    tx, ty = bx + 32, y + 46
-    d.polygon([(tx * s, (ty - 30) * s), ((tx + 34) * s, (ty + 28) * s), ((tx - 34) * s, (ty + 28) * s)], outline=WHITE, width=int(5 * s))
-    d.line((tx * s, (ty - 10) * s, tx * s, (ty + 10) * s), fill=WHITE, width=int(6 * s)); d.ellipse(((tx - 4) * s, (ty + 16) * s, (tx + 4) * s, (ty + 24) * s), fill=WHITE)
-    T(bx + 90, y + 46, ban, fb, WHITE, "lm")
-    # ---------- qué se espera / recomendación ----------
-    y = 760; RR((P, y, 1080 - P, y + 350), 30, fill=(221, 236, 250))
-    d.line((540 * s, (y + 40) * s, 540 * s, (y + 310) * s), fill=(160, 190, 220), width=int(3 * s))
-    # izquierda
-    cx0 = P + 30; RR((cx0, y + 34, cx0 + 46, y + 80), 7, outline=NAVY, width=int(4 * s)); d.rectangle((cx0 * s, (y + 34) * s, (cx0 + 46) * s, (y + 46) * s), fill=NAVY)
-    T(cx0 + 62, y + 57, "¿Qué se espera?", F(900, 40), NAVY, "lm")
-    dias7 = [q for q in p["modelo"]["dias"] if q["dias"] <= 7]
+    # ---------- panel verde (degradé) ----------
+    top = 330
+    for yy in range(top, 1920):
+        t = (yy - top) / (1920 - top); d.rectangle((0, yy * s, W, (yy + 1) * s), fill=tuple(int(a + (b - a) * t) for a, b in zip(G1, G2)))
+    # ---------- tarjeta blanca con bordes amarillo y celeste ----------
+    cx0, cy0, cx1, cy1 = 58, 300, 1022, 1572
+    RR((cx0 + 14, cy0, cx1 + 14, cy1 + 14), 46, outline=CEL, width=int(4 * s))
+    RR((cx0 + 7, cy0, cx1 + 7, cy1 + 7), 46, outline=AMA, width=int(4 * s))
+    RR((cx0, cy0 - 40, cx1, cy1), 46, fill=WHITE)
+    # ---------- encabezado gris con borde de nube ----------
+    d.rectangle((0, 0, W, 300 * s), fill=BG)
+    for k in range(-1, 12):
+        cx = k * 104 + 40; r = 72 if k % 2 else 60
+        d.ellipse(((cx - r) * s, (300 - r - 6) * s, (cx + r) * s, (300 + r - 34) * s), fill=BG)
+    # sombra suave de la nube
+    sh = Image.new("L", (W, H), 0); sd = ImageDraw.Draw(sh)
+    for k in range(-1, 12):
+        cx = k * 104 + 40; r = 72 if k % 2 else 60
+        sd.ellipse(((cx - r) * s, (300 - r + 2) * s, (cx + r) * s, (300 + r - 26) * s), fill=60)
+    sh = sh.filter(ImageFilter.GaussianBlur(8 * s)); base = img.copy(); dark = Image.new("RGB", (W, H), (150, 150, 150))
+    img.paste(Image.composite(dark, base, sh), (0, 0)); d = ImageDraw.Draw(img)
+    T_ = lambda *a, **k: None
+    d.rectangle((0, 0, W, 296 * s), fill=BG)
+    for k in range(-1, 12):
+        cx = k * 104 + 40; r = 72 if k % 2 else 60
+        d.ellipse(((cx - r) * s, (300 - r - 6) * s, (cx + r) * s, (300 + r - 34) * s), fill=BG)
+    # ícono: casa con agua (colores del paraguas de la placa oficial)
+    ix, iy = 205, 150
+    d.polygon([((ix - 105) * s, (iy - 10) * s), (ix * s, (iy - 100) * s), ((ix + 105) * s, (iy - 10) * s)], fill=(236, 88, 64))
+    d.rectangle(((ix - 75) * s, (iy - 14) * s, (ix + 75) * s, (iy + 70) * s), fill=WHITE, outline=(48, 60, 78), width=int(6 * s))
+    d.rectangle(((ix - 22) * s, (iy + 14) * s, (ix + 22) * s, (iy + 70) * s), fill=(48, 60, 78))
+    for k, col in enumerate([(70, 160, 220), (120, 195, 240)]):
+        pts = [((ix - 120 + x) * s, (iy + 62 + k * 22 + 9 * math.sin(x / 14)) * s) for x in range(0, 241, 4)]
+        d.line(pts, fill=col, width=int(12 * s))
+    for (dx, dy, r) in [(-70, -95, 13), (95, -80, 11)]:
+        cx, cy = ix + dx, iy + dy
+        d.polygon([(cx * s, (cy - r * 1.9) * s), ((cx - r * .9) * s, (cy - r * .2) * s), ((cx + r * .9) * s, (cy - r * .2) * s)], fill=(70, 160, 220))
+        d.ellipse(((cx - r) * s, (cy - r) * s, (cx + r) * s, (cy + r) * s), fill=(70, 160, 220))
+    T(370, 62, "PARTE DEL RÍO", M(500, 46, True), GRIS)
+    T(370, 112, "PARANÁ EN", M(900, 70, True), GRIS)
+    T(370, 186, "BARRANQUERAS", M(900, 70, True), GRIS)
+    # ---------- nivel del río ----------
+    d0 = date.fromisoformat(p["fecha"]); y = 330
+    T(540, y, f"{DIAS[d0.weekday()].capitalize()} {_dl(p['fecha'])} · escala de Prefectura Naval", M(600, 28), GRIS, "ma"); y += 50
+    T(540, y, "Nivel del río", M(800, 44, True), GRIS, "ma"); y += 54
+    num = fmt(p["altura"]) + " m"; fN = M(900, 150, True); wn = tw(num, fN)
+    v = p["variacion_24h"] or 0; var = ("+" if v > 0 else "−" if v < 0 else "") + fmt(abs(v)) + " m"
+    fV = M(800, 40); wv = max(tw(var, fV), tw("en 24 h", M(600, 30))) + 70; x0 = 540 - (wn + 30 + wv) / 2
+    T(x0, y, num, fN, GT)
+    ax = x0 + wn + 50; ay = y + 92
+    if abs(v) >= 0.01:
+        dn = -1 if v > 0 else 1; tip = ay + dn * 34; bs = tip - dn * 30
+        d.polygon([(ax * s, tip * s), ((ax - 22) * s, bs * s), ((ax + 22) * s, bs * s)], fill=GT)
+        y1, y2 = sorted((bs, ay - dn * 36)); d.rectangle(((ax - 8) * s, y1 * s, (ax + 8) * s, y2 * s), fill=GT)
+    T(ax + 36, y + 60, var, fV, GRIS); T(ax + 36, y + 108, "en 24 h", M(600, 30), GRIS); y += 190
+    # banda de estado
+    ban = {3: "SUPERÓ EL NIVEL DE EVACUACIÓN", 2: "SUPERÓ EL NIVEL DE ALERTA", 1: "CERCA DEL NIVEL DE ALERTA", 0: "SIN ALERTA POR EL RÍO"}[p["nivel"]]
+    sub = {3: f"Evacuación: {fmt(EVAC)} m", 2: f"Alerta: {fmt(ALERTA)} m · Evacuación: {fmt(EVAC)} m", 1: f"Alerta: {fmt(ALERTA)} m", 0: f"Alerta: {fmt(ALERTA)} m"}[p["nivel"]]
+    fB = M(900, 36, True); wb = tw(ban, fB) + 80
+    RR((540 - wb / 2, y, 540 + wb / 2, y + 70), 35, fill=C); T(540, y + 35, ban, fB, WHITE, "mm"); y += 84
+    T(540, y, sub, M(700, 28), GRIS, "ma"); y += 52
+    # qué se espera
+    dias7 = [q for q in p["modelo"]["dias"] if q["dias"] <= 7]; h0 = p["altura"]
     pk = max(dias7, key=lambda q: q["m5"]) if dias7 else None; mn = min(dias7, key=lambda q: q["m5"]) if dias7 else None
-    h0 = p["altura"]
-    if pk and pk["m5"] > h0 + 0.05: txt, obj, sube = ("El río seguirá", "subiendo"), pk, 1
-    elif mn and mn["m5"] < h0 - 0.05: txt, obj, sube = ("El río comenzará", "a bajar"), mn, -1
-    else: txt, obj, sube = ("El río se", "mantendrá estable"), (dias7[-1] if dias7 else None), 0
-    ax0, ay0 = P + 40, y + 200                                    # flecha de tendencia
-    pts = [(ax0, ay0 + 40 * sube), (ax0 + 40, ay0 + 10 * sube), (ax0 + 66, ay0 + 24 * sube), (ax0 + 120, ay0 - 40 * sube)]
-    d.line([(x * s, yv * s) for x, yv in pts], fill=NAVY, width=int(8 * s), joint="curve")
-    ex, ey = pts[-1]; ang = math.atan2(pts[-1][1] - pts[-2][1], pts[-1][0] - pts[-2][0])
-    d.polygon([(ex * s + 26 * s * math.cos(ang), ey * s + 26 * s * math.sin(ang)),
-               (ex * s + 18 * s * math.cos(ang + 2.3), ey * s + 18 * s * math.sin(ang + 2.3)),
-               (ex * s + 18 * s * math.cos(ang - 2.3), ey * s + 18 * s * math.sin(ang - 2.3))], fill=NAVY)
-    T(P + 185, y + 120, txt[0], F(800, 36), NAVY); T(P + 185, y + 160, txt[1], F(800, 36), NAVY)
+    if pk and pk["m5"] > h0 + 0.05: frase, obj = "El río seguirá subiendo", pk
+    elif mn and mn["m5"] < h0 - 0.05: frase, obj = "El río comenzará a bajar", mn
+    else: frase, obj = "El río se mantendrá estable", (dias7[-1] if dias7 else None)
+    RR((110, y, 970, y + 96), 22, fill=(232, 244, 236))
+    T(140, y + 48, "¿Qué se espera?", M(900, 32, True), GT, "lm")
     if obj:
-        tv = "≈ " + fmt(round(obj["m5"] * 20) / 20) + " m"; fv = F(900, 44); wv = tw(tv, fv) + 44
-        RR((P + 185, y + 216, P + 185 + wv, y + 274), 14, fill=NAVY); T(P + 185 + wv / 2, y + 245, tv, fv, WHITE, "mm")
-        T(P + 185, y + 290, f"hacia el {_dl(obj['fecha'])}", F(700, 30), INK)
-    # derecha
-    hx, hy = 575, y + 40
-    d.polygon([(hx * s, (hy + 34) * s), ((hx + 40) * s, hy * s), ((hx + 80) * s, (hy + 34) * s)], outline=NAVY, width=int(6 * s))
-    d.rectangle(((hx + 12) * s, (hy + 32) * s, (hx + 68) * s, (hy + 70) * s), outline=NAVY, width=int(6 * s))
-    d.rectangle(((hx + 33) * s, (hy + 48) * s, (hx + 47) * s, (hy + 70) * s), fill=NAVY)
-    for k in range(2):
-        pts = [((hx - 6 + x) * s, (hy + 82 + k * 14 + 4 * math.sin(x / 9)) * s) for x in range(0, 93, 4)]
-        d.line(pts, fill=NAVY, width=int(5 * s))
-    T(hx + 100, hy + 22, "Recomendación", F(900, 38), NAVY, "lm")
-    rec = {3: ("Si vivís en zonas ribereñas", "o fuera de las defensas,", "PREPARATE", "PARA EVACUAR"),
-           2: ("Si vivís en zonas ribereñas,", "tené listo tu plan y", "PREPARATE POR SI", "HAY QUE EVACUAR"),
-           1: ("El río está cerca del", "nivel de alerta:", "SEGUÍ LOS", "PARTES DIARIOS"),
-           0: ("Sin riesgo de desborde", "por ahora:", "SEGUÍ LOS", "PARTES DIARIOS")}[p["nivel"]]
-    T(575, y + 140, rec[0], F(700, 28), INK); T(575, y + 176, rec[1], F(700, 28), INK)
-    RR((575, y + 222, 1080 - P - 24, y + 320), 22, fill=C)
-    T((575 + 1080 - P - 24) / 2, y + 248, rec[2], F(900, 36), WHITE, "mm"); T((575 + 1080 - P - 24) / 2, y + 292, rec[3], F(900, 36), WHITE, "mm")
-    # ---------- recomendaciones ----------
-    y = 1140; T(P + 10, y, "Recomendaciones", F(900, 38), NAVY); y += 58
-    fb, fn = F(900, 28), F(600, 28); maxw = 1080 - 2 * P - 70
-    def lineas(b, n):
-        out, cur = [], b + " "
-        for w in n.split():
-            if tw(cur + w, fn) > maxw: out.append(cur.rstrip()); cur = w + " "
-            else: cur += w + " "
-        return out + [cur.rstrip()]
+        T(470, y + 30, frase, M(700, 28), GRIS, "lm")
+        T(470, y + 68, f"≈ {fmt(round(obj['m5'] * 20) / 20)} m hacia el {_dl(obj['fecha'])}", M(800, 30), GRIS, "lm")
+    y += 122
+    d.line((150 * s, y * s, 930 * s, y * s), fill=(215, 215, 215), width=int(3 * s)); y += 26
+    # ---------- recomendaciones con íconos de línea ----------
+    def icono(nombre, x, yv, tam=92):
+        q = Image.new("L", (int(tam * s), int(tam * s)), 0); qd = ImageDraw.Draw(q); L = lambda *pts, w=5: qd.line([(a * s, b * s) for a, b in pts], fill=255, width=int(w * s), joint="curve")
+        if nombre in ("casa", "enchufe", "anegada"):
+            m = Image.open(A("iconos", nombre + ".png")).getchannel("A").resize(q.size, Image.LANCZOS); q = m
+        elif nombre == "bolso":
+            qd.rounded_rectangle((18 * s, 30 * s, 74 * s, 84 * s), radius=10 * s, outline=255, width=int(5 * s))
+            qd.arc((32 * s, 12 * s, 60 * s, 44 * s), 180, 360, fill=255, width=int(5 * s)); L((18, 52), (74, 52)); L((40, 52), (40, 62)); L((52, 52), (52, 62))
+        elif nombre == "personas":
+            for cx, r, h in ((32, 11, 0), (62, 9, 8)):
+                qd.ellipse(((cx - r) * s, (20 + h) * s, (cx + r) * s, (20 + h + 2 * r) * s), outline=255, width=int(5 * s))
+                qd.arc(((cx - r - 12) * s, (44 + h) * s, (cx + r + 12) * s, (100 + h) * s), 180, 360, fill=255, width=int(5 * s))
+            L((14, 72), (84, 72))
+        elif nombre == "celular":
+            qd.rounded_rectangle((26 * s, 10 * s, 66 * s, 84 * s), radius=8 * s, outline=255, width=int(5 * s)); L((40, 74), (52, 74))
+            for k in range(3): qd.arc(((60 + 6 * k) * s, (30 - 6 * k) * s, (84 + 6 * k) * s, (54 + 6 * k) * s), 300, 60, fill=255, width=int(4 * s))
+        img.paste(Image.new("RGB", q.size, ICO), (int(x * s), int(yv * s)), q)
+    fb, fn = M(800, 30), M(500, 30); maxw = 1000 - 255; LH = 37
     for b, n in p["recomendaciones"]:
-        ls = lineas(b, n)
-        d.ellipse(((P + 14) * s, (y + 8) * s, (P + 34) * s, (y + 28) * s), fill=C)
-        for j, t in enumerate(ls):
-            if j == 0: T(P + 56, y, b, fb, C); T(P + 56 + tw(b + " ", fb), y, t[len(b) + 1:], fn, INK)
-            else: T(P + 56, y, t, fn, INK)
-            y += 36
-        y += 10
-    # ---------- emergencias ----------
-    y = max(y + 10, 1560); RR((P, y, 1080 - P, y + 170), 30, fill=(230, 235, 242))
-    d.ellipse(((P + 30) * s, (y + 45) * s, (P + 110) * s, (y + 125) * s), fill=NAVY)
-    ph = Image.open(A("telefono.png")).convert("L").resize((int(44 * s), int(44 * s)))
-    mask = ph.point(lambda v: 255 if v < 160 else 0); img.paste(WHITE, (int((P + 48) * s), int((y + 63) * s)), mask)
-    T(P + 130, y + 85, "Emergencias", F(900, 44), NAVY, "lm")
-    d.line((470 * s, (y + 40) * s, 470 * s, (y + 130) * s), fill=(150, 160, 175), width=int(3 * s))
-    wa = Image.open(A("whatsapp.png")).convert("RGB").resize((int(70 * s), int(66 * s))); img.paste(wa, (int(495 * s), int((y + 30) * s)))
-    T(580, y + 46, "362 516 2913", F(900, 46), GREEN, "lm"); T(580, y + 96, "362 529 9957", F(900, 46), GREEN, "lm")
-    T(580, y + 140, "Defensa Civil · ResiBot 3624 858825", F(700, 24), INK, "lm")
-    # ---------- pie ----------
-    y = 1770
-    lg = Image.open(A("logo_municipalidad.png")).convert("RGBA"); lh = 110; lw = lg.width * lh / lg.height
-    lg = lg.resize((int(lw * s), int(lh * s)), Image.LANCZOS); img.paste(lg, (int((540 - lw / 2) * s), int((y - 10) * s)), lg)
-    for x0, x1 in ((P, 540 - lw / 2 - 20), (540 + lw / 2 + 20, 1080 - P)):
-        d.line((x0 * s, (y + 45) * s, x1 * s, (y + 45) * s), fill=GREEN, width=int(3 * s))
-    g = p["generado"]; T(540, 1898, f"Subsecretaría de Asuntos Hídricos · {g[8:10]}/{g[5:7]} {g[11:16]} h", F(700, 20), DGREY, "mm")
+        toks = [(w, 1) for w in b.split()] + [(w, 0) for w in n.split()]; lineas, cur, ancho = [], [], 0
+        for w, bo in toks:
+            ww = tw(w + " ", fb if bo else fn)
+            if cur and ancho + ww > maxw: lineas.append(cur); cur, ancho = [], 0
+            cur.append((w, bo)); ancho += ww
+        lineas.append(cur)
+        alto = max(84, len(lineas) * LH + 8); icono(RECO_ICONO.get(b, "celular"), 124, y + (alto - 84) / 2, 84)
+        ty = y + alto / 2 - len(lineas) * LH / 2
+        for ln in lineas:
+            x = 250
+            for w, bo in ln:
+                f = fb if bo else fn; T(x, ty, w, f, GT); x += tw(w + " ", f)
+            ty += LH
+        y += alto + 10
+    cy1 = y + 24
+    # ---------- barra de Defensa Civil ----------
+    by = 1612
+    RR((-40, by + 8, 1050, by + 148), 70, fill=(0, 90, 44))
+    RR((-40, by, 1040, by + 140), 70, fill=WHITE)
+    dx0, dy0 = 74, by + 38
+    d.polygon([((dx0 + 46) * s, dy0 * s), ((dx0 + 92) * s, (dy0 + 76) * s), (dx0 * s, (dy0 + 76) * s)], fill=(41, 171, 226))
+    d.ellipse(((dx0 + 24) * s, (dy0 + 34) * s, (dx0 + 68) * s, (dy0 + 72) * s), fill=WHITE); T(dx0 + 46, dy0 + 53, "DC", M(900, 20), (225, 35, 40), "mm")
+    T(200, by + 30, "DIRECCIÓN GENERAL DE DEFENSA CIVIL", M(800, 30, True), GRIS)
+    wa = Image.open(A("whatsapp.png")).convert("RGB").resize((int(44 * s), int(42 * s))); img.paste(wa, (int(200 * s), int((by + 78) * s)))
+    T(256, by + 98, "362 529 9957 - 362 516 2913", M(800, 38), GT, "lm"); T(256 + tw("362 529 9957 - 362 516 2913 ", M(800, 38)), by + 100, "(WhatsApp)", M(500, 24), GRIS, "lm")
+    # ---------- logo blanco ----------
+    lg = Image.open(A("logo_municipalidad.png")).convert("RGBA"); a = lg.getchannel("A")
+    blanco = Image.new("RGBA", lg.size, (255, 255, 255, 255)); blanco.putalpha(a)
+    lh = 116; lw = lg.width * lh / lg.height; blanco = blanco.resize((int(lw * s), int(lh * s)), Image.LANCZOS)
+    ly = by + 162; img.paste(blanco, (int((540 - lw / 2) * s), int(ly * s)), blanco)
+    g = p["generado"]; T(540, 1903, f"Subsecretaría de Asuntos Hídricos · {g[8:10]}/{g[5:7]} {g[11:16]} h", M(600, 17), WHITE, "mm")
     img.resize((1080, 1920), Image.LANCZOS).save(destino)
     return y
 
