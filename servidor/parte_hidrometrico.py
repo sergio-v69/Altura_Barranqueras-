@@ -23,18 +23,20 @@ NIVEL = {0: ("NORMAL", "Por debajo del nivel de alerta"), 1: ("VIGILANCIA", "Cer
 # crecidas históricas en la escala de Barranqueras (APA Chaco; récord de 1983 también en CONICET) y la mayor desde 2000
 HIST = [("1983", 8.60), ("1905", 8.57), ("1992", 8.25), ("1998", 8.17), ("2016", 7.31)]
 RECOS = {
-    3: [("Si vivís en zonas ribereñas o fuera de las defensas,", "preparate para evacuar y seguí las indicaciones de Defensa Civil."),
+    3: [("Si vivís en zonas ribereñas, bajas o fuera de las defensas,", "preparate para evacuar y seguí las indicaciones de Defensa Civil."),
         ("Prepará un bolso", "con documentos, medicamentos, agua, linterna y abrigo."),
-        ("Cortá la electricidad", "y el gas antes de dejar la vivienda."),
+        ("Cortá la electricidad", "y cerrá la garrafa o el tubo de gas antes de dejar la vivienda."),
+        ("No dejes a tus mascotas solas:", "si tenés que evacuar, llevalas con vos."),
         ("Ayudá", "a personas mayores, con discapacidad, niñas y niños."),
         ("No camines ni circules", "por zonas inundadas."),
         ("Informate solo", "por los canales oficiales.")],
     2: [("Prepará un plan de evacuación", "y un bolso de emergencia por si el río sigue creciendo."),
         ("Poné en altura", "documentos, electrodomésticos y objetos de valor."),
-        ("Si vivís en zonas ribereñas,", "identificá a dónde ir y cómo llegar."),
+        ("Si vivís en zonas ribereñas o bajas,", "identificá a dónde ir y cómo llegar."),
+        ("Incluí a tus mascotas", "en tu plan: no las dejes solas si hay que evacuar."),
         ("Seguí los partes", "y las indicaciones de Defensa Civil.")],
     1: [("El río está cerca del nivel de alerta:", "seguí los partes diarios."),
-        ("Revisá tu plan familiar", "por si hay que evacuar.")],
+        ("Revisá tu plan familiar", "por si hay que evacuar, incluidas tus mascotas.")],
     0: [("Sin riesgo de desborde por ahora:", "seguí los partes diarios.")],
 }
 
@@ -127,7 +129,7 @@ def flyer(p, destino):
     d0 = date.fromisoformat(p["fecha"])
     T(P, 140, f"Puerto Barranqueras · río Paraná", F(700, 36), HINK)
     T(P, 180, fmt(p["altura"]) + " m", F(900, 108), HINK)
-    T(P, 356, f"{DIAS[d0.weekday()].capitalize()} {_dl(p['fecha'])} · escala de Prefectura Naval", F(700, 28), HINK, "ls")
+    T(P, 356, f"{DIAS[d0.weekday()].capitalize()} {_dl(p['fecha'])}", F(700, 30), HINK, "ls")
     # escala hidrométrica en el encabezado (derecha)
     gx, gy0, gy1 = 900, 44, 360; vmin, vmax = 4.0, max(9.0, p["altura"] + 0.8)
     Y = lambda v: gy1 - (v - vmin) / (vmax - vmin) * (gy1 - gy0)
@@ -231,7 +233,7 @@ def flyer(p, destino):
     d.rounded_rectangle((0, TOP * s, W, (1920 + 60) * s), radius=60 * s, fill=GREY)
     lg = Image.open(A("logo_municipalidad.png")).convert("RGBA"); lh = 122; lw = lg.width * lh / lg.height
     lg = lg.resize((int(lw * s), int(lh * s)), Image.LANCZOS); img.paste(lg, (int((540 - lw / 2) * s), int((TOP + 12) * s)), lg)
-    g = p["generado"]; T(540, 1888, f"Subsecretaría de Asuntos Hídricos · Fuentes: Prefectura Naval, INA · {g[8:10]}/{g[5:7]} {g[11:16]} h", F(700, 20), DGREY, "mm")
+    g = p["generado"]; T(540, 1888, f"Actualizado el {g[8:10]}/{g[5:7]} a las {g[11:16]} h", F(700, 20), DGREY, "mm")
     img.resize((1080, 1920), Image.LANCZOS).save(destino)
     return y
 
@@ -240,7 +242,8 @@ def flyer(p, destino):
 # Diseño de las placas de la Municipalidad de Resistencia (p. ej. «Recomendaciones para los días de lluvia»):
 # fondo gris claro con borde de nube, títulos en Montserrat negrita cursiva, panel verde con tarjeta blanca
 # de bordes amarillo y celeste, íconos de línea grises con texto verde, barra blanca de Defensa Civil y logo blanco.
-RECO_ICONO = {"Si vivís en zonas ribereñas o fuera de las defensas,": "casa", "Prepará un bolso": "bolso",
+RECO_ICONO = {"Si vivís en zonas ribereñas, bajas o fuera de las defensas,": "casa", "No dejes a tus mascotas solas:": "mascota",
+              "Incluí a tus mascotas": "mascota", "Si vivís en zonas ribereñas o bajas,": "casa", "Prepará un bolso": "bolso",
               "Cortá la electricidad": "enchufe", "Ayudá": "personas", "No camines ni circules": "anegada",
               "Informate solo": "celular", "Prepará un plan de evacuación": "bolso", "Poné en altura": "casa",
               "Si vivís en zonas ribereñas,": "casa", "Seguí los partes": "celular",
@@ -267,7 +270,7 @@ def flyer_simple(p, destino):
     for yy in range(top, 1920):
         t = (yy - top) / (1920 - top); d.rectangle((0, yy * s, W, (yy + 1) * s), fill=tuple(int(a + (b - a) * t) for a, b in zip(G1, G2)))
     # ---------- tarjeta blanca con bordes amarillo y celeste ----------
-    cx0, cy0, cx1, cy1 = 58, 300, 1022, 1572
+    cx0, cy0, cx1, cy1 = 58, 300, 1022, 1516
     RR((cx0 + 14, cy0, cx1 + 14, cy1 + 14), 46, outline=CEL, width=int(4 * s))
     RR((cx0 + 7, cy0, cx1 + 7, cy1 + 7), 46, outline=AMA, width=int(4 * s))
     RR((cx0, cy0 - 40, cx1, cy1), 46, fill=WHITE)
@@ -300,12 +303,13 @@ def flyer_simple(p, destino):
         cx, cy = ix + dx, iy + dy
         d.polygon([(cx * s, (cy - r * 1.9) * s), ((cx - r * .9) * s, (cy - r * .2) * s), ((cx + r * .9) * s, (cy - r * .2) * s)], fill=(70, 160, 220))
         d.ellipse(((cx - r) * s, (cy - r) * s, (cx + r) * s, (cy + r) * s), fill=(70, 160, 220))
-    T(370, 62, "PARTE DEL RÍO", M(500, 46, True), GRIS)
-    T(370, 112, "PARANÁ EN", M(900, 70, True), GRIS)
-    T(370, 186, "BARRANQUERAS", M(900, 70, True), GRIS)
+    T(370, 40, "PARTE DEL", M(500, 44, True), GRIS)
+    T(370, 86, "RÍO PARANÁ", M(900, 76, True), GRIS)
+    T(370, 172, "EN EL PUERTO DE", M(700, 38, True), GRIS)
+    T(370, 214, "BARRANQUERAS", M(900, 54, True), GRIS)
     # ---------- nivel del río ----------
     d0 = date.fromisoformat(p["fecha"]); y = 330
-    T(540, y, f"{DIAS[d0.weekday()].capitalize()} {_dl(p['fecha'])} · escala de Prefectura Naval", M(600, 28), GRIS, "ma"); y += 50
+    T(540, y, f"{DIAS[d0.weekday()].capitalize()} {_dl(p['fecha'])}", M(700, 30), GRIS, "ma"); y += 50
     RR((110, y - 8, 970, y + 262), 34, fill=C)                      # recuadro de la altura, color del nivel
     T(540, y + 10, "Nivel del río", M(800, 42, True), WHITE, "ma"); y += 60
     num = fmt(p["altura"]) + " m"; fN = M(900, 146, True); wn = tw(num, fN)
@@ -319,11 +323,10 @@ def flyer_simple(p, destino):
         y1, y2 = sorted((bs, ay - dn * 36)); d.rectangle(((ax - 8) * s, y1 * s, (ax + 8) * s, y2 * s), fill=WHITE)
     T(ax + 36, y + 52, var, fV, WHITE); T(ax + 36, y + 100, "en 24 h", M(600, 30), WHITE); y += 222
     # banda de estado
-    ban = {3: "SUPERÓ EL NIVEL DE EVACUACIÓN", 2: "SUPERÓ EL NIVEL DE ALERTA", 1: "CERCA DEL NIVEL DE ALERTA", 0: "SIN ALERTA POR EL RÍO"}[p["nivel"]]
-    sub = {3: f"Evacuación: {fmt(EVAC)} m", 2: f"Alerta: {fmt(ALERTA)} m · Evacuación: {fmt(EVAC)} m", 1: f"Alerta: {fmt(ALERTA)} m", 0: f"Alerta: {fmt(ALERTA)} m"}[p["nivel"]]
-    fB = M(900, 36, True); wb = tw(ban, fB) + 80
-    RR((540 - wb / 2, y, 540 + wb / 2, y + 70), 35, fill=WHITE, outline=C, width=int(5 * s)); T(540, y + 35, ban, fB, C, "mm"); y += 84
-    T(540, y, sub, M(700, 28), GRIS, "ma"); y += 52
+    ban = {3: f"SUPERÓ EL NIVEL DE EVACUACIÓN ({fmt(EVAC)} m)", 2: f"SUPERÓ EL NIVEL DE ALERTA ({fmt(ALERTA)} m)",
+           1: f"CERCA DEL NIVEL DE ALERTA ({fmt(ALERTA)} m)", 0: f"SIN ALERTA · ALERTA A LOS {fmt(ALERTA)} m"}[p["nivel"]]
+    fB = M(900, 32, True); wb = min(tw(ban, fB) + 70, 900)
+    RR((540 - wb / 2, y, 540 + wb / 2, y + 66), 33, fill=WHITE, outline=C, width=int(5 * s)); T(540, y + 33, ban, fB, C, "mm"); y += 86
     # qué se espera
     dias7 = [q for q in p["modelo"]["dias"] if q["dias"] <= 7]; h0 = p["altura"]
     pk = max(dias7, key=lambda q: q["m5"]) if dias7 else None; mn = min(dias7, key=lambda q: q["m5"]) if dias7 else None
@@ -339,6 +342,7 @@ def flyer_simple(p, destino):
     d.line((150 * s, y * s, 930 * s, y * s), fill=(215, 215, 215), width=int(3 * s)); y += 26
     # ---------- recomendaciones con íconos de línea ----------
     def icono(nombre, x, yv, tam=92):
+        tam0 = tam; tam = 92                                   # se dibuja en 92 y se escala al tamaño pedido
         q = Image.new("L", (int(tam * s), int(tam * s)), 0); qd = ImageDraw.Draw(q); L = lambda *pts, w=5: qd.line([(a * s, b * s) for a, b in pts], fill=255, width=int(w * s), joint="curve")
         if nombre in ("casa", "enchufe", "anegada"):
             m = Image.open(A("iconos", nombre + ".png")).getchannel("A").resize(q.size, Image.LANCZOS); q = m
@@ -350,11 +354,16 @@ def flyer_simple(p, destino):
                 qd.ellipse(((cx - r) * s, (20 + h) * s, (cx + r) * s, (20 + h + 2 * r) * s), outline=255, width=int(5 * s))
                 qd.arc(((cx - r - 12) * s, (44 + h) * s, (cx + r + 12) * s, (100 + h) * s), 180, 360, fill=255, width=int(5 * s))
             L((14, 72), (84, 72))
+        elif nombre == "mascota":
+            qd.ellipse((30 * s, 44 * s, 64 * s, 76 * s), outline=255, width=int(5 * s))
+            for cx, cy in ((20, 38), (36, 20), (58, 20), (74, 38)):
+                qd.ellipse(((cx - 8) * s, (cy - 10) * s, (cx + 8) * s, (cy + 10) * s), outline=255, width=int(5 * s))
         elif nombre == "celular":
             qd.rounded_rectangle((26 * s, 10 * s, 66 * s, 84 * s), radius=8 * s, outline=255, width=int(5 * s)); L((40, 74), (52, 74))
             for k in range(3): qd.arc(((60 + 6 * k) * s, (30 - 6 * k) * s, (84 + 6 * k) * s, (54 + 6 * k) * s), 300, 60, fill=255, width=int(4 * s))
+        q = q.resize((int(tam0 * s), int(tam0 * s)), Image.LANCZOS)
         img.paste(Image.new("RGB", q.size, ICO), (int(x * s), int(yv * s)), q)
-    fb, fn = M(800, 30), M(500, 30); maxw = 1000 - 255; LH = 37
+    fb, fn = M(800, 29), M(500, 29); maxw = 1000 - 245; LH = 35
     for b, n in p["recomendaciones"]:
         toks = [(w, 1) for w in b.split()] + [(w, 0) for w in n.split()]; lineas, cur, ancho = [], [], 0
         for w, bo in toks:
@@ -362,31 +371,37 @@ def flyer_simple(p, destino):
             if cur and ancho + ww > maxw: lineas.append(cur); cur, ancho = [], 0
             cur.append((w, bo)); ancho += ww
         lineas.append(cur)
-        alto = max(84, len(lineas) * LH + 8); icono(RECO_ICONO.get(b, "celular"), 124, y + (alto - 84) / 2, 84)
+        alto = max(72, len(lineas) * LH + 6); icono(RECO_ICONO.get(b, "celular"), 128, y + (alto - 72) / 2, 72)
         ty = y + alto / 2 - len(lineas) * LH / 2
         for ln in lineas:
             x = 250
             for w, bo in ln:
                 f = fb if bo else fn; T(x, ty, w, f, GT); x += tw(w + " ", f)
             ty += LH
-        y += alto + 10
+        y += alto + 6
     cy1 = y + 24
-    # ---------- barra de Defensa Civil ----------
-    by = 1612
-    RR((-40, by + 8, 1050, by + 148), 70, fill=(0, 90, 44))
-    RR((-40, by, 1040, by + 140), 70, fill=WHITE)
-    dx0, dy0 = 74, by + 38
+    # ---------- barra de contactos: Defensa Civil y Centro de Atención Digital ----------
+    by = 1550
+    RR((-40, by + 8, 1050, by + 238), 70, fill=(0, 90, 44))
+    RR((-40, by, 1040, by + 230), 70, fill=WHITE)
+    dx0, dy0 = 74, by + 26
     d.polygon([((dx0 + 46) * s, dy0 * s), ((dx0 + 92) * s, (dy0 + 76) * s), (dx0 * s, (dy0 + 76) * s)], fill=(41, 171, 226))
     d.ellipse(((dx0 + 24) * s, (dy0 + 34) * s, (dx0 + 68) * s, (dy0 + 72) * s), fill=WHITE); T(dx0 + 46, dy0 + 53, "DC", M(900, 20), (225, 35, 40), "mm")
-    T(200, by + 30, "DIRECCIÓN GENERAL DE DEFENSA CIVIL", M(800, 30, True), GRIS)
-    wa = Image.open(A("whatsapp.png")).convert("RGB").resize((int(44 * s), int(42 * s))); img.paste(wa, (int(200 * s), int((by + 78) * s)))
-    T(256, by + 98, "362 529 9957 - 362 516 2913", M(800, 38), GT, "lm"); T(256 + tw("362 529 9957 - 362 516 2913 ", M(800, 38)), by + 100, "(WhatsApp)", M(500, 24), GRIS, "lm")
+    T(200, by + 18, "DIRECCIÓN GENERAL DE DEFENSA CIVIL", M(800, 28, True), GRIS)
+    wa = Image.open(A("whatsapp.png")).convert("RGB").resize((int(40 * s), int(38 * s))); img.paste(wa, (int(200 * s), int((by + 58) * s)))
+    T(252, by + 77, "362 529 9957 - 362 516 2913", M(800, 36), GT, "lm"); T(252 + tw("362 529 9957 - 362 516 2913 ", M(800, 36)), by + 79, "(WhatsApp)", M(500, 22), GRIS, "lm")
+    d.line((200 * s, (by + 112) * s, 980 * s, (by + 112) * s), fill=(225, 225, 225), width=int(2 * s))
+    rb = Image.open(A("resibot.png")).convert("RGB"); rh = 96; rb = rb.resize((int(rb.width * rh / rb.height * s), int(rh * s)), Image.LANCZOS)
+    img.paste(rb, (int(78 * s), int((by + 122) * s)))
+    T(200, by + 128, "CENTRO DE ATENCIÓN DIGITAL · ResiBot", M(800, 28, True), GRIS)
+    tl = Image.open(A("telefono.png")).convert("RGB").resize((int(34 * s), int(34 * s))); img.paste(tl, (int(203 * s), int((by + 170) * s)))
+    T(252, by + 187, "3624 858825", M(800, 36), GT, "lm")
     # ---------- logo blanco ----------
     lg = Image.open(A("logo_municipalidad.png")).convert("RGBA"); a = lg.getchannel("A")
     blanco = Image.new("RGBA", lg.size, (255, 255, 255, 255)); blanco.putalpha(a)
-    lh = 116; lw = lg.width * lh / lg.height; blanco = blanco.resize((int(lw * s), int(lh * s)), Image.LANCZOS)
-    ly = by + 162; img.paste(blanco, (int((540 - lw / 2) * s), int(ly * s)), blanco)
-    g = p["generado"]; T(540, 1903, f"Subsecretaría de Asuntos Hídricos · {g[8:10]}/{g[5:7]} {g[11:16]} h", M(600, 17), WHITE, "mm")
+    lh = 96; lw = lg.width * lh / lg.height; blanco = blanco.resize((int(lw * s), int(lh * s)), Image.LANCZOS)
+    ly = by + 252; img.paste(blanco, (int((540 - lw / 2) * s), int(ly * s)), blanco)
+    g = p["generado"]; T(540, 1903, f"Actualizado el {g[8:10]}/{g[5:7]} a las {g[11:16]} h", M(600, 17), WHITE, "mm")
     img.resize((1080, 1920), Image.LANCZOS).save(destino)
     return y
 
