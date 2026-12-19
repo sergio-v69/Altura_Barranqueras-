@@ -3,7 +3,7 @@
  "rio": "Paraná",
  "alerta": 6.0,
  "evacuacion": 6.5,
- "generado": "2026-12-19T16:07-03:00",
+ "generado": "2026-12-19T16:26-03:00",
  "fecha": "2026-12-19",
  "altura": 7.58,
  "variacion_24h": 0.27,
@@ -229,5 +229,27 @@
    "Informate solo",
    "por los canales oficiales."
   ]
+ ],
+ "historicas": [
+  {
+   "anio": "1983",
+   "altura": 8.6
+  },
+  {
+   "anio": "1905",
+   "altura": 8.57
+  },
+  {
+   "anio": "1992",
+   "altura": 8.25
+  },
+  {
+   "anio": "1998",
+   "altura": 8.17
+  },
+  {
+   "anio": "2016",
+   "altura": 7.31
+  }
  ]
 }
