@@ -30,7 +30,7 @@ Qué hace
 
 Solo usa la biblioteca estándar de Python 3.8+.
 """
-import argparse, csv, json, math, re, socket, sqlite3, ssl, struct, subprocess, sys, threading, time, traceback, webbrowser, zlib
+import argparse, csv, json, math, os, re, socket, sqlite3, ssl, struct, subprocess, sys, threading, time, traceback, webbrowser, zlib
 import urllib.request, urllib.error, urllib.parse
 from datetime import date, datetime, timedelta
 from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
@@ -336,6 +336,40 @@ def descargar_pronostico_ina(c):
             emis = emi
     log(f"   pronóstico oficial INA: emisión {emis or 'no encontrada'}, {n} valores")
     return emis
+
+
+TABPRONO_JSON = DAT / "tabprono_ultimo.json"
+
+def descargar_tabprono(c):
+    """Pronóstico Hidrométrico del Paraná (TabProno, PDF del INA): pronóstico a ~4 y ~11 días con mínimo, central y
+    máximo para Corrientes, Barranqueras y el resto del tramo argentino, y la altura de las 0 h del día de emisión."""
+    import ina_tabprono as T
+    f, pdf, r = T.buscar_y_leer(bajar, DAT / "INA_boletines")
+    emi = r["fechas"]["hoy"]
+    c.execute("CREATE TABLE IF NOT EXISTS tabprono (emision TEXT, estacion TEXT, hoy REAL, fecha TEXT, minimo REAL, central REAL,"
+              " maximo REAL, PRIMARY KEY (emision, estacion, fecha))")
+    c.execute("CREATE TABLE IF NOT EXISTS origen (fecha TEXT, columna TEXT, fuente TEXT, valor REAL, PRIMARY KEY (fecha, columna))")
+    n = 0
+    for est, d in r["filas"].items():
+        for k in ("p1", "p2"):
+            mi, ce, ma = d[k]
+            c.execute("INSERT OR REPLACE INTO tabprono VALUES (?,?,?,?,?,?,?)", (emi, est, d["hoy"], r["fechas"][k], mi, ce, ma)); n += 1
+            if est in ("BARRANQUERAS", "CORRIENTES"):
+                nom = est.capitalize()
+                c.execute("INSERT OR REPLACE INTO pronostico_ina VALUES (?,?,?,?,?,?)", (emi, nom, r["fechas"][k], mi, ce, ma))
+        col = T.COL_BASE.get(est)
+        if col:                                   # altura de las 0 h: solo si la base no tiene ese día
+            x = c.execute(f'SELECT "{col}" FROM serie WHERE fecha=?', (emi,)).fetchone()
+            if not x or x[0] is None:
+                guardar(c, col, {emi: d["hoy"]})
+                c.execute("INSERT OR REPLACE INTO origen VALUES (?,?,?,?)", (emi, col, "INA TabProno (0 h)", d["hoy"]))
+                log(f"   TabProno: {col} {emi} = {d['hoy']:.2f} m agregado (dato de las 0 h)")
+    b = r["filas"].get("BARRANQUERAS")
+    log(f"   TabProno {f}: emisión {emi}, {len(r['filas'])} estaciones"
+        + (f"; Barranqueras {r['fechas']['p1']} {b['p1'][1]:.2f} m ({b['p1'][0]:.2f}–{b['p1'][2]:.2f}), {r['fechas']['p2']} {b['p2'][1]:.2f} m" if b else "; Barranqueras no se pudo leer")
+        + (f"; filas descartadas: {r['descartadas']}" if r["descartadas"] else ""))
+    TABPRONO_JSON.write_text(json.dumps({"archivo": pdf.name, **r}, ensure_ascii=False, indent=1), encoding="utf-8")
+    return {"archivo": pdf.name, "emision": emi, "estaciones": len(r["filas"]), "valores": n}
 
 
 def ml_disponible():
@@ -809,6 +843,10 @@ def actualizar(con_ml=True):
                 resumen["ina_pronostico"] = descargar_pronostico_ina(c); c.commit()
             except Exception as e:
                 log(f"   pronóstico oficial INA: no se pudo descargar ({e})")
+            try:
+                resumen["tabprono"] = descargar_tabprono(c); c.commit()
+            except Exception as e:
+                log(f"   TabProno del INA: no se pudo leer ({e})")
             paso("5/7 Guardando base y CSV", 75)
             exportar_csv(c)
             despues = ultima_fecha(c, "H_Barranqueras")
@@ -1225,6 +1263,49 @@ def es_simulador(p):
         return False
 
 
+# ------------------------------------------------------------------ puente PC → GitHub para Prefectura
+GH_REPO = os.environ.get("BARRANQUERAS_REPO", "sergio-v69/Altura_Barranqueras-")
+CLAVE_GH = AQUI / "clave_github.txt"          # no se sube a GitHub (.gitignore)
+
+def pna_a_github():
+    """La página de Prefectura no responde desde los servidores de GitHub (bloquea conexiones del exterior), pero sí
+    desde la PC. Esto lee Prefectura en la PC y agrega las alturas nuevas a datos/alturas_manuales.csv del repositorio
+    por la API de GitHub; la revisión de cada 2 horas en GitHub las ve y actualiza la app.
+    Necesita servidor/clave_github.txt con una clave fine-grained solo para el repositorio, permiso «Contents: Read and write»."""
+    import base64
+    tok = os.environ.get("GITHUB_TOKEN") or (CLAVE_GH.read_text(encoding="utf-8").strip().split()[0] if CLAVE_GH.exists() else "")
+    if not tok:
+        print(f"Falta la clave de GitHub en {CLAVE_GH}"); return 2
+    pna = leer_pna()
+    api = f"https://api.github.com/repos/{GH_REPO}/contents/datos/alturas_manuales.csv"
+    hdr = {"Authorization": "Bearer " + tok, "Accept": "application/vnd.github+json", "User-Agent": "barranqueras-pc"}
+    def pedir(metodo="GET", cuerpo=None):
+        req = urllib.request.Request(api, data=json.dumps(cuerpo).encode() if cuerpo else None, method=metodo,
+                                     headers={**hdr, **({"Content-Type": "application/json"} if cuerpo else {})})
+        with urllib.request.urlopen(req, timeout=60) as r:
+            return json.loads(r.read())
+    try:
+        actual = pedir(); sha = actual["sha"]; txt = base64.b64decode(actual["content"]).decode("utf-8")
+    except urllib.error.HTTPError as e:
+        if e.code != 404: raise
+        sha, txt = None, "fecha,columna,altura,fuente,nota\n"
+    ya = {tuple(l.split(",")[:2]) for l in txt.splitlines()[1:] if l.strip()}
+    nuevas = []
+    ahora = datetime.now().strftime("%d/%m %H:%M")
+    for clave, col, usa in PNA_PUERTOS:
+        if usa and col in pna and (pna[col][0], col) not in ya:
+            f, v, nombre = pna[col]
+            nuevas.append(f"{f},{col},{v:.2f},PNA,leída por la PC el {ahora} ({nombre})")
+    if not nuevas:
+        print(f"{ahora} Prefectura: sin alturas nuevas (Barranqueras {pna.get('H_Barranqueras')})"); return 0
+    txt = txt.rstrip("\n") + "\n" + "\n".join(nuevas) + "\n"
+    cuerpo = {"message": f"Prefectura desde la PC: {len(nuevas)} altura(s) nueva(s)", "content": base64.b64encode(txt.encode()).decode()}
+    if sha: cuerpo["sha"] = sha
+    pedir("PUT", cuerpo)
+    print(f"{ahora} Prefectura → GitHub: " + "; ".join(n.split(",")[1] + " " + n.split(",")[0] + " " + n.split(",")[2] for n in nuevas))
+    return 0
+
+
 def main():
     ap = argparse.ArgumentParser(description="Servidor local del simulador de Barranqueras")
     ap.add_argument("--puerto", type=int, default=PUERTO_FIJO)
@@ -1232,7 +1313,13 @@ def main():
     ap.add_argument("--actualizar", action="store_true", help="actualizar la base y salir")
     ap.add_argument("--sin-ml", action="store_true", help="no recalcular machine learning al actualizar")
     ap.add_argument("--excel", action="store_true", help="solo regenerar el Excel de pronósticos y salir")
+    ap.add_argument("--pna-a-github", action="store_true", help="leer Prefectura en esta PC y mandar las alturas nuevas a GitHub")
     a = ap.parse_args()
+    if a.pna_a_github:
+        try:
+            sys.exit(pna_a_github())
+        except Exception as e:
+            print(f"{datetime.now():%d/%m %H:%M} Prefectura → GitHub: error {type(e).__name__}: {e}"); sys.exit(1)
     print(f"Carpeta del proyecto: {BASE}")
     inicializar()
     if a.excel:

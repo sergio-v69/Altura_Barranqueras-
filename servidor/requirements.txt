@@ -7,3 +7,4 @@ scikit-learn>=1.2
 lightgbm>=3.3
 certifi
 openpyxl>=3.0   # Excel de pronósticos (pronosticos/Pronosticos_Barranqueras.xlsx)
+pillow     # lectura del TabProno del INA (servidor/ina_tabprono.py)

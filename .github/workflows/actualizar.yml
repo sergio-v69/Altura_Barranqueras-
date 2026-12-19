@@ -2,8 +2,9 @@ name: Actualizar datos de Barranqueras
 
 on:
   schedule:
-    - cron: "37 14 * * *"   # 11:37 hora argentina (después de la lectura de Prefectura)
-    - cron: "7 21 * * *"    # 18:07 hora argentina
+    - cron: "37 14 * * *"     # 11:37 hora argentina: actualización completa siempre
+    - cron: "7 21 * * *"      # 18:07 hora argentina: actualización completa siempre
+    - cron: "17 */2 * * *"    # cada 2 horas: revisa las fuentes y actualiza solo si hay datos nuevos
   workflow_dispatch: {}
   push:
     branches: [main]
@@ -27,19 +28,28 @@ jobs:
           python-version: "3.11"
           cache: pip
           cache-dependency-path: servidor/requirements.txt
-      - name: OCR para el Informe hidrométrico del INA
-        run: sudo apt-get install -y -qq tesseract-ocr
+      - name: Revisar las fuentes (INA, TabProno, Informe hidrométrico, alturas de Prefectura enviadas por la PC)
+        id: rev
+        run: python servidor/revisar_fuentes.py ${{ (github.event_name != 'schedule' || github.event.schedule != '17 */2 * * *') && '--forzar' || '' }}
+      - name: OCR para el Informe hidrométrico y el TabProno del INA
+        if: steps.rev.outputs.correr == 'true'
+        run: sudo apt-get install -y -qq tesseract-ocr poppler-utils
       - name: Bibliotecas
+        if: steps.rev.outputs.correr == 'true'
         run: pip install -r servidor/requirements.txt
-      - name: Descargar datos del día y recalcular (INA, ONS, machine learning)
+      - name: Descargar datos del día y recalcular (INA, TabProno, ONS, machine learning)
+        if: steps.rev.outputs.correr == 'true'
         run: python servidor/servidor_barranqueras.py --actualizar || echo "La actualización tuvo errores; se publica lo que haya"
       - name: Generar data.json de la app
+        if: steps.rev.outputs.correr == 'true'
         run: python app_movil/fuente/generar_datos.py docs/data.json
       - name: Excel de pronósticos para descargar desde la app
+        if: steps.rev.outputs.correr == 'true'
         run: cp pronosticos/Pronosticos_Barranqueras.xlsx docs/ 2>/dev/null || echo "Sin Excel"
       - name: Guardar cambios
+        if: steps.rev.outputs.correr == 'true'
         run: |
           git config user.name "actualizador-barranqueras"
           git config user.email "actions@users.noreply.github.com"
           git add -A datos docs ml/resultados $(test -d pronosticos && echo pronosticos)
-          git diff --cached --quiet && echo "Sin cambios" || (git commit -m "Datos $(TZ=America/Argentina/Buenos_Aires date +'%Y-%m-%d %H:%M')" && git push)
+          git diff --cached --quiet && echo "Sin cambios" || (git commit -m "Datos $(TZ=America/Argentina/Buenos_Aires date +'%Y-%m-%d %H:%M')" && git pull --rebase origin main && git push)

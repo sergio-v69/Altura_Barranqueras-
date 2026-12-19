@@ -1,3 +1,7 @@
 __pycache__/
 *.pyc
 actualizacion.log
+
+servidor/clave_github.txt
+clave_github.txt
+pna_a_github.log
