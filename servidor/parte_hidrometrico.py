@@ -20,6 +20,8 @@ AGUAS_ARRIBA = [("H_Corrientes", "Corrientes", "Paraná"), ("H_ItaIbate", "Itá 
                 ("H_Formosa", "Formosa", "Paraguay")]
 NIVEL = {0: ("NORMAL", "Por debajo del nivel de alerta"), 1: ("VIGILANCIA", "Cerca del nivel de alerta"),
          2: ("ALERTA", "Supera el nivel de alerta (6,00 m)"), 3: ("EVACUACIÓN", "Supera el nivel de evacuación (6,50 m)")}
+# crecidas históricas en la escala de Barranqueras (APA Chaco; récord de 1983 también en CONICET) y la mayor desde 2000
+HIST = [("1983", 8.60), ("1905", 8.57), ("1992", 8.25), ("1998", 8.17), ("2016", 7.31)]
 RECOS = {
     3: [("Si vivís en zonas ribereñas o fuera de las defensas,", "preparate para evacuar y seguí las indicaciones de Defensa Civil."),
         ("Prepará un bolso", "con documentos, medicamentos, agua, linterna y abrigo."),
@@ -96,7 +98,7 @@ def construir(api=None):
             "sobre_evacuacion": round(h0 - EVAC, 2), "resumen": resumen,
             "observado": obs, "aguas_arriba": arriba, "ina": {"emision": emi, "valores": ina},
             "modelo": {"nombre": f"M5 · calibración {cal}", "dias": proy}, "pico_modelo": pico,
-            "recomendaciones": [list(r) for r in RECOS[nivel]]}
+            "recomendaciones": [list(r) for r in RECOS[nivel]], "historicas": [{"anio": a, "altura": h} for a, h in HIST]}
 
 
 def fmt(v, d=2):
@@ -143,39 +145,76 @@ def flyer(p, destino):
     sub = (f"{'Subió' if v and v > 0 else 'Bajó' if v and v < 0 else 'Sin cambios'} {fmt(abs(v))} m en 24 h" if v is not None else "") + \
           (f" · {'+' if p['variacion_7d'] > 0 else '−' if p['variacion_7d'] < 0 else ''}{fmt(abs(p['variacion_7d']))} m en 7 días" if p.get("variacion_7d") is not None else "")
     T(P, y, sub, F(700, 30), HEAD if p["nivel"] != 1 else (150, 110, 0)); y += 52
-    # ---------- últimos días (barras) ----------
-    T(P, y, "Últimos días", F(900, 32)); y += 46
-    ob = p["observado"][-7:]; bw = (1080 - 2 * P) / len(ob); bh = 96; hb0, hb1 = min(o["altura"] for o in ob) - 0.6, max(o["altura"] for o in ob) + 0.1
-    for i, o in enumerate(ob):
-        x = P + i * bw; hh = (o["altura"] - hb0) / (hb1 - hb0) * bh; col = RO if o["altura"] >= EVAC else NA if o["altura"] >= ALERTA else GREEN
-        RR((x + 10, y + bh - hh + 30, x + bw - 10, y + bh + 30), 8, fill=col)
-        T(x + bw / 2, y + bh - hh + 22, fmt(o["altura"]), F(900, 26), INK, "ms")
-        do = date.fromisoformat(o["fecha"]); T(x + bw / 2, y + bh + 58, f"{DIAC[do.weekday()]} {do.day}", F(700, 22), MUT, "ms")
-    y += bh + 84
-    # ---------- pronósticos ----------
-    T(P, y, "Pronóstico", F(900, 32)); y += 44
-    cols = [P, P + 250, P + 470, P + 690]
-    for x, t in zip(cols, ["Fecha", "Modelo M5", "Rango probable", "INA"]):
-        T(x, y, t, F(800, 22), MUT)
-    y += 34; ina = {x["fecha"]: x for x in p["ina"]["valores"]}
-    dias = [q for q in p["modelo"]["dias"] if q["dias"] in (1, 2, 3, 5, 7)]
-    fechas_ina = [f for f in ina if f not in {q["fecha"] for q in dias}]
-    filas = [(q["fecha"], q) for q in dias] + [(f, None) for f in fechas_ina]
-    filas.sort()
-    for fe, q in filas[:6]:
-        RR((P - 10, y - 4, 1080 - P + 10, y + 38), 10, fill=LHEAD if q else (240, 240, 240))
-        df = date.fromisoformat(fe); T(cols[0], y + 17, f"{DIAC[df.weekday()].capitalize()} {_dl(fe)}", F(800, 26), INK, "lm")
-        if q:
-            T(cols[1], y + 17, fmt(q["m5"]) + " m", F(900, 28), INK, "lm")
-            T(cols[2], y + 17, f"{fmt(q['m5_min'])} a {fmt(q['m5_max'])}", F(700, 24), MUT, "lm")
-        if fe in ina:
-            T(cols[3], y + 17, f"{fmt(ina[fe]['central'])} m ({fmt(ina[fe]['minimo'])}–{fmt(ina[fe]['maximo'])})", F(800, 22), INK, "lm")
-        y += 45
-    T(P, y + 4, f"Modelo M5 con los caudales de hoy sostenidos · INA: pronóstico oficial del {_dl(p['ina']['emision'])}" if p["ina"]["emision"] else
-      "Modelo M5 con los caudales de hoy sostenidos", F(600, 19), MUT); y += 40
+    # ---------- escala común de los dos gráficos (observado y pronóstico) ----------
+    COLS = {0: GREEN, 1: AM, 2: NA, 3: RO}
+    PAST = {0: (178, 222, 194), 1: (255, 233, 160), 2: (255, 208, 150), 3: (246, 170, 160)}   # mismos colores, tono claro
+    niv = lambda v: 3 if v >= EVAC else 2 if v >= ALERTA else 1 if v >= ALERTA - 0.5 else 0
+    vals = [o["altura"] for o in p["observado"][-7:]] + [q["m5_max"] for q in p["modelo"]["dias"]] + \
+           [x["maximo"] for x in p["ina"]["valores"]] + [HIST[0][1]]
+    ymin = 5.0; ymax = max(vals) + 0.3
+    def eje(y0, alto):
+        Yv = lambda v: y0 + alto - (min(max(v, ymin), ymax) - ymin) / (ymax - ymin) * alto
+        for v in (ALERTA, EVAC):                       # líneas de alerta y evacuación
+            d.line((P * s, Yv(v) * s, (1080 - P) * s, Yv(v) * s), fill=NA if v == ALERTA else RO, width=2 * s)
+        a, h = HIST[0]; yy = Yv(h)                      # récord histórico como referencia
+        for x0 in range(P, 1080 - P, 22):
+            d.line((x0 * s, yy * s, min(x0 + 12, 1080 - P) * s, yy * s), fill=DGREY, width=2 * s)
+        return Yv
+    # ---------- últimos días ----------
+    T(P, y, "Últimos días", F(900, 32)); T(1080 - P, y + 6, "altura medida (m) · líneas: alerta y evacuación", F(700, 20), MUT, "ra"); y += 56
+    ob = p["observado"][-7:]; bw = (1080 - 2 * P) / len(ob); alto = 165; Yv = eje(y, alto)
+    for k, o in enumerate(ob):
+        x = P + k * bw
+        RR((x + 12, Yv(o["altura"]), x + bw - 12, y + alto), 8, fill=COLS[niv(o["altura"])])
+        T(x + bw / 2, Yv(o["altura"]) + 28, fmt(o["altura"]), F(900, 24), INK if niv(o["altura"]) == 1 else WHITE, "ms")
+        do = date.fromisoformat(o["fecha"]); T(x + bw / 2, y + alto + 26, f"{DIAC[do.weekday()]} {do.day}", F(700, 21), MUT, "ms")
+    y += alto + 36
+    # referencias de color
+    refs = [(GREEN, "Normal", "< 5,50"), (AM, "Vigilancia", "5,50–6,00"), (NA, "Alerta", "6,00–6,50"), (RO, "Evacuación", "≥ 6,50")]
+    x = P
+    for col, nom, rng in refs:
+        RR((x, y, x + 24, y + 24), 6, fill=col); T(x + 32, y + 12, nom, F(800, 20), INK, "lm")
+        T(x + 36 + tw(nom, F(800, 20)), y + 12, rng, F(600, 18), MUT, "lm"); x += 240
+    y += 44
+    # ---------- pronóstico ----------
+    T(P, y, "Pronóstico", F(900, 32)); T(1080 - P, y + 6, "modelo M5 e INA (m)", F(700, 20), MUT, "ra"); y += 58
+    dias = p["modelo"]["dias"][:10]; ina = {x["fecha"]: x for x in p["ina"]["valores"]}
+    bw = (1080 - 2 * P) / len(dias); alto = 175; Yv = eje(y, alto)
+    for k, q in enumerate(dias):
+        x = P + k * bw; cx = x + bw / 2
+        RR((x + 10, Yv(q["m5"]), x + bw - 10, y + alto), 8, fill=PAST[niv(q["m5"])])
+        d.line((cx * s, Yv(q["m5_max"]) * s, cx * s, Yv(q["m5_min"]) * s), fill=INK, width=3 * s)          # rango P5–P95
+        for v in (q["m5_max"], q["m5_min"]):
+            d.line(((cx - 10) * s, Yv(v) * s, (cx + 10) * s, Yv(v) * s), fill=INK, width=3 * s)
+        d.line(((x + 14) * s, Yv(q["m5"]) * s, (x + bw - 14) * s, Yv(q["m5"]) * s), fill=COLS[niv(q["m5"])], width=4 * s)
+        T(cx, y + alto - 12, fmt(q["m5"]), F(900, 21), INK, "ms")
+        if q["fecha"] in ina:                                                                           # INA con su rango
+            iv = ina[q["fecha"]]; ix = x + bw - 16
+            d.line((ix * s, Yv(iv["maximo"]) * s, ix * s, Yv(iv["minimo"]) * s), fill=(23, 64, 140), width=3 * s)
+            r = 9; yc = Yv(iv["central"])
+            d.polygon([(ix * s, (yc - r) * s), ((ix + r) * s, yc * s), (ix * s, (yc + r) * s), ((ix - r) * s, yc * s)], fill=(23, 64, 140))
+        df = date.fromisoformat(q["fecha"]); T(cx, y + alto + 26, f"{DIAC[df.weekday()]} {df.day}", F(700, 20), MUT, "ms")
+    y += alto + 36
+    # aclaraciones del pronóstico
+    RR((P, y, P + 24, y + 24), 6, fill=PAST[3]); T(P + 32, y + 12, "Barra clara: valor central del modelo, con el color de su nivel", F(700, 19), INK, "lm"); y += 27
+    d.line(((P + 12) * s, (y + 1) * s, (P + 12) * s, (y + 23) * s), fill=INK, width=3 * s)
+    for v in (y + 1, y + 23): d.line(((P + 4) * s, v * s, (P + 20) * s, v * s), fill=INK, width=3 * s)
+    T(P + 32, y + 12, "Línea: rango probable del modelo (90 % de los casos entre esos valores)", F(700, 19), INK, "lm"); y += 27
+    r = 9; cx0, cy0 = P + 12, y + 12
+    d.polygon([(cx0 * s, (cy0 - r) * s), ((cx0 + r) * s, cy0 * s), (cx0 * s, (cy0 + r) * s), ((cx0 - r) * s, cy0 * s)], fill=(23, 64, 140))
+    T(P + 32, y + 12, f"Rombo: pronóstico oficial del INA" + (f" del {_dl(p['ina']['emision'])}" if p["ina"]["emision"] else "") + ", con su mínimo y máximo", F(700, 19), INK, "lm"); y += 31
+    # referencias históricas
+    for x0 in (P, P + 18): d.line((x0 * s, (y + 13) * s, (x0 + 11) * s, (y + 13) * s), fill=DGREY, width=2 * s)
+    T(P + 36, y + 12, "Crecidas históricas:", F(900, 21), INK, "lm"); x = P + 36 + tw("Crecidas históricas:", F(900, 21)) + 10
+    for a, h in HIST:
+        t = f"{a}: {fmt(h)}"; w = tw(t, F(800, 19)) + 20
+        RR((x, y, x + w, y + 26), 13, fill=(236, 236, 236)); T(x + w / 2, y + 13, t, F(800, 19), DGREY, "mm"); x += w + 7
+    y += 38
+
     # ---------- recomendaciones ----------
     tit = {3: "NIVEL DE EVACUACIÓN EN BARRANQUERAS", 2: "ALERTA POR CRECIDA DEL RÍO", 1: "VIGILANCIA", 0: "SIN ALERTA POR EL RÍO"}[p["nivel"]]
-    recos = p["recomendaciones"]; fb, fn = F(900, 25), F(600, 25); maxw = 1080 - 2 * P - 40
+    recos = [r for k, r in enumerate(p["recomendaciones"]) if not (p["nivel"] == 3 and k in (3, 5))]   # el flyer lleva las 4 principales
+    fb, fn = F(900, 25), F(600, 25); maxw = 1080 - 2 * P - 40
     def lineas(b, n):
         out, cur = [], b + " "
         for w in n.split():

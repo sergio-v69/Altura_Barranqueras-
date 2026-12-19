@@ -366,6 +366,7 @@ nav.tabs button[aria-selected="true"]{color:var(--accent);font-weight:700}
       <p class="meta" id="pFlyerNota" style="display:block;text-align:center;margin-top:8px"></p>
     </div>
     <div class="card"><h2>Alturas observadas en Barranqueras</h2><p class="meta" style="display:block;margin:-2px 0 8px">Escala de Prefectura Naval Argentina (m). Media diaria publicada por el INA o lectura de Prefectura.</p><div id="pObs"></div></div>
+    <div class="card"><h2>Crecidas históricas en Barranqueras</h2><p class="meta" style="display:block;margin:-2px 0 8px">Máximos registrados en la escala del puerto, como referencia.</p><div id="pHist"></div></div>
     <div class="card"><h2>Pronóstico oficial del INA para Barranqueras</h2><div id="pIna"></div></div>
     <div class="card"><h2>Proyección diaria del modelo</h2><p class="meta" style="display:block;margin:-2px 0 8px" id="pModNota"></p><div id="pMod"></div></div>
     <div class="card"><h2>Aguas arriba</h2><p class="meta" style="display:block;margin:-2px 0 8px">Última altura en las escalas que anticipan lo que llega a Barranqueras.</p><div id="pArr"></div></div>
@@ -738,6 +739,10 @@ function renderParte(){
     p.modelo.dias.map(q=>{const c=q.m5>=p.evacuacion?'var(--crit)':q.m5>=p.alerta?'#e07b00':'inherit';return `<tr><td>${dname(q.fecha)} ${dl(q.fecha)}</td><td class="n" style="color:${c}"><b>${m2(q.m5)}</b></td><td class="n">${m2(q.m5_min)} a ${m2(q.m5_max)}</td><td class="n">${m2(q.ml)}</td></tr>`}).join('')+'</tbody></table>';
   $('pArr').innerHTML='<table><thead><tr><th>Escala</th><th>Río</th><th class="n">Altura</th><th class="n">24 h</th></tr></thead><tbody>'+
     p.aguas_arriba.map(a=>`<tr><td>${esc(a.estacion)}</td><td>${esc(a.rio)}</td><td class="n"><b>${m2(a.altura)}</b>${a.fecha!==p.fecha?` <span class="meta">(${dl(a.fecha)})</span>`:''}</td><td class="n">${sg(a.variacion)}</td></tr>`).join('')+'</tbody></table>';
+  const hs=(p.historicas||[]).slice().sort((x,y)=>y.altura-x.altura);
+  $('pHist').innerHTML='<table><thead><tr><th>Año</th><th class="n">Altura máxima</th><th class="n">Diferencia con hoy</th></tr></thead><tbody>'+
+    hs.map(h=>`<tr><td>${esc(h.anio)}</td><td class="n"><b>${m2(h.altura)}</b></td><td class="n">${sg(p.altura-h.altura)}</td></tr>`).join('')+
+    `<tr><td><b>Hoy</b></td><td class="n"><b>${m2(p.altura)}</b></td><td></td></tr></tbody></table>`;
   $('pRecTit').textContent={3:'Nivel de evacuación: recomendaciones',2:'Alerta por crecida: recomendaciones',1:'Vigilancia',0:'Recomendaciones'}[p.nivel];
   $('pRec').innerHTML=p.recomendaciones.map(([b,n])=>`<li><b>${esc(b)}</b> ${esc(n)}</li>`).join('');
   const url='parte.png?v='+encodeURIComponent(p.generado); if($('pFlyer').dataset.u!==url){$('pFlyer').src=url;$('pFlyer').dataset.u=url}
