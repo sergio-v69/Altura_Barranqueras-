@@ -1,6 +1,6 @@
 """Revisión liviana de las fuentes (cada 2 horas en GitHub): decide si hace falta correr la actualización completa.
 Mira la última fecha de las series del INA (Barranqueras, Corrientes, Yacyretá, Paraguay, Iguazú), la emisión del
-pronóstico oficial del INA, el último TabProno y el último Informe hidrométrico publicados, y las alturas cargadas a
+pronóstico oficial del INA, la altura de copernicus.com.ar, el último TabProno y el último Informe hidrométrico publicados, y las alturas cargadas a
 mano (incluye las que manda la PC desde Prefectura). Compara con datos/estado_fuentes.json.
 Uso: python servidor/revisar_fuentes.py [--forzar]   → escribe correr=true/false en $GITHUB_OUTPUT."""
 import hashlib, json, os, re, sys
@@ -36,6 +36,10 @@ def firma():
         f["cuadro"] = max(re.findall(r"Cuadro_(\d{4}[a-z]{3}\d{2})\.pdf", pag, re.I), default=None)
     except Exception as e:
         f["pagina_alerta"] = f"error: {type(e).__name__}"
+    try:
+        f["copernicus"] = " ".join(map(str, S.leer_copernicus()))
+    except Exception as e:
+        f["copernicus"] = f"error: {type(e).__name__}"
     m = S.DAT / "alturas_manuales.csv"
     f["manuales"] = hashlib.md5(m.read_bytes()).hexdigest()[:10] if m.exists() else None
     return f

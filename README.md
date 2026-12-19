@@ -520,3 +520,7 @@ El flyer simplificado sigue el diseño de las placas de la Municipalidad de Resi
 En el flyer simplificado la altura va en un recuadro del color del nivel (rojo en evacuación) y la banda de estado queda con borde de ese color. En la pestaña Parte cada flyer tiene botones de pantalla completa y compartir sobre la imagen (también se abre tocándola); en pantalla completa hay botones para compartir, descargar y cerrar.
 
 Ajustes del 19/12/2026: los flyers solo nombran a la Municipalidad de Resistencia (sin Prefectura ni Subsecretaría en encabezados y pies; el flyer técnico mantiene el rótulo «INA» en la leyenda del pronóstico para distinguirlo del modelo). Título: «Parte del / Río Paraná / en el puerto de / Barranqueras». Recomendaciones: «zonas ribereñas, bajas o fuera de las defensas», cortar la electricidad y cerrar la garrafa o el tubo de gas, no dejar mascotas solas. Contactos: Defensa Civil (362 529 9957 y 362 516 2913, WhatsApp) y Centro de Atención Digital · ResiBot (3624 858825).
+
+### 35. Fuente alternativa: copernicus.com.ar
+
+`completar_copernicus()` lee https://copernicus.com.ar/rio/barranqueras (título tipo «… HOY — 7,63 m · actualizado 19/12»), respeta su robots.txt y, como las alturas manuales, solo completa días sin dato oficial del INA; descarta saltos poco creíbles. Una carga manual o de copernicus se reemplaza por una lectura más nueva del mismo día, y el dato oficial del INA siempre queda por encima. La revisión cada 2 horas también mira esta página. Resultado de la última lectura: `datos/copernicus.json`.

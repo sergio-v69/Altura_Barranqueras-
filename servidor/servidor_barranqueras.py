@@ -788,6 +788,16 @@ def completar_con_pna(c):
 
 MANUAL_CSV = DAT / "alturas_manuales.csv"
 
+def _valor_oficial(c, col, f):
+    """Valor de la base para ese día si es oficial (INA/PNA); None si no hay o si vino de una carga manual o de
+    copernicus.com.ar (esos se pueden reemplazar por una lectura más nueva)."""
+    x = c.execute(f'SELECT "{col}" FROM serie WHERE fecha=?', (f,)).fetchone()
+    if not x or x[0] is None:
+        return None
+    o = c.execute("SELECT fuente, valor FROM origen WHERE fecha=? AND columna=?", (f, col)).fetchone()
+    no_oficial = o and (o[0].startswith("manual") or o[0].startswith("copernicus")) and abs(o[1] - x[0]) < 0.005
+    return None if no_oficial else x[0]      # si el valor ya no es el cargado, lo reemplazó el dato oficial
+
 def completar_manual(c):
     """Alturas cargadas a mano (por ejemplo, leídas en la página de Prefectura cuando el INA todavía no publicó).
     datos/alturas_manuales.csv: fecha,columna,altura,fuente,nota. Solo completan días que la base no tiene;
@@ -805,15 +815,90 @@ def completar_manual(c):
             continue
         if col not in columnas(c):
             continue
-        x = c.execute(f'SELECT "{col}" FROM serie WHERE fecha=?', (f,)).fetchone()
-        if x and x[0] is not None:
-            log(f"   manual {col} {f}: {v:.2f} m · la base ya tiene {x[0]:.2f} m (queda el dato oficial)")
+        x = _valor_oficial(c, col, f)
+        if x is not None:
+            log(f"   manual {col} {f}: {v:.2f} m · la base ya tiene {x:.2f} m (queda el dato oficial)")
             continue
         guardar(c, col, {f: v})
         c.execute("INSERT OR REPLACE INTO origen VALUES (?,?,?,?)", (f, col, "manual " + r.get("fuente", "").strip(), v))
         agregados += 1
         log(f"   manual {col} {f}: {v:.2f} m agregado ({r.get('fuente', '').strip()})")
     return {"ok": True, "agregados": agregados}
+
+
+COPERNICUS_URL = "https://copernicus.com.ar/rio/barranqueras"
+COPERNICUS_JSON = DAT / "copernicus.json"
+
+def leer_copernicus(txt=None):
+    """Altura de Barranqueras publicada en copernicus.com.ar (título tipo «… HOY — 7,63 m · actualizado 19/12»).
+    Busca primero en el título y las metaetiquetas, después en el texto. Devuelve (fecha ISO, altura) o lanza un error."""
+    import html as _html
+    if txt is None:
+        import urllib.robotparser
+        rp = urllib.robotparser.RobotFileParser()
+        try:
+            rp.parse(bajar("https://copernicus.com.ar/robots.txt", timeout=20, intentos=1).decode("utf-8", "replace").splitlines())
+            if not rp.can_fetch(UA["User-Agent"], COPERNICUS_URL):
+                raise RuntimeError("robots.txt del sitio no permite la consulta automática")
+        except RuntimeError as e:
+            if "robots.txt del sitio" in str(e):
+                raise
+        txt = bajar(COPERNICUS_URL, timeout=40).decode("utf-8", errors="replace")
+    partes = re.findall(r"<title[^>]*>(.*?)</title>", txt, re.S | re.I)
+    partes += re.findall(r'<meta[^>]+(?:og:title|twitter:title|og:description|name="description")[^>]*content="([^"]+)"', txt, re.I)
+    partes += re.findall(r'<meta[^>]+content="([^"]+)"[^>]*(?:og:title|og:description|name="description")', txt, re.I)
+    cuerpo = re.sub(r"<script\b.*?</script>|<style\b.*?</style>", " ", txt, flags=re.S | re.I)
+    partes.append(re.sub(r"<[^>]+>", " ", cuerpo))
+    hoy = date.today()
+    for t in partes:
+        t = " ".join(_html.unescape(t).split())
+        mv = re.search(r"(\d{1,2}[.,]\d{1,2})\s*m(?:etros)?\b", t)
+        mf = (re.search(r"actualizad[oa]\s+(?:el\s+)?(\d{1,2})/(\d{1,2})(?:/(\d{2,4}))?", t, re.I)
+              or re.search(r"lectura\s+del?\s+(\d{1,2})/(\d{1,2})(?:/(\d{2,4}))?", t, re.I))
+        if not (mv and mf):
+            continue
+        d, m, y = mf.groups()
+        con_anio = bool(y)
+        y = int(("20" + y) if len(y) == 2 else y) if con_anio else hoy.year
+        try:
+            f = date(y, int(m), int(d))
+            if not con_anio and f > hoy:
+                f = date(y - 1, int(m), int(d))
+        except ValueError:
+            continue
+        v = float(mv.group(1).replace(",", "."))
+        if f <= hoy and -3 < v < 12:
+            return f.isoformat(), v
+    raise RuntimeError("no se encontró la altura con su fecha en la página (¿cambió el formato?)")
+
+
+def completar_copernicus(c):
+    """Fuente alternativa para Barranqueras: copernicus.com.ar. Igual que las alturas manuales, solo completa días
+    que la base todavía no tiene (si después llega el dato oficial del INA para ese día, queda el oficial) y descarta
+    saltos poco creíbles respecto del último dato."""
+    col = "H_Barranqueras"
+    try:
+        f, v = leer_copernicus()
+    except Exception as e:
+        log(f"   copernicus.com.ar: no se pudo leer ({e})")
+        COPERNICUS_JSON.write_text(json.dumps({"revisado": datetime.now().isoformat(timespec="seconds"), "ok": False,
+                                               "error": str(e)}, ensure_ascii=False, indent=1), encoding="utf-8")
+        return {"ok": False, "error": str(e)}
+    c.execute("CREATE TABLE IF NOT EXISTS origen (fecha TEXT, columna TEXT, fuente TEXT, valor REAL, PRIMARY KEY (fecha, columna))")
+    x = _valor_oficial(c, col, f)
+    u = c.execute(f'SELECT fecha, "{col}" FROM serie WHERE "{col}" IS NOT NULL AND fecha<? ORDER BY fecha DESC LIMIT 1', (f,)).fetchone()
+    if x is not None:
+        accion = f"la base ya tiene el dato oficial ({x:.2f} m) para ese día"
+    elif u and abs(v - u[1]) > min(0.15 + 0.35 * (date.fromisoformat(f) - date.fromisoformat(u[0])).days, 1.0):
+        accion = f"descartado por dudoso (salto {v - u[1]:+.2f} m desde el {u[0]})"
+    else:
+        guardar(c, col, {f: v})
+        c.execute("INSERT OR REPLACE INTO origen VALUES (?,?,?,?)", (f, col, "copernicus.com.ar", v))
+        accion = "agregado"
+    log(f"   copernicus.com.ar Barranqueras: {v:.2f} m del {f} → {accion}")
+    COPERNICUS_JSON.write_text(json.dumps({"revisado": datetime.now().isoformat(timespec="seconds"), "ok": True,
+                                           "fecha": f, "altura": v, "accion": accion}, ensure_ascii=False, indent=1), encoding="utf-8")
+    return {"ok": True, "fecha": f, "altura": v, "accion": accion}
 
 
 def actualizar(con_ml=True):
@@ -839,6 +924,7 @@ def actualizar(con_ml=True):
             try:
                 resumen["pna"] = completar_con_pna(c); c.commit()
                 resumen["manual"] = completar_manual(c); c.commit()
+                resumen["copernicus"] = completar_copernicus(c); c.commit()
             except Exception as e:
                 log(f"   PNA: no se pudo completar ({e})")
             paso("4/7 Pronóstico oficial del INA", 70)
