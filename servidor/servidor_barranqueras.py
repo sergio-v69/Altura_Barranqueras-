@@ -747,6 +747,9 @@ def leer_pna():
 
 def completar_con_pna(c):
     """Fuente alternativa: si PNA trae una altura más nueva que la base (INA), la agrega con control de plausibilidad."""
+    if os.environ.get("GITHUB_ACTIONS"):
+        log("   PNA: no responde desde GitHub; sus alturas llegan desde la PC (datos/alturas_manuales.csv)")
+        return {"ok": False, "error": "omitido en GitHub"}
     try:
         pna = leer_pna()
     except Exception as e:

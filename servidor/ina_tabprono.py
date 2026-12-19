@@ -44,9 +44,10 @@ def leer_pdf(pdf):
     im = Image.open(next(tmp.glob("p*.png"))).convert("L"); a = np.array(im) < 140; H, W = a.shape
     hl = _grupos(np.where(a.sum(1) > 0.5 * W)[0])
     if len(hl) < 8: raise RuntimeError(f"no encuentro la grilla de la tabla ({len(hl)} líneas horizontales)")
-    def ocr(x0, y0, x1, y1, wl=None):
-        c = im.crop((x0 + 4, y0 + 4, x1 - 4, y1 - 4)); c = c.resize((c.width * 2, c.height * 2)); f = tmp / "c.png"; c.save(f)
-        cmd = ["tesseract", str(f), "-", "--psm", "7"] + (["-c", "tessedit_char_whitelist=" + wl] if wl else [])
+    def ocr(x0, y0, x1, y1, wl=None, psm="7"):
+        c = im.crop((x0 + 4, y0 + 4, x1 - 4, y1 - 4)); esc = 2 if psm == "7" else 3
+        c = c.resize((c.width * esc, c.height * esc)); f = tmp / "c.png"; c.save(f)
+        cmd = ["tesseract", str(f), "-", "--psm", psm] + (["-c", "tessedit_char_whitelist=" + wl] if wl else [])
         return subprocess.run(cmd, capture_output=True, text=True).stdout.strip()
     # filas de datos: las que empiezan con un nombre de estación conocido
     vd = None; filas, desc, fechas = {}, [], {}
@@ -65,7 +66,13 @@ def leer_pdf(pdf):
                 if f0:                                        # fila de fechas del encabezado
                     fechas = {"hoy": f0, "p1": _fecha(ocr(vd[6], ya, vd[9], yb)), "p2": _fecha(ocr(vd[10], ya, vd[13], yb))}
             continue
-        v = [_num(ocr(vd[k], ya, vd[k + 1], yb, "0123456789.")) for k in (1, 2, 3, 4, 5, 6, 7, 8, 10, 11, 12)]
+        v = []
+        for k in (1, 2, 3, 4, 5, 6, 7, 8, 10, 11, 12):
+            x = _num(ocr(vd[k], ya, vd[k + 1], yb, "0123456789."))
+            for alt in ("8", "13", "6"):              # si una celda no se lee, otro modo de tesseract
+                if x is not None: break
+                x = _num(ocr(vd[k], ya, vd[k + 1], yb, "0123456789.", psm=alt))
+            v.append(x)
         hoy, media, bajas, alerta, evac, mi1, ce1, ma1, mi2, ce2, ma2 = v
         al_ok, ev_ok = CONTROL[nombre]
         ok = (None not in v and abs(alerta - al_ok) < 0.011 and abs(evac - ev_ok) < 0.011
