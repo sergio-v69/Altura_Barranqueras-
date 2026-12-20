@@ -160,6 +160,8 @@ input[type=range].yy{accent-color:var(--yac)}
 .recc{display:flex;flex-wrap:wrap;gap:5px}
 .recc button{appearance:none;border:1px solid var(--line);background:var(--panel);color:var(--ink);font:inherit;font-size:12.5px;line-height:1.2;padding:5px 9px;border-radius:999px;cursor:pointer;min-height:30px}
 .recc button small{color:var(--ink2);font-size:11px}.recc button:hover{border-color:var(--ink2)}
+.rect{margin:3px 0 2px}.rect .recl{margin:2px 0 3px;font-size:11px}.rect .recc{gap:4px}
+.rect .recc button{font-size:11.5px;padding:3px 7px;min-height:26px}
 </style>
 </head>
 <body>
@@ -886,8 +888,43 @@ function recUI(id,R){
   r.insertAdjacentElement('afterend',b);
   b.querySelectorAll('button').forEach(x=>x.onclick=()=>{r.value=x.dataset.v;r.dispatchEvent(new Event('input',{bubbles:true}))});
 }
-function recTodos(){const R=recGet();[['rIt',R.it],['rIg',R.ig],['rPy',R.py],['rYY',R.yy],['rYP',R.py]].forEach(([i,x])=>recUI(i,x))}
-function recPreset(){const R=recGet(); return R.it&&R.ig&&R.py?[['Más frecuentes (3 meses)',{it:R.it.modas[0].v,ig:R.ig.modas[0].v,py:R.py.modas[0].v,ramp:4,dur:30}]]:[]}
+function recTodos(){const R=recGet();[['rIt',R.it],['rIg',R.ig],['rPy',R.py],['rYY',R.yy],['rYP',R.py]].forEach(([i,x])=>recUI(i,x));rectTodos()}
+// ---------- «tarda en cambiar» y «se mantiene» más recurrentes (últimos 3 meses)
+// Cambio sostenido: días seguidos de subida o bajada (más de 2 % el primer día, más de 1 % los siguientes) que suman más de 10 %.
+// Se mantiene: días que, después de cada cambio sostenido, el caudal quedó dentro de ±5 % del valor alcanzado.
+var RECT=null, rectKey=null;
+function recTiempos(arr){
+  const i0=Math.max(0,t0-91), s=[]; for(let t=i0;t<=t0;t++){const x=arr&&arr[t]; if(x!=null&&x>0)s.push(+x)}
+  if(s.length<20)return null;
+  const d=s.map((v,i)=>i?v/s[i-1]-1:0), ramp=[], plat=[]; let i=1;
+  while(i<s.length){const sg=Math.abs(d[i])>.02?Math.sign(d[i]):0; if(!sg){i++;continue}
+    let j=i; while(j+1<s.length&&Math.sign(d[j+1])===sg&&Math.abs(d[j+1])>.01)j++;
+    if(Math.abs(s[j]/s[i-1]-1)>.10){ramp.push(j-i+1); let k=j+1; while(k<s.length&&Math.abs(s[k]/s[j]-1)<=.05)k++; plat.push(Math.max(1,k-j-1))}
+    i=j+1}
+  const est=v=>{if(v.length<3)return null; const o=[...v].sort((a,b)=>a-b), n=o.length, med=o[Math.floor((n-1)/2)];
+    const cnt={}; o.forEach(x=>cnt[x]=(cnt[x]||0)+1); const mx=Math.max(...Object.values(cnt));
+    const moda=+Object.keys(cnt).filter(k=>cnt[k]===mx).sort((a,b)=>Math.abs(a-med)-Math.abs(b-med))[0];
+    return {n,moda,veces:mx,med,min:o[0],max:o[n-1]}};
+  return {ramp:est(ramp),plat:est(plat)};
+}
+function rectGet(){const k=D.fechas[t0]+'|'+D.fechas.length; if(k!==rectKey){rectKey=k;
+  RECT={it:recTiempos(D.QI),ig:recTiempos(D.QG),py:recTiempos(D.QP),yy:recTiempos(D.QY)}} return RECT}
+function recTUI(id,E,tipo){
+  const r=document.getElementById(id); if(!r)return; const old=document.getElementById('rec'+id); if(old)old.remove(); if(!E)return;
+  const mx=+r.max, cl=v=>Math.min(mx,Math.max(+r.min,v)), dd=v=>v+(v===1?' día':' días')+(v>mx?' ('+mx+' en la barra)':'');
+  const ch=(t,v,tt)=>`<button type="button" data-v="${cl(v)}" title="${tt}">${t}</button>`, vis=new Set();
+  const uno=(t,v,tt)=>{if(vis.has(v))return '';vis.add(v);return ch(t,v,tt)};
+  const b=document.createElement('div'); b.id='rec'+id; b.className='rec rect';
+  b.innerHTML=`<div class="recl">${tipo==='ramp'?`Últimos 3 meses (${E.n} cambios):`:'Después de cada cambio:'}</div><div class="recc">`+
+    (E.veces>1?uno(`Más frecuente ${dd(E.moda)} <small>${E.veces} de ${E.n}</small>`,E.moda,'Valor que más se repitió'):'')+uno(`Mediana ${dd(E.med)}`,E.med,'La mitad de los cambios duró menos')+
+    uno(`Mín. ${dd(E.min)}`,E.min,tipo==='ramp'?'El cambio más rápido':'Lo menos que duró')+uno(`Máx. ${dd(E.max)}`,E.max,tipo==='ramp'?'El cambio más lento':'Lo más que duró')+`</div>`;
+  r.insertAdjacentElement('afterend',b);
+  b.querySelectorAll('button').forEach(x=>x.onclick=()=>{r.value=x.dataset.v;r.dispatchEvent(new Event('input',{bubbles:true}))});
+}
+function rectTodos(){const T=rectGet();[['It',T.it],['Ig',T.ig],['Py',T.py],['YY',T.yy],['YP',T.py]].forEach(([k,x])=>{recTUI('rR'+k,x&&x.ramp,'ramp');recTUI('rD'+k,x&&x.plat,'plat')})}
+
+function recRamp(x,def){return x&&x.ramp?Math.min(10,x.ramp.veces>1?x.ramp.moda:x.ramp.med):def}
+function recPreset(){const R=recGet(),T=rectGet(); return R.it&&R.ig&&R.py?[['Más frecuentes (3 meses)',{it:R.it.modas[0].v,ig:R.ig.modas[0].v,py:R.py.modas[0].v,rIt:recRamp(T.it,3),dIt:30,rIg:recRamp(T.ig,2),dIg:30,rPy:recRamp(T.py,7),dPy:30}]]:[]}
 
 function ypInit(){
   const QYo=D.QY||[]; iyYY=-1; for(let t=Math.min(t0,QYo.length-1);t>=0;t--) if(QYo[t]!=null){iyYY=t;break}
@@ -896,7 +933,7 @@ function ypInit(){
   document.getElementById('oYY').textContent='hoy '+nf.format(Math.round(curYY))+(iyYY>=0&&iyYY<t0?' (al '+dlabel(D.fechas[iyYY])+')':'');
   document.getElementById('oYP').textContent='hoy '+nf.format(Math.round(cur.py));
   const RQ=recGet(), PR=[['Sin cambios',{yy:curYY,yp:cur.py,rYY:3,dYY:30,rYP:3,dYP:30}],
-    ...(RQ.yy&&RQ.py?[[`Más frecuentes 3 meses (${nf.format(RQ.yy.modas[0].v)} · ${nf.format(RQ.py.modas[0].v)})`,{yy:RQ.yy.modas[0].v,yp:RQ.py.modas[0].v,rYY:4,dYY:30,rYP:7,dYP:30}]]:[]),
+    ...(RQ.yy&&RQ.py?[[`Más frecuentes 3 meses (${nf.format(RQ.yy.modas[0].v)} · ${nf.format(RQ.py.modas[0].v)})`,{yy:RQ.yy.modas[0].v,yp:RQ.py.modas[0].v,rYY:recRamp(rectGet().yy,4),dYY:30,rYP:recRamp(rectGet().py,7),dYP:30}]]:[]),
     ['Mín. probable INA 30/09 (14.900)',{yy:14900,rYY:4,dYY:30}],['Máx. probable INA 30/09 (25.500)',{yy:25500,rYY:6,dYY:30}],
     ['Alerta EBY/INA (25.000)',{yy:25000,rYY:5,dYY:30}],['Evacuación EBY/INA (30.000)',{yy:30000,rYY:7,dYY:30}],
     ['Pulso 22.000 por 7 días',{yy:22000,rYY:3,dYY:7}],['Paraguay en crecida (7.000)',{yp:7000,rYP:10,dYP:30}]];
