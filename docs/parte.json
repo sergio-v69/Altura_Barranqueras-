@@ -3,13 +3,13 @@
  "rio": "Paraná",
  "alerta": 6.0,
  "evacuacion": 6.5,
- "generado": "2026-12-20T08:30-03:00",
+ "generado": "2026-12-20T08:35-03:00",
  "fecha": "2026-12-20",
  "altura": 7.71,
  "variacion_24h": 0.13,
  "variacion_7d": 1.6,
  "tendencia": "en ascenso",
- "fuente_altura": "Prefectura vía INA",
+ "fuente_altura": "copernicus.com.ar",
  "nivel": 3,
  "estado": "EVACUACIÓN",
  "estado_texto": "Supera el nivel de evacuación (6,50 m)",
@@ -49,12 +49,12 @@
   {
    "fecha": "2026-12-19",
    "altura": 7.58,
-   "fuente": "Prefectura vía INA"
+   "fuente": "copernicus.com.ar"
   },
   {
    "fecha": "2026-12-20",
    "altura": 7.71,
-   "fuente": "Prefectura vía INA"
+   "fuente": "copernicus.com.ar"
   }
  ],
  "aguas_arriba": [
