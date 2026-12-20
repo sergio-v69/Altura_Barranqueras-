@@ -57,6 +57,8 @@ def construir(api=None):
     origen = dict(c.execute("SELECT fecha, fuente FROM origen WHERE columna='H_Barranqueras'").fetchall()) if \
         c.execute("SELECT name FROM sqlite_master WHERE name='origen'").fetchone() else {}
     obs = [{"fecha": f, "altura": round(h, 2), "fuente": ("Prefectura (lectura)" if "PNA" in origen.get(f, "") else
+                                                          "copernicus.com.ar" if "copernicus" in origen.get(f, "") else
+                                                          "carga manual" if origen.get(f, "").startswith("manual") else
                                                           "INA, 0 h" if "TabProno" in origen.get(f, "") else "Prefectura vía INA")}
            for f, h in filas]
     hoy = obs[-1]; var = round(obs[-1]["altura"] - obs[-2]["altura"], 2) if len(obs) > 1 else None
