@@ -32,7 +32,7 @@ Solo usa la biblioteca estándar de Python 3.8+.
 """
 import argparse, csv, json, math, os, re, socket, sqlite3, ssl, struct, subprocess, sys, threading, time, traceback, webbrowser, zlib
 import urllib.request, urllib.error, urllib.parse
-from datetime import date, datetime, timedelta
+from datetime import date, datetime, timedelta, timezone
 from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
 from pathlib import Path
 
@@ -150,6 +150,53 @@ def fecha_local(ts):
     return (t - timedelta(hours=3)).date().isoformat()
 
 
+def hora_local(ts):
+    """timestart del INA → (fecha, "HH:MM") en hora de Argentina (UTC−3); hora None si el dato no la trae."""
+    m = re.match(r"(\d{4}-\d{2}-\d{2})(?:[T ](\d{2}):(\d{2})(?::(\d{2}))?(?:\.\d+)?\s*(Z|[+-]\d{2}:?\d{2})?)?", str(ts).strip())
+    if not m or m.group(2) is None:
+        return (m.group(1) if m else None), None
+    t = datetime.strptime(f"{m.group(1)} {m.group(2)}:{m.group(3)}", "%Y-%m-%d %H:%M")
+    z = m.group(5)
+    if z and z != "Z":
+        sg = -1 if z[0] == "-" else 1; z = z[1:].replace(":", "")
+        t -= sg * timedelta(hours=int(z[:2]), minutes=int(z[2:]))
+    t -= timedelta(hours=3)
+    return t.date().isoformat(), t.strftime("%H:%M")
+
+
+def guardar_lectura(c, fecha, hora, col, valor, fuente):
+    """Lecturas puntuales con su hora (para el parte se usa la primera de la mañana). Sin hora: se guarda la hora en que
+    se vio el dato, marcada con «~», y solo si el valor cambió respecto de la última lectura de esa fuente ese día."""
+    c.execute("CREATE TABLE IF NOT EXISTS lecturas (fecha TEXT, hora TEXT, columna TEXT, valor REAL, fuente TEXT, visto TEXT,"
+              " PRIMARY KEY (fecha, hora, columna, fuente))")
+    visto = datetime.now(timezone(timedelta(hours=-3))).strftime("%Y-%m-%dT%H:%M")
+    if hora is None:
+        u = c.execute("SELECT valor FROM lecturas WHERE fecha=? AND columna=? AND fuente=? ORDER BY visto DESC LIMIT 1",
+                      (fecha, col, fuente)).fetchone()
+        if u and abs(u[0] - valor) < 0.005:
+            return
+        hora = "~" + visto[11:16]
+    c.execute("INSERT OR IGNORE INTO lecturas VALUES (?,?,?,?,?,?)", (fecha, hora, col, valor, fuente, visto))
+
+
+FUENTE_TXT = {"INA": "Prefectura Naval Argentina, vía INA", "copernicus": "copernicus.com.ar (escala de Prefectura)",
+              "manual": "Prefectura Naval Argentina (carga manual)", "PNA": "Prefectura Naval Argentina"}
+
+def medicion_matutina(c, fecha, col="H_Barranqueras"):
+    """Primera lectura del día con hora: primero las de Prefectura vía INA, después la primera vista en copernicus."""
+    try:
+        r = c.execute("SELECT hora, valor, fuente FROM lecturas WHERE fecha=? AND columna=? ORDER BY "
+                      "CASE fuente WHEN 'INA' THEN 0 WHEN 'PNA' THEN 1 WHEN 'copernicus' THEN 2 ELSE 3 END, "
+                      "CASE WHEN substr(hora,1,1)='~' THEN 1 ELSE 0 END, hora LIMIT 1", (fecha, col)).fetchone()
+    except sqlite3.OperationalError:
+        return None
+    if not r:
+        return None
+    aprox = r[0].startswith("~")
+    return {"fecha": fecha, "hora": r[0].lstrip("~"), "hora_aprox": aprox, "valor": round(r[1], 2), "fuente": r[2],
+            "fuente_txt": FUENTE_TXT.get(r[2], r[2])}
+
+
 def num(v):
     try:
         x = float(str(v).replace(",", "."))
@@ -263,12 +310,22 @@ def descargar_ina(c, hoy):
                         v = num(o["valor"])
                         if v is not None:
                             por_dia.setdefault(fecha_local(o["timestart"]), []).append(v)
+                            if col == "H_Barranqueras":          # lecturas con hora, para el parte
+                                fl, hl = hora_local(o["timestart"])
+                                if fl and hl and fl <= hoy.isoformat():
+                                    guardar_lectura(c, fl, hl, col, v, "INA")
                     for f, vs in por_dia.items():
                         if f not in val and f <= hoy.isoformat() and f > (max(val) if val else ult):
                             val[f] = round(sum(vs) / len(vs), 3); extra += 1
                 except Exception as e:
                     log(f"   {col}: lecturas de escala no disponibles ({e})")
             guardar(c, col, val)
+            if col == "H_Barranqueras":
+                try:
+                    lx = c.execute("SELECT fecha, hora, valor FROM lecturas WHERE columna=? AND fuente='INA' ORDER BY fecha DESC, hora DESC LIMIT 4", (col,)).fetchall()
+                    log(f"   {col}: últimas lecturas con hora (INA): " + ", ".join(f"{x[0][8:]}/{x[0][5:7]} {x[1]} {x[2]:.2f}" for x in lx))
+                except sqlite3.OperationalError:
+                    log(f"   {col}: el INA no trajo lecturas con hora")
             hasta = max(val) if val else "sin datos nuevos"
             res[col] = hasta
             log(f"   {col}: {len(val)} días, hasta {hasta}" + (f" ({extra} con lecturas de escala)" if extra else ""))
@@ -868,6 +925,13 @@ def leer_copernicus(txt=None):
             continue
         v = float(mv.group(1).replace(",", "."))
         if f <= hoy and -3 < v < 12:
+            todo = " ".join(_html.unescape(partes[-1]).split()); vt = mv.group(1); mh = None
+            for k in [m_.start() for m_ in re.finditer(re.escape(vt), todo)] + [None]:
+                zona = todo[max(0, k - 200):k + 200] if k is not None else t + " " + todo[:3000]
+                mh = re.search(r"(\d{1,2})[:.](\d{2})\s*(?:h|hs|horas)\b|(?:hora|a las)\s*(\d{1,2})[:.](\d{2})", zona, re.I)
+                if mh: break
+            if mh and not mh.group(1): mh = re.match(r"(\d{1,2}):(\d{2})", f"{mh.group(3)}:{mh.group(4)}")
+            leer_copernicus.hora = f"{int(mh.group(1)):02d}:{mh.group(2)}" if mh and int(mh.group(1)) < 24 else None
             return f.isoformat(), v
     raise RuntimeError("no se encontró la altura con su fecha en la página (¿cambió el formato?)")
 
@@ -885,6 +949,8 @@ def completar_copernicus(c):
                                                "error": str(e)}, ensure_ascii=False, indent=1), encoding="utf-8")
         return {"ok": False, "error": str(e)}
     c.execute("CREATE TABLE IF NOT EXISTS origen (fecha TEXT, columna TEXT, fuente TEXT, valor REAL, PRIMARY KEY (fecha, columna))")
+    guardar_lectura(c, f, getattr(leer_copernicus, "hora", None), col, v, "copernicus")
+    log(f"   copernicus.com.ar: hora de la lectura {getattr(leer_copernicus, 'hora', None) or 'no indicada en la página'}")
     x = _valor_oficial(c, col, f)
     u = c.execute(f'SELECT fecha, "{col}" FROM serie WHERE "{col}" IS NOT NULL AND fecha<? ORDER BY fecha DESC LIMIT 1', (f,)).fetchone()
     if x is not None:

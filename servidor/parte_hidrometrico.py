@@ -49,6 +49,15 @@ def _dl(f):
     d = date.fromisoformat(f); return f"{d.day:02d}/{d.month:02d}"
 
 
+def texto_medicion(p, corto=False):
+    """«Lunes 21/12 · medición de las 08:00 h» y la fuente del dato."""
+    m = p.get("medicion") or {}; d0 = date.fromisoformat(p["fecha"])
+    dia = f"{DIAS[d0.weekday()].capitalize()} {_dl(p['fecha'])}"
+    if m.get("hora"):
+        dia += (f" · dato publicado antes de las {m['hora']} h" if m.get("hora_aprox") else f" · medición de las {m['hora']} h")
+    return dia, "Fuente: " + (m.get("fuente_txt") or "Prefectura Naval Argentina, vía INA")
+
+
 def construir(api=None):
     api = api or S.datos_api()
     c = _con(); t0 = api["t0"]
@@ -61,6 +70,17 @@ def construir(api=None):
                                                           "carga manual" if origen.get(f, "").startswith("manual") else
                                                           "INA, 0 h" if "TabProno" in origen.get(f, "") else "Prefectura vía INA")}
            for f, h in filas]
+    # medición del parte: la primera lectura de la mañana del último día (con su hora y su fuente)
+    med = S.medicion_matutina(c, obs[-1]["fecha"])
+    if med:
+        obs[-1]["altura"] = med["valor"]; obs[-1]["fuente"] = med["fuente_txt"]
+    else:
+        f_ = obs[-1]["fuente"]
+        med = {"fecha": obs[-1]["fecha"], "hora": None, "hora_aprox": False, "valor": obs[-1]["altura"], "fuente": f_,
+               "fuente_txt": {"Prefectura vía INA": "Prefectura Naval Argentina, vía INA (valor del día)",
+                              "copernicus.com.ar": "copernicus.com.ar (escala de Prefectura)",
+                              "carga manual": "Prefectura Naval Argentina (carga manual)",
+                              "Prefectura (lectura)": "Prefectura Naval Argentina"}.get(f_, f_)}
     hoy = obs[-1]; var = round(obs[-1]["altura"] - obs[-2]["altura"], 2) if len(obs) > 1 else None
     var7 = round(obs[-1]["altura"] - obs[0]["altura"], 2) if len(obs) > 7 else None
     # aguas arriba (contexto)
@@ -98,7 +118,7 @@ def construir(api=None):
     return {"puerto": "Barranqueras", "rio": "Paraná", "alerta": ALERTA, "evacuacion": EVAC,
             "generado": datetime.now(timezone(timedelta(hours=-3))).isoformat(timespec="minutes"),
             "fecha": t0, "altura": h0, "variacion_24h": var, "variacion_7d": var7, "tendencia": tend,
-            "fuente_altura": hoy["fuente"], "nivel": nivel, "estado": NIVEL[nivel][0], "estado_texto": NIVEL[nivel][1],
+            "fuente_altura": hoy["fuente"], "medicion": med, "nivel": nivel, "estado": NIVEL[nivel][0], "estado_texto": NIVEL[nivel][1],
             "sobre_evacuacion": round(h0 - EVAC, 2), "resumen": resumen,
             "observado": obs, "aguas_arriba": arriba, "ina": {"emision": emi, "valores": ina},
             "modelo": {"nombre": f"M5 · calibración {cal}", "dias": proy}, "pico_modelo": pico,
@@ -131,7 +151,7 @@ def flyer(p, destino):
     d0 = date.fromisoformat(p["fecha"])
     T(P, 140, f"Puerto Barranqueras · río Paraná", F(700, 36), HINK)
     T(P, 180, fmt(p["altura"]) + " m", F(900, 108), HINK)
-    T(P, 356, f"{DIAS[d0.weekday()].capitalize()} {_dl(p['fecha'])}", F(700, 30), HINK, "ls")
+    l1, l2 = texto_medicion(p); T(P, 330, l1, F(800, 27), HINK, "ls"); T(P, 362, l2, F(700, 21), HINK, "ls")
     # escala hidrométrica en el encabezado (derecha)
     gx, gy0, gy1 = 900, 44, 360; vmin, vmax = 4.0, max(9.0, p["altura"] + 0.8)
     Y = lambda v: gy1 - (v - vmin) / (vmax - vmin) * (gy1 - gy0)
@@ -314,7 +334,7 @@ def flyer_simple(p, destino):
     T(370, 214, "BARRANQUERAS", M(900, 54, True), GRIS)
     # ---------- nivel del río ----------
     d0 = date.fromisoformat(p["fecha"]); y = 330
-    T(540, y, f"{DIAS[d0.weekday()].capitalize()} {_dl(p['fecha'])}", M(700, 30), GRIS, "ma"); y += 50
+    l1, l2 = texto_medicion(p); T(540, y - 14, l1, M(700, 27), GRIS, "ma"); T(540, y + 18, l2, M(500, 20), GRIS, "ma"); y += 50
     RR((110, y - 8, 970, y + 262), 34, fill=C)                      # recuadro de la altura, color del nivel
     T(540, y + 10, "Nivel del río", M(800, 42, True), WHITE, "ma"); y += 60
     num = fmt(p["altura"]) + " m"; fN = M(900, 146, True); wn = tw(num, fN)
