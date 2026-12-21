@@ -1,70 +1,70 @@
 {
  "emision": "2026-12-21",
- "altura_inicial_m": 7.79,
- "segundos": 38.5,
+ "altura_inicial_m": 7.78,
+ "segundos": 41.2,
  "pronostico": [
   {
    "fecha": "2026-12-22",
    "horizonte_dias": 1,
-   "H_pronostico_m": 7.885,
-   "H_LGBM_m": 7.883,
-   "H_ecuacion_Lasso_m": 7.887,
-   "banda90_inf_m": 7.781,
-   "banda90_sup_m": 7.986
+   "H_pronostico_m": 7.874,
+   "H_LGBM_m": 7.871,
+   "H_ecuacion_Lasso_m": 7.877,
+   "banda90_inf_m": 7.763,
+   "banda90_sup_m": 7.976
   },
   {
    "fecha": "2026-12-23",
    "horizonte_dias": 2,
-   "H_pronostico_m": 7.906,
+   "H_pronostico_m": 7.903,
    "H_LGBM_m": 7.893,
-   "H_ecuacion_Lasso_m": 7.926,
-   "banda90_inf_m": 7.756,
-   "banda90_sup_m": 8.037
+   "H_ecuacion_Lasso_m": 7.917,
+   "banda90_inf_m": 7.74,
+   "banda90_sup_m": 8.027
   },
   {
    "fecha": "2026-12-24",
    "horizonte_dias": 3,
-   "H_pronostico_m": 7.899,
-   "H_LGBM_m": 7.879,
-   "H_ecuacion_Lasso_m": 7.928,
-   "banda90_inf_m": 7.703,
-   "banda90_sup_m": 8.059
+   "H_pronostico_m": 7.889,
+   "H_LGBM_m": 7.869,
+   "H_ecuacion_Lasso_m": 7.919,
+   "banda90_inf_m": 7.693,
+   "banda90_sup_m": 8.049
   },
   {
    "fecha": "2026-12-25",
    "horizonte_dias": 4,
-   "H_pronostico_m": 7.943,
-   "H_LGBM_m": 7.881,
-   "H_ecuacion_Lasso_m": 8.015,
-   "banda90_inf_m": 7.732,
-   "banda90_sup_m": 8.26
+   "H_pronostico_m": 7.934,
+   "H_LGBM_m": 7.871,
+   "H_ecuacion_Lasso_m": 8.007,
+   "banda90_inf_m": 7.723,
+   "banda90_sup_m": 8.252
   },
   {
    "fecha": "2026-12-26",
    "horizonte_dias": 5,
-   "H_pronostico_m": 8.086,
-   "H_LGBM_m": 7.999,
-   "H_ecuacion_Lasso_m": 8.174,
-   "banda90_inf_m": 7.789,
-   "banda90_sup_m": 8.361
+   "H_pronostico_m": 8.073,
+   "H_LGBM_m": 7.981,
+   "H_ecuacion_Lasso_m": 8.166,
+   "banda90_inf_m": 7.779,
+   "banda90_sup_m": 8.309
   },
   {
    "fecha": "2026-12-27",
    "horizonte_dias": 6,
-   "H_pronostico_m": 8.158,
-   "H_LGBM_m": 7.961,
-   "H_ecuacion_Lasso_m": 8.35,
-   "banda90_inf_m": 7.676,
-   "banda90_sup_m": 8.429
+   "H_pronostico_m": 8.16,
+   "H_LGBM_m": 7.973,
+   "H_ecuacion_Lasso_m": 8.343,
+   "banda90_inf_m": 7.666,
+   "banda90_sup_m": 8.418
   },
   {
    "fecha": "2026-12-28",
    "horizonte_dias": 7,
-   "H_pronostico_m": 8.256,
-   "H_LGBM_m": 8.034,
-   "H_ecuacion_Lasso_m": 8.486,
-   "banda90_inf_m": 7.56,
-   "banda90_sup_m": 8.601
+   "H_pronostico_m": 8.253,
+   "H_LGBM_m": 8.037,
+   "H_ecuacion_Lasso_m": 8.477,
+   "banda90_inf_m": 7.551,
+   "banda90_sup_m": 8.602
   }
  ]
 }
