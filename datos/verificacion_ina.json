@@ -1,5 +1,5 @@
 {
- "revisado": "2026-12-21T08:50:33",
+ "revisado": "2026-12-21T15:08:28",
  "informe_fecha": "2026-12-20",
  "informe_nota": "tabla leída con Tesseract",
  "reporte_ok": true,
@@ -11,8 +11,8 @@
    "tipo": "h",
    "usa": true,
    "base": [
-    "2026-12-20",
-    7.7
+    "2026-12-21",
+    7.78
    ],
    "reporte": [
     "2026-12-18",
@@ -22,15 +22,15 @@
     "2026-12-20",
     0.12
    ],
-   "accion": "al día, difiere 7.58 m"
+   "accion": "la base tiene un dato más nuevo"
   },
   {
    "var": "H_Corrientes",
    "tipo": "h",
    "usa": true,
    "base": [
-    "2026-12-20",
-    7.95
+    "2026-12-21",
+    7.99
    ],
    "reporte": [
     "2026-12-18",
@@ -40,15 +40,15 @@
     "2026-12-20",
     0.15
    ],
-   "accion": "al día, difiere 7.80 m"
+   "accion": "la base tiene un dato más nuevo"
   },
   {
    "var": "H_Pilcomayo",
    "tipo": "h",
    "usa": true,
    "base": [
-    "2026-12-20",
-    8.66
+    "2026-12-21",
+    8.83
    ],
    "reporte": [
     "2026-12-18",
@@ -58,15 +58,15 @@
     "2026-12-20",
     0.27
    ],
-   "accion": "al día, difiere 8.39 m"
+   "accion": "la base tiene un dato más nuevo"
   },
   {
    "var": "H_Formosa",
    "tipo": "h",
    "usa": true,
    "base": [
-    "2026-12-20",
-    8.78
+    "2026-12-21",
+    9.06
    ],
    "reporte": [
     "2026-12-18",
@@ -80,8 +80,8 @@
    "tipo": "q",
    "usa": true,
    "base": [
-    "2026-12-20",
-    6557.89
+    "2026-12-21",
+    4909.14
    ],
    "reporte": [
     "2026-12-18",
@@ -91,15 +91,15 @@
     "2026-12-20",
     6558.0
    ],
-   "accion": "al día, coincide"
+   "accion": "la base tiene un dato más nuevo"
   },
   {
    "var": "Q_Yacyreta_af",
    "tipo": "q",
    "usa": true,
    "base": [
-    "2026-12-20",
-    39000.0
+    "2026-12-21",
+    38900.0
    ],
    "reporte": [
     "2026-12-18",
@@ -109,15 +109,15 @@
     "2026-12-20",
     39000.0
    ],
-   "accion": "al día, coincide"
+   "accion": "la base tiene un dato más nuevo"
   },
   {
    "var": "Q_Yacyreta_ef",
    "tipo": "q",
    "usa": true,
    "base": [
-    "2026-12-20",
-    38400.0
+    "2026-12-21",
+    37900.0
    ],
    "reporte": [
     "2026-12-18",
@@ -127,7 +127,7 @@
     "2026-12-20",
     36400.0
    ],
-   "accion": "al día. difiere 2.000 m³/s"
+   "accion": "la base tiene un dato más nuevo"
   },
   {
    "var": "Q_Itaipu_INA",
