@@ -1018,6 +1018,13 @@ def datos_api(hasta=None):
         ina = c.execute("SELECT fecha, inferior, medio, superior FROM pronostico_ina WHERE estacion='Barranqueras' "
                         "AND emision=? AND fecha>? ORDER BY fecha", (ina_emi, t0)).fetchall() if ina_emi else []
         act = c.execute("SELECT fin, ok FROM actualizaciones ORDER BY id DESC LIMIT 1").fetchone()
+        qmax = {}                                          # máximo diario de toda la base para cada caudal
+        for k, cq in (("QY", "Q_Yacyreta_ef"), ("QP", "Q_Pilcomayo"), ("QI", "Q_Itaipu_def"), ("QG", "Q_Andresito")):
+            if cq in columnas(c):
+                x = c.execute(f'SELECT fecha, "{cq}" FROM serie WHERE "{cq}" IS NOT NULL AND fecha<=? ORDER BY "{cq}" DESC LIMIT 1', (t0,)).fetchone()
+                d0 = c.execute(f'SELECT MIN(fecha) FROM serie WHERE "{cq}" IS NOT NULL').fetchone()[0]
+                if x:
+                    qmax[k] = {"v": round(x[1]), "f": x[0], "desde": d0}
     verif = None
     if VERIF_JSON.exists():
         try:
@@ -1049,7 +1056,7 @@ def datos_api(hasta=None):
             pass
     out = {
         "ok": True, "t0": t0, "D": {"fechas": dias[-n:], "QI": r(QI[-n:], 0), "QG": r(QG[-n:], 0), "QP": r(QP[-n:], 0), "H": r(H[-n:], 2), "QY": r(QY[-n:], 0),
-              **{k: r(col(c)[-n:], 0) for k, c in AGUAS_ARRIBA.items()}},
+              **{k: r(col(c)[-n:], 0) for k, c in AGUAS_ARRIBA.items()}, "QMAX": qmax},
         "senales": senales,
         "obs_hasta": obs, "ML": ml, "ml_emision": ml_emi, "ml_disponible": ML_SCRIPT.exists(),
         "INA": [{"f": x["fecha"], "m": x["medio"], "lo": x["inferior"] if x["inferior"] is not None else x["medio"],

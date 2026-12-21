@@ -181,6 +181,11 @@ nav.tabs button[aria-selected="true"]{color:var(--accent);font-weight:700}
 .recc button small{color:var(--ink2);font-size:11px}.recc button:hover{border-color:var(--ink2)}
 .rect{margin:3px 0 2px}.rect .recl{margin:2px 0 3px;font-size:11px}.rect .recc{gap:4px}
 .rect .recc button{font-size:11.5px;padding:3px 7px;min-height:26px}
+.picos{margin-top:8px;overflow-x:auto}.picos table{border-collapse:collapse;width:100%;font-size:12.5px;font-variant-numeric:tabular-nums}
+.picos th{font-weight:600;color:var(--ink2);text-align:left;padding:4px 6px;border-bottom:1px solid var(--line);font-size:11.5px}
+.picos td{padding:5px 6px;border-bottom:1px solid var(--grid);vertical-align:top}.picos td:first-child{white-space:nowrap}
+.picos td small{display:block;color:var(--ink2);font-size:10.5px}.picos .sw{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+.picos .lgnote{font-size:11px;color:var(--ink2);margin:6px 0 0;white-space:normal}
 </style>
 </head>
 <body>
@@ -604,8 +609,8 @@ function drawYP(){
 function graficoQ(svg,tipEl,past,r){
   const W=360,Hh=+svg.getAttribute('viewBox').split(' ')[3],ml=34,mr=8,mt=10,mb=26,fut=HZ,nT=past+fut,i0=N-past;
   const obsF=D.fechas.slice(i0), futF=[...Array(fut)].map((_,k)=>addDays(D.fechas[t0],k+1));
-  const S4=[{n:'Yacyretá',c:'--yac',o:(D.QY||[]).slice(i0),f:r.QY.slice(t0+1,t0+1+fut)},{n:'Paraguay',c:'--paraguay',o:D.QP.slice(i0),f:r.QP.slice(t0+1,t0+1+fut)},
-    {n:'Itaipú',c:'--itaipu',o:D.QI.slice(i0)},{n:'Iguazú',c:'--iguazu',o:D.QG.slice(i0)}];
+  const S4=[{n:'Yacyretá',k:'QY',c:'--yac',o:(D.QY||[]).slice(i0),f:r.QY.slice(t0+1,t0+1+fut)},{n:'Paraguay',k:'QP',c:'--paraguay',o:D.QP.slice(i0),f:r.QP.slice(t0+1,t0+1+fut)},
+    {n:'Itaipú',k:'QI',c:'--itaipu',o:D.QI.slice(i0)},{n:'Iguazú',k:'QG',c:'--iguazu',o:D.QG.slice(i0)}];
   const vals=S4.flatMap(s=>[...s.o,...(s.f||[])]).filter(v=>v!=null&&v>0), vmax=Math.max(...vals,1000);
   const st=vmax>60000?20000:vmax>24000?10000:5000, y1=Math.ceil(vmax*1.05/st)*st;
   const X=ejeIdx(past,nT,ml,W-mr), Y=v=>mt+(Hh-mt-mb)*(1-v/y1);
@@ -616,6 +621,9 @@ function graficoQ(svg,tipEl,past,r){
   {const xs=X(past-1+6); el('rect',{x:xs,y:mt,width:W-mr-xs,height:Hh-mt-mb,fill:css('--ink2'),'fill-opacity':.06},svg)}
   S4.forEach(s=>{let d='';s.o.forEach((v,i)=>{if(v==null||v<=0){d+='';return}d+=(d&&s.o[i-1]!=null?' L':' M')+X(i)+','+Y(v)});el('path',{d,fill:'none',stroke:css(s.c),'stroke-width':s.f?2.2:1.6,'stroke-linejoin':'round'},svg);
     if(s.f){const v0=s.o[past-1];let df=v0!=null?'M'+xh+','+Y(v0):'';s.f.forEach((v,k)=>{df+=(df?' L':'M')+X(past+k)+','+Y(v)});el('path',{d:df,fill:'none',stroke:css(s.c),'stroke-width':2,'stroke-dasharray':'4 3'},svg)}});
+  {const PR=S4.map(s=>({s,p:picoDe(s.o,past)}));
+   PR.filter(o=>o.p).forEach(o=>marcaPico(svg,X(o.p.i),Y(o.p.v),o.p.v,o.s.c,ml,W-mr,true));
+   tablaPicos('picosQ',tipEl.nextElementSibling||tipEl,PR.map(o=>({n:o.s.n,c:o.s.c,k:o.s.k,pico:o.p&&o.p.v,fp:o.p&&obsF[o.p.i]})),'del período')}
   const cur_=el('line',{y1:mt,y2:Hh-mb,stroke:css('--ink2'),visibility:'hidden'},svg), hit=el('rect',{x:ml,y:mt,width:W-ml-mr,height:Hh-mt-mb,fill:'transparent'},svg);
   const leer=e=>{const pt=svg.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;const p=pt.matrixTransform(svg.getScreenCTM().inverse());
     const i=Math.max(0,Math.min(nT-1,X.inv(p.x)));cur_.setAttribute('x1',X(i));cur_.setAttribute('x2',X(i));cur_.setAttribute('visibility','visible');
