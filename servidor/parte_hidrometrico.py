@@ -294,7 +294,7 @@ def flyer_simple(p, destino):
     for yy in range(top, 1920):
         t = (yy - top) / (1920 - top); d.rectangle((0, yy * s, W, (yy + 1) * s), fill=tuple(int(a + (b - a) * t) for a, b in zip(G1, G2)))
     # ---------- tarjeta blanca con bordes amarillo y celeste ----------
-    cx0, cy0, cx1, cy1 = 58, 300, 1022, 1516
+    cx0, cy0, cx1, cy1 = 58, 300, 1022, 1478
     RR((cx0 + 14, cy0, cx1 + 14, cy1 + 14), 46, outline=CEL, width=int(4 * s))
     RR((cx0 + 7, cy0, cx1 + 7, cy1 + 7), 46, outline=AMA, width=int(4 * s))
     RR((cx0, cy0 - 40, cx1, cy1), 46, fill=WHITE)
@@ -334,18 +334,18 @@ def flyer_simple(p, destino):
     # ---------- nivel del río ----------
     d0 = date.fromisoformat(p["fecha"]); y = 330
     y += 8
-    RR((110, y - 8, 970, y + 262), 34, fill=C)                      # recuadro de la altura, color del nivel
-    T(540, y + 10, "Nivel del río", M(800, 42, True), WHITE, "ma"); y += 60
-    num = fmt(p["altura"]) + " m"; fN = M(900, 146, True); wn = tw(num, fN)
+    RR((170, y - 8, 910, y + 216), 30, fill=C)                      # recuadro de la altura, color del nivel
+    T(540, y + 6, "Nivel del río", M(800, 36, True), WHITE, "ma"); y += 50
+    num = fmt(p["altura"]) + " m"; fN = M(900, 118, True); wn = tw(num, fN)
     v = p["variacion_24h"] or 0; var = ("+" if v > 0 else "−" if v < 0 else "") + fmt(abs(v)) + " m"
-    fV = M(800, 40); wv = max(tw(var, fV), tw("en 24 h", M(600, 30))) + 70; x0 = 540 - (wn + 54 + wv) / 2
-    T(x0, y - 8, num, fN, WHITE); T(x0 + wn + 4, y + 8, "*", M(900, 70, True), WHITE)
-    ax = x0 + wn + 74; ay = y + 84
+    fV = M(800, 34); wv = max(tw(var, fV), tw("en 24 h", M(600, 26))) + 60; x0 = 540 - (wn + 46 + wv) / 2
+    T(x0, y - 6, num, fN, WHITE); T(x0 + wn + 4, y + 6, "*", M(900, 56, True), WHITE)
+    ax = x0 + wn + 62; ay = y + 70
     if abs(v) >= 0.01:
-        dn = -1 if v > 0 else 1; tip = ay + dn * 34; bs = tip - dn * 30
-        d.polygon([(ax * s, tip * s), ((ax - 22) * s, bs * s), ((ax + 22) * s, bs * s)], fill=WHITE)
-        y1, y2 = sorted((bs, ay - dn * 36)); d.rectangle(((ax - 8) * s, y1 * s, (ax + 8) * s, y2 * s), fill=WHITE)
-    T(ax + 36, y + 52, var, fV, WHITE); T(ax + 36, y + 100, "en 24 h", M(600, 30), WHITE); y += 222
+        dn = -1 if v > 0 else 1; tip = ay + dn * 28; bs = tip - dn * 25
+        d.polygon([(ax * s, tip * s), ((ax - 18) * s, bs * s), ((ax + 18) * s, bs * s)], fill=WHITE)
+        y1, y2 = sorted((bs, ay - dn * 30)); d.rectangle(((ax - 7) * s, y1 * s, (ax + 7) * s, y2 * s), fill=WHITE)
+    T(ax + 30, y + 44, var, fV, WHITE); T(ax + 30, y + 84, "en 24 h", M(600, 26), WHITE); y += 180
     l1, l2 = texto_medicion(p); T(540, y - 4, "* " + l1, M(700, 24), GRIS, "ma"); T(540, y + 26, l2, M(500, 20), GRIS, "ma"); y += 52
     # banda de estado
     ban = {3: f"SUPERÓ EL NIVEL DE EVACUACIÓN ({fmt(EVAC)} m)", 2: f"SUPERÓ EL NIVEL DE ALERTA ({fmt(ALERTA)} m)",
@@ -406,7 +406,7 @@ def flyer_simple(p, destino):
         y += alto + 6
     cy1 = y + 24
     # ---------- barra de contactos: Defensa Civil y Centro de Atención Digital ----------
-    by = 1550
+    by = 1510
     RR((-40, by + 8, 1050, by + 208), 70, fill=(0, 90, 44))
     RR((-40, by, 1040, by + 200), 70, fill=WHITE)
     # mismo formato que el informe hidrométrico: título subrayado, ResiBot a la izquierda y Defensa Civil a la derecha
@@ -425,8 +425,8 @@ def flyer_simple(p, destino):
     # ---------- logo blanco ----------
     lg = Image.open(A("logo_municipalidad.png")).convert("RGBA"); a = lg.getchannel("A")
     blanco = Image.new("RGBA", lg.size, (255, 255, 255, 255)); blanco.putalpha(a)
-    lh = 140; lw = lg.width * lh / lg.height; blanco = blanco.resize((int(lw * s), int(lh * s)), Image.LANCZOS)
-    ly = by + 214; img.paste(blanco, (int((540 - lw / 2) * s), int(ly * s)), blanco)
+    lh = 182; lw = lg.width * lh / lg.height; blanco = blanco.resize((int(lw * s), int(lh * s)), Image.LANCZOS)
+    ly = by + 212; img.paste(blanco, (int((540 - lw / 2) * s), int(ly * s)), blanco)
     img.resize((1080, 1920), Image.LANCZOS).save(destino)
     return y
 
