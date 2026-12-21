@@ -921,12 +921,12 @@ def actualizar(con_ml=True):
                 resumen["paginas_ina"] = {k: v for k, v in verificar_paginas_ina(c).items() if k != "filas"}; c.commit()
             except Exception as e:
                 log(f"   verificación con las páginas del INA: no se pudo completar ({e})")
-            try:
-                resumen["pna"] = completar_con_pna(c); c.commit()
-                resumen["manual"] = completar_manual(c); c.commit()
-                resumen["copernicus"] = completar_copernicus(c); c.commit()
-            except Exception as e:
-                log(f"   PNA: no se pudo completar ({e})")
+            for k, fn, nom in (("pna", completar_con_pna, "PNA"), ("manual", completar_manual, "alturas manuales"),
+                               ("copernicus", completar_copernicus, "copernicus.com.ar")):
+                try:                                   # cada fuente por separado: si una falla, las otras siguen
+                    resumen[k] = fn(c); c.commit()
+                except Exception as e:
+                    log(f"   {nom}: no se pudo completar ({e})")
             paso("4/7 Pronóstico oficial del INA", 70)
             try:
                 resumen["ina_pronostico"] = descargar_pronostico_ina(c); c.commit()
