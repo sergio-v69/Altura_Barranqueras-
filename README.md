@@ -534,3 +534,7 @@ Los controles «Tarda en cambiar» y «Se mantiene» también muestran sus valor
 ### 37. Picos y máximos en los gráficos de caudales
 
 Los gráficos de caudales (Simular de la app y panel Yacyretá + Paraguay del simulador) marcan con un punto y su valor el pico medido de Yacyretá, Itaipú, Iguazú y Paraguay en el período elegido (15 días a 1 año) y muestran una tabla con ese pico, el máximo de la base (`D.QMAX` en `datos_api()`: mayor media diaria desde 2000; Iguazú desde 2006) y el récord histórico documentado (Yacyretá 53.000 en 1905, Itaipú 62.200 el 09/07/1983, Iguazú 46.300 el 09/06/2014, Paraguay en Pto. Pilcomayo 12.579 el 30/05/1983). Si el pico del período es el máximo de la base se aclara («el mayor desde 2000»). El simulador independiente lleva sus datos embebidos, actualizados al 21/12/2026.
+
+### 38. Lecturas de la escala del Canal 16
+
+En el panel «Canal 16 — nivel pronosticado (cota MOP)» se puede cargar la lectura de la escala del canal con su fecha. Se compara con la altura del Puerto Barranqueras del mismo día y muestra la diferencia (puerto − canal; positiva si el canal está más bajo), el promedio de las lecturas y botones para usar la última diferencia o el promedio como desnivel del pronóstico. Las lecturas se guardan en el navegador (`canal16_lecturas`) y aparecen en el gráfico como cuadrados naranjas pasados a cota MOP (lectura + 41,59).

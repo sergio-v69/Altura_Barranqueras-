@@ -167,6 +167,14 @@ input[type=range].yy{accent-color:var(--yac)}
 .picos td{padding:5px 6px;border-bottom:1px solid var(--grid);vertical-align:top}.picos td:first-child{white-space:nowrap}
 .picos td small{display:block;color:var(--ink2);font-size:10.5px}.picos .sw{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:-1px}
 .picos .lgnote{font-size:11px;color:var(--ink2);margin:6px 0 0;white-space:normal}
+.canallect{margin:0 0 10px;padding:10px 12px;border:1px solid var(--grid);border-radius:8px;font-size:13px}
+.canallect .fila{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.canallect b.t{font-weight:600}
+.canallect input{font:inherit;padding:4px 8px;border:1px solid var(--grid);border-radius:6px;background:var(--panel);color:var(--ink)}
+.canallect input[type=number]{width:84px}.canallect button{font:inherit;font-size:12.5px;padding:4px 10px;border:1px solid var(--line);border-radius:999px;background:var(--panel);color:var(--ink);cursor:pointer}
+.canallect button.pri{background:var(--ink);color:var(--panel);border-color:var(--ink)}
+.canallect table{border-collapse:collapse;margin-top:8px;font-size:12.5px;font-variant-numeric:tabular-nums;width:100%}
+.canallect th,.canallect td{padding:4px 6px;border-bottom:1px solid var(--grid);text-align:left}.canallect th{color:var(--ink2);font-weight:600;font-size:11.5px}
+.canallect .res{margin-top:8px}.canallect .tw{overflow-x:auto}.canallect td{white-space:nowrap}.canallect td small{display:block}.canallect small{color:var(--ink2)}
 </style>
 </head>
 <body>
@@ -607,11 +615,47 @@ function drawCinco(svgId, tablaId, W){
 // ---------- Canal 16: nivel y cota pronosticados a partir de Barranqueras (caudales medidos del día sostenidos)
 let CANAL_DES=0.50; try{const v=parseFloat(localStorage.getItem('canal16_desnivel'));if(isFinite(v))CANAL_DES=v}catch(e){}
 const CANAL_MOP=41.59;   // cota MOP del cero de la escala PNA de Barranqueras
+// ---------- lecturas de la escala del Canal 16: diferencia con la altura del Puerto Barranqueras del mismo día
+var CANAL_LECT=[]; try{CANAL_LECT=JSON.parse(localStorage.getItem('canal16_lecturas')||'[]')}catch(e){}
+function canalGuardar(){try{localStorage.setItem('canal16_lecturas',JSON.stringify(CANAL_LECT))}catch(e){}}
+function canalPuerto(f){const i=D.fechas.indexOf(f);return i>=0&&D.H[i]!=null?D.H[i]:null}
+function canalLecturasUI(redibujar){
+  const ctl=document.querySelector('.canalctl'); if(!ctl)return;
+  let box=document.getElementById('canalLect');
+  const m2=v=>v.toLocaleString('es-AR',{minimumFractionDigits:2,maximumFractionDigits:2}), dd=s=>s.slice(8,10)+'/'+s.slice(5,7)+'/'+s.slice(0,4);
+  if(!box){box=document.createElement('div');box.id='canalLect';box.className='canallect';ctl.insertAdjacentElement('afterend',box);
+    box.innerHTML=`<div class="fila"><b class="t">Lectura de la escala del Canal 16</b>
+      <input type="date" id="clFecha" aria-label="Fecha de la lectura"> <input type="number" id="clValor" step="0.01" min="-5" max="15" inputmode="decimal" placeholder="m" aria-label="Lectura de la escala en metros"> <span>m</span>
+      <button type="button" class="pri" id="clAgregar">Calcular diferencia</button></div><div id="clRes"></div>`;
+    const fe=box.querySelector('#clFecha'), hoyL=(()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')})(); fe.value=hoyL; fe.max=hoyL;
+    const agregar=()=>{const v=parseFloat(String(box.querySelector('#clValor').value).replace(',','.')), f=fe.value;
+      if(!f||!isFinite(v)){box.querySelector('#clValor').focus();return}
+      CANAL_LECT=CANAL_LECT.filter(x=>x.f!==f); CANAL_LECT.push({f,v}); CANAL_LECT.sort((a,b)=>a.f<b.f?-1:1); canalGuardar();
+      box.querySelector('#clValor').value=''; redibujar()};
+    box.querySelector('#clAgregar').onclick=agregar; box.querySelector('#clValor').addEventListener('keydown',e=>{if(e.key==='Enter')agregar()});
+    box.addEventListener('click',e=>{const b=e.target.closest('button[data-acc]'); if(!b)return; const f=b.dataset.f;
+      if(b.dataset.acc==='borrar'){CANAL_LECT=CANAL_LECT.filter(x=>x.f!==f);canalGuardar();redibujar()}
+      if(b.dataset.acc==='usar'){const v=+b.dataset.v; CANAL_DES=Math.round(v*100)/100; try{localStorage.setItem('canal16_desnivel',String(CANAL_DES))}catch(e){};
+        const i=document.getElementById('canalDes'); if(i)i.value=CANAL_DES.toFixed(2); redibujar()}});
+  }
+  const res=box.querySelector('#clRes');
+  if(!CANAL_LECT.length){res.innerHTML=`<p class="res"><small>Ingresá la lectura de la escala del canal y su fecha: se compara con la altura del Puerto Barranqueras del mismo día (${dd(D.fechas[t0])}: ${m2(D.H[t0])} m).</small></p>`;return}
+  const fil=CANAL_LECT.slice(-8).reverse().map(x=>{const p=canalPuerto(x.f), d=p==null?null:p-x.v;
+    return `<tr><td>${dd(x.f).slice(0,5)}</td><td>${m2(x.v)} m</td><td>${p==null?'<small>sin dato del puerto todavía</small>':m2(p)+' m'}</td>`+
+      `<td>${d==null?'–':`<b>${d>=0?'':'−'}${m2(Math.abs(d))} m</b> <small>${Math.abs(d)<0.005?'mismo nivel':d>0?'canal más bajo':'canal más alto'}</small>`}</td>`+
+      `<td style="white-space:nowrap">${d==null?'':`<button type="button" data-acc="usar" data-f="${x.f}" data-v="${d}" title="Usar esta diferencia como desnivel del pronóstico">usar</button> `}<button type="button" data-acc="borrar" data-f="${x.f}" aria-label="Borrar la lectura del ${dd(x.f)}">×</button></td></tr>`}).join('');
+  const ds=CANAL_LECT.map(x=>{const p=canalPuerto(x.f);return p==null?null:p-x.v}).filter(v=>v!=null);
+  const u=ds.length?ds[ds.length-1]:null, prom=ds.length?ds.reduce((a,b)=>a+b,0)/ds.length:null;
+  res.innerHTML=(u==null?'':`<p class="res">Diferencia puerto − canal 16: <b>${m2(u)} m</b>${ds.length>1?` · promedio de ${ds.length} lecturas: <b>${m2(prom)} m</b>`:''}. El pronóstico usa hoy un desnivel de <b>${m2(CANAL_DES)} m</b>${Math.abs(u-CANAL_DES)>=0.005?` <button type="button" data-acc="usar" data-f="" data-v="${u}">usar ${m2(u)} m</button>${ds.length>1?` <button type="button" data-acc="usar" data-f="" data-v="${prom}">usar el promedio</button>`:''}`:' (coincide con la última lectura)'}.</p>`)+
+    `<div class="tw"><table><tr><th>Fecha</th><th>Canal 16</th><th>Puerto</th><th>Diferencia</th><th></th></tr>${fil}</table></div>`;
+}
+
 function drawCanal(svgId, tablaId, W){
   const svg=document.getElementById(svgId); if(!svg) return; svg.innerHTML='';
   const inp=document.getElementById('canalDes');
   if(inp&&!inp.dataset.ok){inp.dataset.ok=1;inp.value=CANAL_DES.toFixed(2);
     inp.addEventListener('input',()=>{const v=parseFloat(String(inp.value).replace(',','.'));if(isFinite(v)&&v>-5&&v<5){CANAL_DES=v;try{localStorage.setItem('canal16_desnivel',String(v))}catch(e){};drawCanal(svgId,tablaId,W)}})}
+  canalLecturasUI(()=>drawCanal(svgId,tablaId,W));
   W=W||760; const chico=W<500, H=chico?260:300, ml=chico?40:54, mr=(chico?10:18)+limniAncho(chico,0), mt=chico?16:20, mb=chico?30:34, fs=chico?10:11.5, ND=7;
   svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
   const r=simulate(expand({it:cur.it,ig:cur.ig,py:cur.py,ramp:1,dur:30}));
@@ -643,6 +687,10 @@ function drawCanal(svgId, tablaId, W){
     el('text',{x:X(k+1),y:Y(cI(hi[k]))-6,'text-anchor':'middle','font-size':fs,'font-weight':700,fill:css('--ink')},svg,m2(cI(v)))});
   inv.forEach((p,k)=>{if(!p)return;const x=X(k+1)+9;el('line',{x1:x,x2:x,y1:Y(cI(p.lo??p.m)),y2:Y(cI(p.hi??p.m)),stroke:css('--ina'),'stroke-width':1.5},svg);
     el('rect',{x:x-4.5,y:Y(cI(p.m))-4.5,width:9,height:9,fill:css('--ina'),transform:`rotate(45 ${x} ${Y(cI(p.m))})`},svg)});
+  CANAL_LECT.forEach(x=>{const i=D.fechas.indexOf(x.f), k=i-t0; if(i<0||k<-nP||k>0)return;
+    const yv=Y(x.v+CANAL_MOP); if(yv<mt||yv>H-mb)return;
+    el('rect',{x:X(k)-5,y:yv-5,width:10,height:10,fill:css('--warn'),stroke:css('--panel'),'stroke-width':1.5},svg);
+    el('text',{x:X(k)-8,y:yv+4,'text-anchor':'end','font-size':fs-1,'font-weight':700,fill:css('--warn'),stroke:css('--panel'),'stroke-width':3,'paint-order':'stroke'},svg,'lectura '+m2(x.v+CANAL_MOP))});
   el('circle',{cx:X(0),cy:Y(cI(h0)),r:4.5,fill:css('--ink')},svg);
   el('text',{x:X(0),y:Y(cI(h0))+18,'text-anchor':'middle','font-size':fs,'font-weight':700,fill:css('--ink')},svg,m2(cI(h0)));
   if(!conNiv) el('text',{x:W-mr-2,y:H-mb-6,'text-anchor':'end','font-size':fs-2,fill:css('--ink2')},svg,`puerto en alerta → canal ${m2(refA)} m MOP (fuera de escala)`);
@@ -658,7 +706,7 @@ function drawCanal(svgId, tablaId, W){
     fut.map((f,k)=>fila([`<td>${dia(f)} ${dd(f)}${k>=6?' *':''}</td>`,`<td class="num">${m2(hs[k])}</td>`,`<td class="num">${m2(hs[k]-des)}</td>`,`<td class="num"><b>${m2(cI(hs[k]))}</b></td>`,`<td class="num">${m2(cI(lo[k]))} – ${m2(cI(hi[k]))}</td>`,`<td class="num">${mlv[k]?m2(cI(mlv[k].m)):'–'}</td>`,`<td class="num">${inv[k]?m2(cI(inv[k].m)):'–'}</td>`,`<td>${est(hs[k])}</td>`],k>=6?' style="opacity:.7"':'')).join('')+
     `<tr><td colspan="${C.length}" style="font-size:12px;color:var(--ink2)">* escenario (más de 6 días). Con el puerto en alerta (6,00 m) el canal 16 queda en <b>${m2(refA)} m MOP</b>; en evacuación (6,50 m), en <b>${m2(refE)} m MOP</b>.</td></tr>`;
   const n=document.getElementById(svgId+'Nota');
-  if(n) n.innerHTML=`Canal 16 = Barranqueras − ${m2(des)} m. Cota MOP = ${m2(CANAL_MOP)} + nivel (cero de la escala PNA de Barranqueras en el sistema MOP). Con los caudales medidos al ${dd(f0)} sostenidos (calibración ${M5A===M5N?'El Niño':'general'}): <b>${m2(cI(hs[1]))} m MOP</b> el ${dia(fut[1])} ${dd(fut[1])} y <b>${m2(cI(hs[4]))} m MOP</b> el ${dia(fut[4])} ${dd(fut[4])}. El desnivel se supone constante; en crecida puede variar con la operación de compuertas y bombeo.`;
+  if(n) n.innerHTML=`Canal 16 = Barranqueras − ${m2(des)} m. Cota MOP = ${m2(CANAL_MOP)} + nivel (cero de la escala PNA de Barranqueras en el sistema MOP). Con los caudales medidos al ${dd(f0)} sostenidos (calibración ${M5A===M5N?'El Niño':'general'}): <b>${m2(cI(hs[1]))} m MOP</b> el ${dia(fut[1])} ${dd(fut[1])} y <b>${m2(cI(hs[4]))} m MOP</b> el ${dia(fut[4])} ${dd(fut[4])}. El desnivel se supone constante; en crecida puede variar con la operación de compuertas y bombeo. Los cuadrados naranjas son las lecturas de la escala del canal cargadas arriba, pasadas a cota MOP.`;
 }
 
 
