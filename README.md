@@ -543,4 +543,4 @@ Cero de la escala del Canal 16 (dato del usuario, 21/12/2026): cota 47,00 IGN = 
 
 ### 39. Hora y fuente de la medición en los flyers
 
-Los flyers indican el día y la hora de la medición y la fuente del dato. Para el parte se usa la primera lectura de la mañana del último día: las lecturas con hora de la escala de Barranqueras que publica el INA (Prefectura, serie 20) se guardan en la tabla `lecturas`; si no hay, se usa la primera altura vista ese día en copernicus.com.ar (con la hora que indique la página o, si no la indica, «dato publicado antes de las HH:MM h»). Si no hay ninguna lectura con hora, se muestra el valor del día del INA y se aclara.
+Los flyers indican el día y la hora de la medición y la fuente del dato. Para el parte se usa la primera lectura con hora antes del mediodía del último día (Prefectura vía copernicus.com.ar, que indica la hora de cada lectura, o lecturas con hora del INA), guardadas en la tabla `lecturas`. Si todavía no hay una lectura de la mañana, se usa la lectura diaria de Prefectura que publica el INA (sin hora). El dato diario del INA viene con hora 00:00 y no se toma como hora de medición.

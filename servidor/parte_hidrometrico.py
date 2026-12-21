@@ -78,7 +78,7 @@ def construir(api=None):
         f_ = obs[-1]["fuente"]
         med = {"fecha": obs[-1]["fecha"], "hora": None, "hora_aprox": False, "valor": obs[-1]["altura"], "fuente": f_,
                "fuente_txt": {"Prefectura vía INA": "Prefectura Naval Argentina, vía INA (valor del día)",
-                              "copernicus.com.ar": "copernicus.com.ar (escala de Prefectura)",
+                              "copernicus.com.ar": "Prefectura Naval Argentina, vía copernicus.com.ar",
                               "carga manual": "Prefectura Naval Argentina (carga manual)",
                               "Prefectura (lectura)": "Prefectura Naval Argentina"}.get(f_, f_)}
     hoy = obs[-1]; var = round(obs[-1]["altura"] - obs[-2]["altura"], 2) if len(obs) > 1 else None

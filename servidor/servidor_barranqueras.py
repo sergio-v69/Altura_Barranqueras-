@@ -179,22 +179,33 @@ def guardar_lectura(c, fecha, hora, col, valor, fuente):
     c.execute("INSERT OR IGNORE INTO lecturas VALUES (?,?,?,?,?,?)", (fecha, hora, col, valor, fuente, visto))
 
 
-FUENTE_TXT = {"INA": "Prefectura Naval Argentina, vía INA", "copernicus": "copernicus.com.ar (escala de Prefectura)",
+FUENTE_TXT = {"INA": "Prefectura Naval Argentina, vía INA", "copernicus": "Prefectura Naval Argentina, vía copernicus.com.ar",
               "manual": "Prefectura Naval Argentina (carga manual)", "PNA": "Prefectura Naval Argentina"}
 
 def medicion_matutina(c, fecha, col="H_Barranqueras"):
-    """Primera lectura del día con hora: primero las de Prefectura vía INA, después la primera vista en copernicus."""
+    """Medición para el parte: la primera lectura con hora antes del mediodía (Prefectura vía INA o copernicus.com.ar);
+    si no hay, la lectura diaria de Prefectura que publica el INA; si tampoco, la primera lectura del día."""
     try:
-        r = c.execute("SELECT hora, valor, fuente FROM lecturas WHERE fecha=? AND columna=? AND hora<>'00:00' ORDER BY "
-                      "CASE fuente WHEN 'INA' THEN 0 WHEN 'PNA' THEN 1 WHEN 'copernicus' THEN 2 ELSE 3 END, "
-                      "CASE WHEN substr(hora,1,1)='~' THEN 1 ELSE 0 END, hora LIMIT 1", (fecha, col)).fetchone()
+        filas = c.execute("SELECT hora, valor, fuente FROM lecturas WHERE fecha=? AND columna=? AND hora<>'00:00'",
+                          (fecha, col)).fetchall()
     except sqlite3.OperationalError:
-        return None
-    if not r:
-        return None
-    aprox = r[0].startswith("~")
-    return {"fecha": fecha, "hora": r[0].lstrip("~"), "hora_aprox": aprox, "valor": round(r[1], 2), "fuente": r[2],
-            "fuente_txt": FUENTE_TXT.get(r[2], r[2])}
+        filas = []
+    orden = {"INA": 0, "PNA": 1, "copernicus": 2}
+    exactas = sorted([r for r in filas if not r[0].startswith("~")], key=lambda r: (r[0], orden.get(r[2], 3)))
+    manana = [r for r in exactas if r[0] < "12:00"]
+    def armar(r, aprox=False):
+        return {"fecha": fecha, "hora": r[0].lstrip("~"), "hora_aprox": aprox, "valor": round(r[1], 2), "fuente": r[2],
+                "fuente_txt": FUENTE_TXT.get(r[2], r[2])}
+    if manana:
+        return armar(manana[0])
+    x = _valor_oficial(c, col, fecha)
+    if x is not None:
+        return {"fecha": fecha, "hora": None, "hora_aprox": False, "valor": round(x, 2), "fuente": "INA",
+                "fuente_txt": "Prefectura Naval Argentina, vía INA (lectura diaria)"}
+    if exactas:
+        return armar(exactas[0])
+    aprox = sorted([r for r in filas if r[0].startswith("~")])
+    return armar(aprox[0], True) if aprox else None
 
 
 def num(v):
@@ -932,10 +943,6 @@ def leer_copernicus(txt=None):
                 if mh: break
             if mh and not mh.group(1): mh = re.match(r"(\d{1,2}):(\d{2})", f"{mh.group(3)}:{mh.group(4)}")
             leer_copernicus.hora = f"{int(mh.group(1)):02d}:{mh.group(2)}" if mh and int(mh.group(1)) < 24 else None
-            pares = re.findall(r"(\d{1,2})[:.](\d{2})\s*(?:h|hs)?\b[^\d]{0,40}?(\d{1,2},\d{1,2})\s*m\b", todo)
-            leer_copernicus.lecturas = sorted({(f"{int(h_):02d}:{m_}", float(v_.replace(",", "."))) for h_, m_, v_ in pares
-                                               if int(h_) < 24 and -3 < float(v_.replace(",", ".")) < 12})
-            i_ = todo.find(vt); leer_copernicus.muestra = todo[max(0, i_ - 300):i_ + 500]
             return f.isoformat(), v
     raise RuntimeError("no se encontró la altura con su fecha en la página (¿cambió el formato?)")
 
@@ -954,11 +961,7 @@ def completar_copernicus(c):
         return {"ok": False, "error": str(e)}
     c.execute("CREATE TABLE IF NOT EXISTS origen (fecha TEXT, columna TEXT, fuente TEXT, valor REAL, PRIMARY KEY (fecha, columna))")
     guardar_lectura(c, f, getattr(leer_copernicus, "hora", None), col, v, "copernicus")
-    for h_, v_ in getattr(leer_copernicus, "lecturas", []):   # si la página lista varias lecturas del día, se guardan todas
-        guardar_lectura(c, f, h_, col, v_, "copernicus")
-    log(f"   copernicus.com.ar: hora de la lectura {getattr(leer_copernicus, 'hora', None) or 'no indicada en la página'}; "
-        f"lecturas listadas: {getattr(leer_copernicus, 'lecturas', [])}")
-    log(f"   copernicus.com.ar (texto): {getattr(leer_copernicus, 'muestra', '')[:800]}")
+    log(f"   copernicus.com.ar: hora de la lectura {getattr(leer_copernicus, 'hora', None) or 'no indicada en la página'}")
     x = _valor_oficial(c, col, f)
     u = c.execute(f'SELECT fecha, "{col}" FROM serie WHERE "{col}" IS NOT NULL AND fecha<? ORDER BY fecha DESC LIMIT 1', (f,)).fetchone()
     if x is not None:
