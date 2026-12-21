@@ -236,9 +236,9 @@ def flyer(p, destino):
     # ---------- pie gris ----------
     TOP = 1710
     d.rounded_rectangle((0, TOP * s, W, (1920 + 60) * s), radius=60 * s, fill=GREY)
-    lg = Image.open(A("logo_municipalidad.png")).convert("RGBA"); lh = 122; lw = lg.width * lh / lg.height
-    lg = lg.resize((int(lw * s), int(lh * s)), Image.LANCZOS); img.paste(lg, (int((540 - lw / 2) * s), int((TOP + 12) * s)), lg)
-    g = p["generado"]; T(540, 1888, f"Actualizado el {g[8:10]}/{g[5:7]} a las {g[11:16]} h", F(700, 20), DGREY, "mm")
+    lg = Image.open(A("logo_municipalidad.png")).convert("RGBA"); lh = 148; lw = lg.width * lh / lg.height
+    lg = lg.resize((int(lw * s), int(lh * s)), Image.LANCZOS); img.paste(lg, (int((540 - lw / 2) * s), int((TOP + 8) * s)), lg)
+    g = p["generado"]; T(540, 1893, f"Actualizado el {g[8:10]}/{g[5:7]} a las {g[11:16]} h", F(700, 20), DGREY, "mm")
     img.resize((1080, 1920), Image.LANCZOS).save(destino)
     return y
 
@@ -405,9 +405,9 @@ def flyer_simple(p, destino):
     # ---------- logo blanco ----------
     lg = Image.open(A("logo_municipalidad.png")).convert("RGBA"); a = lg.getchannel("A")
     blanco = Image.new("RGBA", lg.size, (255, 255, 255, 255)); blanco.putalpha(a)
-    lh = 96; lw = lg.width * lh / lg.height; blanco = blanco.resize((int(lw * s), int(lh * s)), Image.LANCZOS)
-    ly = by + 252; img.paste(blanco, (int((540 - lw / 2) * s), int(ly * s)), blanco)
-    g = p["generado"]; T(540, 1903, f"Actualizado el {g[8:10]}/{g[5:7]} a las {g[11:16]} h", M(600, 17), WHITE, "mm")
+    lh = 112; lw = lg.width * lh / lg.height; blanco = blanco.resize((int(lw * s), int(lh * s)), Image.LANCZOS)
+    ly = by + 238; img.paste(blanco, (int((540 - lw / 2) * s), int(ly * s)), blanco)
+    g = p["generado"]; T(540, 1906, f"Actualizado el {g[8:10]}/{g[5:7]} a las {g[11:16]} h", M(600, 17), WHITE, "mm")
     img.resize((1080, 1920), Image.LANCZOS).save(destino)
     return y
 
