@@ -3,25 +3,25 @@
  "rio": "Paraná",
  "alerta": 6.0,
  "evacuacion": 6.5,
- "generado": "2026-12-21T17:50-03:00",
+ "generado": "2026-12-21T17:54-03:00",
  "fecha": "2026-12-21",
- "altura": 7.81,
- "variacion_24h": 0.11,
- "variacion_7d": 1.51,
+ "altura": 7.78,
+ "variacion_24h": 0.08,
+ "variacion_7d": 1.48,
  "tendencia": "en ascenso",
- "fuente_altura": "copernicus.com.ar (escala de Prefectura)",
+ "fuente_altura": "Prefectura Naval Argentina, vía INA (lectura diaria)",
  "medicion": {
   "fecha": "2026-12-21",
-  "hora": "16:00",
+  "hora": null,
   "hora_aprox": false,
-  "valor": 7.81,
-  "fuente": "copernicus",
-  "fuente_txt": "copernicus.com.ar (escala de Prefectura)"
+  "valor": 7.78,
+  "fuente": "INA",
+  "fuente_txt": "Prefectura Naval Argentina, vía INA (lectura diaria)"
  },
  "nivel": 3,
  "estado": "EVACUACIÓN",
  "estado_texto": "Supera el nivel de evacuación (6,50 m)",
- "sobre_evacuacion": 1.31,
+ "sobre_evacuacion": 1.28,
  "resumen": "El río sigue creciendo: el modelo proyecta 8,18 m el 31/12 y el INA 8,41 m el 29/12.",
  "observado": [
   {
@@ -61,8 +61,8 @@
   },
   {
    "fecha": "2026-12-21",
-   "altura": 7.81,
-   "fuente": "copernicus.com.ar (escala de Prefectura)"
+   "altura": 7.78,
+   "fuente": "Prefectura Naval Argentina, vía INA (lectura diaria)"
   }
  ],
  "aguas_arriba": [
