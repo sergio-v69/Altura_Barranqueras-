@@ -226,19 +226,19 @@ def flyer(p, destino):
     T(540, cy + 32, t, f, INK, "mm"); w = tw(t, f); d.line(((540 - w / 2) * s, (cy + 51) * s, (540 + w / 2) * s, (cy + 51) * s), fill=INK, width=2 * s)
     def pegar(nombre, x, yy, h):
         im = Image.open(A(nombre)).convert("RGB"); im = im.resize((int(im.width * h / im.height * s), int(h * s)), Image.LANCZOS); img.paste(im, (int(x * s), int(yy * s)))
-    pegar("resibot.png", P + 6, cy + 70, 112); pegar("telefono.png", P + 116, cy + 82, 36)
-    T(P + 158, cy + 100, "3624 858825", F(900, 42), GREEN, "lm"); T(P + 120, cy + 140, "Centro de Atención Digital", F(800, 22), GREEN, "lm")
-    bx = 556; dx0, dy0 = bx + 8, cy + 66
-    d.polygon([(x * s, yv * s) for x, yv in [(dx0 + 32, dy0), (dx0 + 64, dy0 + 58), (dx0, dy0 + 58)]], fill=(41, 171, 226))
-    d.ellipse(((dx0 + 15) * s, (dy0 + 24) * s, (dx0 + 49) * s, (dy0 + 55) * s), fill=WHITE); T(dx0 + 32, dy0 + 40, "DC", F(900, 16), (225, 35, 40), "mm")
-    T(bx + 84, cy + 78, "DIRECCIÓN GENERAL DE", F(700, 18), DGREY, "lm"); T(bx + 84, cy + 104, "DEFENSA CIVIL", F(900, 28), DGREY, "lm")
-    pegar("whatsapp.png", bx + 12, cy + 140, 54); T(bx + 82, cy + 152, "362 516 2913", F(900, 32), GREEN, "lm"); T(bx + 82, cy + 186, "362 529 9957", F(900, 32), GREEN, "lm")
+    pegar("resibot.png", P + 10, cy + 66, 92); pegar("telefono.png", P + 104, cy + 76, 30)
+    T(P + 140, cy + 91, "3624 858825", F(900, 32), GREEN, "lm"); T(P + 104, cy + 124, "Centro de Atención Digital", F(800, 20), GREEN, "lm")
+    bx = 556; dx0, dy0 = bx + 8, cy + 64
+    d.polygon([(x * s, yv * s) for x, yv in [(dx0 + 27, dy0), (dx0 + 54, dy0 + 49), (dx0, dy0 + 49)]], fill=(41, 171, 226))
+    d.ellipse(((dx0 + 13) * s, (dy0 + 20) * s, (dx0 + 41) * s, (dy0 + 46) * s), fill=WHITE); T(dx0 + 27, dy0 + 33, "DC", F(900, 13), (225, 35, 40), "mm")
+    T(bx + 74, cy + 74, "DIRECCIÓN GENERAL DE", F(700, 16), DGREY, "lm"); T(bx + 74, cy + 96, "DEFENSA CIVIL", F(900, 24), DGREY, "lm")
+    pegar("whatsapp.png", bx + 12, cy + 124, 44); T(bx + 70, cy + 132, "362 516 2913", F(900, 26), GREEN, "lm"); T(bx + 70, cy + 160, "362 529 9957", F(900, 26), GREEN, "lm")
     # ---------- pie gris ----------
-    TOP = 1710
+    TOP = 1686
     d.rounded_rectangle((0, TOP * s, W, (1920 + 60) * s), radius=60 * s, fill=GREY)
-    lg = Image.open(A("logo_municipalidad.png")).convert("RGBA"); lh = 148; lw = lg.width * lh / lg.height
+    lg = Image.open(A("logo_municipalidad.png")).convert("RGBA"); lh = 182; lw = lg.width * lh / lg.height
     lg = lg.resize((int(lw * s), int(lh * s)), Image.LANCZOS); img.paste(lg, (int((540 - lw / 2) * s), int((TOP + 8) * s)), lg)
-    g = p["generado"]; T(540, 1893, f"Actualizado el {g[8:10]}/{g[5:7]} a las {g[11:16]} h", F(700, 20), DGREY, "mm")
+    g = p["generado"]; T(540, 1897, f"Actualizado el {g[8:10]}/{g[5:7]} a las {g[11:16]} h", F(700, 20), DGREY, "mm")
     img.resize((1080, 1920), Image.LANCZOS).save(destino)
     return y
 
@@ -387,27 +387,27 @@ def flyer_simple(p, destino):
     cy1 = y + 24
     # ---------- barra de contactos: Defensa Civil y Centro de Atención Digital ----------
     by = 1550
-    RR((-40, by + 8, 1050, by + 238), 70, fill=(0, 90, 44))
-    RR((-40, by, 1040, by + 230), 70, fill=WHITE)
+    RR((-40, by + 8, 1050, by + 208), 70, fill=(0, 90, 44))
+    RR((-40, by, 1040, by + 200), 70, fill=WHITE)
     # mismo formato que el informe hidrométrico: título subrayado, ResiBot a la izquierda y Defensa Civil a la derecha
     t = "Ante cualquier emergencia, contactate a los teléfonos:"; f = M(800, 28)
     T(540, by + 32, t, f, GRIS, "mm"); w = tw(t, f); d.line(((540 - w / 2) * s, (by + 52) * s, (540 + w / 2) * s, (by + 52) * s), fill=GRIS, width=int(2 * s))
     def pegar(nombre, x, yy, h):
         im = Image.open(A(nombre)).convert("RGB"); im = im.resize((int(im.width * h / im.height * s), int(h * s)), Image.LANCZOS); img.paste(im, (int(x * s), int(yy * s)))
     P = 60
-    pegar("resibot.png", P + 6, by + 72, 112); pegar("telefono.png", P + 116, by + 84, 36)
-    T(P + 158, by + 102, "3624 858825", M(800, 42), GT, "lm"); T(P + 120, by + 144, "Centro de Atención Digital", M(700, 22), GT, "lm")
-    bx = 556; dx0, dy0 = bx + 8, by + 68
-    d.polygon([(x * s, yv * s) for x, yv in [(dx0 + 32, dy0), (dx0 + 64, dy0 + 58), (dx0, dy0 + 58)]], fill=(41, 171, 226))
-    d.ellipse(((dx0 + 15) * s, (dy0 + 24) * s, (dx0 + 49) * s, (dy0 + 55) * s), fill=WHITE); T(dx0 + 32, dy0 + 40, "DC", M(900, 16), (225, 35, 40), "mm")
-    T(bx + 84, by + 80, "DIRECCIÓN GENERAL DE", M(600, 18), GRIS, "lm"); T(bx + 84, by + 106, "DEFENSA CIVIL", M(800, 28), GRIS, "lm")
-    pegar("whatsapp.png", bx + 12, by + 142, 54); T(bx + 82, by + 154, "362 516 2913", M(800, 32), GT, "lm"); T(bx + 82, by + 188, "362 529 9957", M(800, 32), GT, "lm")
+    pegar("resibot.png", P + 10, by + 66, 92); pegar("telefono.png", P + 104, by + 76, 30)
+    T(P + 140, by + 91, "3624 858825", M(800, 32), GT, "lm"); T(P + 104, by + 124, "Centro de Atención Digital", M(700, 20), GT, "lm")
+    bx = 556; dx0, dy0 = bx + 8, by + 64
+    d.polygon([(x * s, yv * s) for x, yv in [(dx0 + 27, dy0), (dx0 + 54, dy0 + 49), (dx0, dy0 + 49)]], fill=(41, 171, 226))
+    d.ellipse(((dx0 + 13) * s, (dy0 + 20) * s, (dx0 + 41) * s, (dy0 + 46) * s), fill=WHITE); T(dx0 + 27, dy0 + 33, "DC", M(900, 13), (225, 35, 40), "mm")
+    T(bx + 74, by + 74, "DIRECCIÓN GENERAL DE", M(600, 16), GRIS, "lm"); T(bx + 74, by + 96, "DEFENSA CIVIL", M(800, 24), GRIS, "lm")
+    pegar("whatsapp.png", bx + 12, by + 124, 44); T(bx + 70, by + 132, "362 516 2913", M(800, 26), GT, "lm"); T(bx + 70, by + 160, "362 529 9957", M(800, 26), GT, "lm")
     # ---------- logo blanco ----------
     lg = Image.open(A("logo_municipalidad.png")).convert("RGBA"); a = lg.getchannel("A")
     blanco = Image.new("RGBA", lg.size, (255, 255, 255, 255)); blanco.putalpha(a)
-    lh = 112; lw = lg.width * lh / lg.height; blanco = blanco.resize((int(lw * s), int(lh * s)), Image.LANCZOS)
-    ly = by + 238; img.paste(blanco, (int((540 - lw / 2) * s), int(ly * s)), blanco)
-    g = p["generado"]; T(540, 1906, f"Actualizado el {g[8:10]}/{g[5:7]} a las {g[11:16]} h", M(600, 17), WHITE, "mm")
+    lh = 140; lw = lg.width * lh / lg.height; blanco = blanco.resize((int(lw * s), int(lh * s)), Image.LANCZOS)
+    ly = by + 214; img.paste(blanco, (int((540 - lw / 2) * s), int(ly * s)), blanco)
+    g = p["generado"]; T(540, 1907, f"Actualizado el {g[8:10]}/{g[5:7]} a las {g[11:16]} h", M(600, 17), WHITE, "mm")
     img.resize((1080, 1920), Image.LANCZOS).save(destino)
     return y
 
