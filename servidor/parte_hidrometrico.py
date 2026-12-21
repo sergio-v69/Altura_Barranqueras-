@@ -150,8 +150,8 @@ def flyer(p, destino):
     f = F(900, 40); t = "Parte hidrométrico"; RR((P, 44, P + tw(t, f) + 60, 44 + 74), 37, fill=WHITE); T(P + 30, 44 + 37, t, f, HEAD if p["nivel"] != 1 else INK, "lm")
     d0 = date.fromisoformat(p["fecha"])
     T(P, 140, f"Puerto Barranqueras · río Paraná", F(700, 36), HINK)
-    T(P, 180, fmt(p["altura"]) + " m", F(900, 108), HINK)
-    l1, l2 = texto_medicion(p); T(P, 330, l1, F(800, 27), HINK, "ls"); T(P, 362, l2, F(700, 21), HINK, "ls")
+    T(P, 180, fmt(p["altura"]) + " m", F(900, 108), HINK); T(P + tw(fmt(p["altura"]) + " m", F(900, 108)) + 4, 196, "*", F(900, 56), HINK)
+    l1, l2 = texto_medicion(p); T(P, 330, "* " + l1, F(800, 25), HINK, "ls"); T(P + 22, 360, l2, F(700, 21), HINK, "ls")
     # escala hidrométrica en el encabezado (derecha)
     gx, gy0, gy1 = 900, 44, 360; vmin, vmax = 4.0, max(9.0, p["altura"] + 0.8)
     Y = lambda v: gy1 - (v - vmin) / (vmax - vmin) * (gy1 - gy0)
@@ -258,7 +258,6 @@ def flyer(p, destino):
     d.rounded_rectangle((0, TOP * s, W, (1920 + 60) * s), radius=60 * s, fill=GREY)
     lg = Image.open(A("logo_municipalidad.png")).convert("RGBA"); lh = 182; lw = lg.width * lh / lg.height
     lg = lg.resize((int(lw * s), int(lh * s)), Image.LANCZOS); img.paste(lg, (int((540 - lw / 2) * s), int((TOP + 8) * s)), lg)
-    g = p["generado"]; T(540, 1897, f"Actualizado el {g[8:10]}/{g[5:7]} a las {g[11:16]} h", F(700, 20), DGREY, "mm")
     img.resize((1080, 1920), Image.LANCZOS).save(destino)
     return y
 
@@ -334,19 +333,20 @@ def flyer_simple(p, destino):
     T(370, 214, "BARRANQUERAS", M(900, 54, True), GRIS)
     # ---------- nivel del río ----------
     d0 = date.fromisoformat(p["fecha"]); y = 330
-    l1, l2 = texto_medicion(p); T(540, y - 14, l1, M(700, 27), GRIS, "ma"); T(540, y + 18, l2, M(500, 20), GRIS, "ma"); y += 50
+    y += 8
     RR((110, y - 8, 970, y + 262), 34, fill=C)                      # recuadro de la altura, color del nivel
     T(540, y + 10, "Nivel del río", M(800, 42, True), WHITE, "ma"); y += 60
     num = fmt(p["altura"]) + " m"; fN = M(900, 146, True); wn = tw(num, fN)
     v = p["variacion_24h"] or 0; var = ("+" if v > 0 else "−" if v < 0 else "") + fmt(abs(v)) + " m"
-    fV = M(800, 40); wv = max(tw(var, fV), tw("en 24 h", M(600, 30))) + 70; x0 = 540 - (wn + 30 + wv) / 2
-    T(x0, y - 8, num, fN, WHITE)
-    ax = x0 + wn + 50; ay = y + 84
+    fV = M(800, 40); wv = max(tw(var, fV), tw("en 24 h", M(600, 30))) + 70; x0 = 540 - (wn + 54 + wv) / 2
+    T(x0, y - 8, num, fN, WHITE); T(x0 + wn + 4, y + 8, "*", M(900, 70, True), WHITE)
+    ax = x0 + wn + 74; ay = y + 84
     if abs(v) >= 0.01:
         dn = -1 if v > 0 else 1; tip = ay + dn * 34; bs = tip - dn * 30
         d.polygon([(ax * s, tip * s), ((ax - 22) * s, bs * s), ((ax + 22) * s, bs * s)], fill=WHITE)
         y1, y2 = sorted((bs, ay - dn * 36)); d.rectangle(((ax - 8) * s, y1 * s, (ax + 8) * s, y2 * s), fill=WHITE)
     T(ax + 36, y + 52, var, fV, WHITE); T(ax + 36, y + 100, "en 24 h", M(600, 30), WHITE); y += 222
+    l1, l2 = texto_medicion(p); T(540, y - 4, "* " + l1, M(700, 24), GRIS, "ma"); T(540, y + 26, l2, M(500, 20), GRIS, "ma"); y += 52
     # banda de estado
     ban = {3: f"SUPERÓ EL NIVEL DE EVACUACIÓN ({fmt(EVAC)} m)", 2: f"SUPERÓ EL NIVEL DE ALERTA ({fmt(ALERTA)} m)",
            1: f"CERCA DEL NIVEL DE ALERTA ({fmt(ALERTA)} m)", 0: f"SIN ALERTA · ALERTA A LOS {fmt(ALERTA)} m"}[p["nivel"]]
@@ -427,7 +427,6 @@ def flyer_simple(p, destino):
     blanco = Image.new("RGBA", lg.size, (255, 255, 255, 255)); blanco.putalpha(a)
     lh = 140; lw = lg.width * lh / lg.height; blanco = blanco.resize((int(lw * s), int(lh * s)), Image.LANCZOS)
     ly = by + 214; img.paste(blanco, (int((540 - lw / 2) * s), int(ly * s)), blanco)
-    g = p["generado"]; T(540, 1907, f"Actualizado el {g[8:10]}/{g[5:7]} a las {g[11:16]} h", M(600, 17), WHITE, "mm")
     img.resize((1080, 1920), Image.LANCZOS).save(destino)
     return y
 
