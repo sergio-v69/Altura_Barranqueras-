@@ -538,3 +538,5 @@ Los gráficos de caudales (Simular de la app y panel Yacyretá + Paraguay del si
 ### 38. Lecturas de la escala del Canal 16
 
 En el panel «Canal 16 — nivel pronosticado (cota MOP)» se puede cargar la lectura de la escala del canal con su fecha. Se compara con la altura del Puerto Barranqueras del mismo día y muestra la diferencia (puerto − canal; positiva si el canal está más bajo), el promedio de las lecturas y botones para usar la última diferencia o el promedio como desnivel del pronóstico. Las lecturas se guardan en el navegador (`canal16_lecturas`) y aparecen en el gráfico como cuadrados naranjas pasados a cota MOP (lectura + 41,59).
+
+Cero de la escala del Canal 16 (dato del usuario, 21/12/2026): cota 47,00 IGN = 47,34 MOP (MOP = IGN + 0,34, igual que en Barranqueras: 41,59 MOP / 41,25 IGN). El desnivel puerto − canal es la diferencia de cota del agua: lectura del canal = cota MOP − 47,34 y diferencia = (altura puerto + 41,59) − (lectura canal + 47,34). La tabla, la escala dibujada junto al gráfico y la hoja «Canal 16» del Excel usan ese cero.

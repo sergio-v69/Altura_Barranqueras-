@@ -412,20 +412,22 @@ def generar(c, destino, alerta_txt="", niveles=(6.0, 6.5, 1.93)):
     wc = wb.create_sheet("Canal 16", 2)
     wc["A1"] = "Canal 16: nivel pronosticado a partir de la altura en Puerto Barranqueras"
     wc["A1"].font = F(bold=True, size=14, color="16507A")
-    wc["A2"] = ("Nivel del canal = altura pronosticada en Barranqueras − desnivel puerto–canal. Cota MOP = cero de la escala "
-                "de Barranqueras (41,59 m MOP) + nivel. Las celdas amarillas se pueden cambiar y toda la tabla se recalcula.")
+    wc["A2"] = ("Cota del canal = cota del puerto (41,59 m MOP + altura en Barranqueras) − desnivel puerto–canal. Escala del canal 16 = "
+                "cota MOP − 47,34 (su cero está en 47,00 m IGN; MOP = IGN + 0,34). Las celdas amarillas se pueden cambiar y toda la tabla se recalcula.")
     wc["A2"].font = F(size=10, italic=True, color="595959")
     AMA = PatternFill("solid", fgColor="FFFF00")
     params = [("Desnivel puerto − canal (m)", 0.50, "Dato del usuario (18/10/2026): el canal 16 está 50 cm por debajo del puerto. "
                "Ajustar con lecturas simultáneas; en crecida puede variar con la operación de compuertas y bombeo."),
               ("Cero de la escala, cota MOP (m)", 41.59, "Cota MOP (cero del Riachuelo, sistema de las defensas del Gran "
-               "Resistencia) del cero de la escala PNA de Barranqueras.")]
+               "Resistencia) del cero de la escala PNA de Barranqueras."),
+              ("Cero de la escala del canal 16, cota MOP (m)", 47.34, "Dato del usuario (21/12/2026): el cero de la escala del "
+               "canal 16 está en cota 47,00 IGN = 47,34 MOP (el cero de Barranqueras está en 41,59 MOP y 41,25 IGN).")]
     for i, (t, v, nota) in enumerate(params, 4):
         wc.cell(i, 1, t).font = F(bold=True); wc.merge_cells(start_row=i, start_column=1, end_row=i, end_column=3)
         x = wc.cell(i, 4, v); x.number_format = FMT_H; x.font = F(color="0000FF", bold=True); x.fill = AMA
         x.comment = Comment(nota, "servidor")
         wc.cell(i, 5, nota).font = F(size=8, italic=True, color="7F7F7F")
-    cabc = ["Fecha", "Día", "Anticipación (días)", "Puerto: M5 El Niño (m)", "Canal 16: nivel en escala (m)",
+    cabc = ["Fecha", "Día", "Anticipación (días)", "Puerto: M5 El Niño (m)", "Canal 16: lectura de escala (m)",
             "Canal 16: cota MOP (m)", "Cota MOP mín. P5 (m)", "Cota MOP máx. P95 (m)", "Cota MOP según M5 general (m)",
             "Cota MOP según ML (m)", "Cota MOP según INA (m)"]
     _cab(wc, 8, cabc, [11, 6, 11, 12, 12, 12, 11, 11, 13, 12, 12])
@@ -434,7 +436,7 @@ def generar(c, destino, alerta_txt="", niveles=(6.0, 6.5, 1.93)):
     wc.cell(9, 1, _d(t_ult)).number_format = FMT_F
     wc.cell(9, 2, DIAS_SEM[_d(t_ult).weekday()]); wc.cell(9, 3, 0)
     wc.cell(9, 4, f"=INDEX({OBS_H},MATCH(MAX({OBS_F}),{OBS_F},0))").number_format = FMT_H
-    nivel = lambda ref: f'=IF({ref}="","",{ref}-$D$4)'
+    nivel = lambda ref: f'=IF({ref}="","",{ref}-$D$4+$D$5-$D$6)'
     cota = lambda ref, cero="$D$5": f'=IF({ref}="","",{ref}-$D$4+{cero})'
     wc.cell(9, 5, nivel("D9")).number_format = FMT_H
     wc.cell(9, 6, cota("D9")).number_format = FMT_H
@@ -468,7 +470,7 @@ def generar(c, destino, alerta_txt="", niveles=(6.0, 6.5, 1.93)):
     for r_, (t, ref) in enumerate((("Alerta", "Resumen!$O$7"), ("Evacuación", "Resumen!$O$6")), finc + 5):
         wc.cell(r_, 1, t).font = F(bold=True)
         wc.cell(r_, 4, f"={ref}").number_format = FMT_H
-        wc.cell(r_, 5, f"=D{r_}-$D$4").number_format = FMT_H
+        wc.cell(r_, 5, f"=D{r_}-$D$4+$D$5-$D$6").number_format = FMT_H
         wc.cell(r_, 6, f"=D{r_}-$D$4+$D$5").number_format = FMT_H
         for j in (4, 5, 6):
             wc.cell(r_, j).font = F(color="008000" if j == 4 else None, bold=(j == 6)); wc.cell(r_, j).border = LINEA
