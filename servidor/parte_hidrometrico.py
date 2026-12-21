@@ -334,7 +334,7 @@ def flyer_simple(p, destino):
     # ---------- nivel del río ----------
     d0 = date.fromisoformat(p["fecha"]); y = 330
     y += 8
-    RR((170, y - 8, 910, y + 216), 30, fill=C)                      # recuadro de la altura, color del nivel
+    RR((170, y - 8, 910, y + 272), 30, fill=C)                      # recuadro de la altura, color del nivel
     T(540, y + 6, "Nivel del río", M(800, 36, True), WHITE, "ma"); y += 50
     num = fmt(p["altura"]) + " m"; fN = M(900, 118, True); wn = tw(num, fN)
     v = p["variacion_24h"] or 0; var = ("+" if v > 0 else "−" if v < 0 else "") + fmt(abs(v)) + " m"
@@ -345,8 +345,9 @@ def flyer_simple(p, destino):
         dn = -1 if v > 0 else 1; tip = ay + dn * 28; bs = tip - dn * 25
         d.polygon([(ax * s, tip * s), ((ax - 18) * s, bs * s), ((ax + 18) * s, bs * s)], fill=WHITE)
         y1, y2 = sorted((bs, ay - dn * 30)); d.rectangle(((ax - 7) * s, y1 * s, (ax + 7) * s, y2 * s), fill=WHITE)
-    T(ax + 30, y + 44, var, fV, WHITE); T(ax + 30, y + 84, "en 24 h", M(600, 26), WHITE); y += 180
-    l1, l2 = texto_medicion(p); T(540, y - 4, "* " + l1, M(700, 24), GRIS, "ma"); T(540, y + 26, l2, M(500, 20), GRIS, "ma"); y += 52
+    T(ax + 30, y + 44, var, fV, WHITE); T(ax + 30, y + 84, "en 24 h", M(600, 26), WHITE); y += 168
+    l1, l2 = texto_medicion(p)                                        # aclaración del asterisco, dentro del recuadro
+    T(540, y - 2, "* " + l1, M(700, 22), WHITE, "ma"); T(540, y + 26, l2, M(500, 18), WHITE, "ma"); y += 68
     # banda de estado
     ban = {3: f"SUPERÓ EL NIVEL DE EVACUACIÓN ({fmt(EVAC)} m)", 2: f"SUPERÓ EL NIVEL DE ALERTA ({fmt(ALERTA)} m)",
            1: f"CERCA DEL NIVEL DE ALERTA ({fmt(ALERTA)} m)", 0: f"SIN ALERTA · ALERTA A LOS {fmt(ALERTA)} m"}[p["nivel"]]
