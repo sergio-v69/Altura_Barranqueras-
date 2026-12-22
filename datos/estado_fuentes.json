@@ -2,15 +2,15 @@
  "revisado": "2026-12-22",
  "firma": {
   "H_Barranqueras": "2026-12-21",
-  "H_Barranqueras_lectura": "2026-12-21",
+  "H_Barranqueras_lectura": "2026-12-22",
   "H_Corrientes": "2026-12-21",
   "Q_Yacyreta_ef": "2026-12-21",
   "Q_Pilcomayo": "2026-12-21",
   "Q_Andresito": "2026-12-21",
   "ina_pronostico": "2026-12-18T03:00:00Z",
   "tabprono": "20261218",
-  "cuadro": "2026dic21",
+  "cuadro": "2026dic22",
   "manuales": "ce69efdd02",
-  "copernicus": "2026-12-22 7.85"
+  "copernicus": "2026-12-22 7.9"
  }
 }
