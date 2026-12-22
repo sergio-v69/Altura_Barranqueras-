@@ -3,7 +3,7 @@
  "rio": "Paraná",
  "alerta": 6.0,
  "evacuacion": 6.5,
- "generado": "2026-12-22T17:32-03:00",
+ "generado": "2026-12-22T20:04-03:00",
  "fecha": "2026-12-22",
  "altura": 7.85,
  "variacion_24h": 0.07,
@@ -22,7 +22,7 @@
  "estado": "EVACUACIÓN",
  "estado_texto": "Supera el nivel de evacuación (6,50 m)",
  "sobre_evacuacion": 1.35,
- "resumen": "El río sigue creciendo: el modelo proyecta 7,98 m el 01/01 y el INA 8,41 m el 29/12.",
+ "resumen": "El río sigue creciendo: el modelo proyecta 7,98 m el 01/01 y el INA 7,85 m el 05/01.",
  "observado": [
   {
    "fecha": "2026-12-15",
@@ -103,19 +103,19 @@
   }
  ],
  "ina": {
-  "emision": "2026-12-18",
+  "emision": "2026-12-22",
   "valores": [
-   {
-    "fecha": "2026-12-22",
-    "minimo": 7.7,
-    "central": 8.07,
-    "maximo": 8.5
-   },
    {
     "fecha": "2026-12-29",
     "minimo": 7.9,
-    "central": 8.41,
-    "maximo": 8.7
+    "central": 8.28,
+    "maximo": 8.5
+   },
+   {
+    "fecha": "2027-01-05",
+    "minimo": 7.6,
+    "central": 7.85,
+    "maximo": 8.4
    }
   ]
  },
