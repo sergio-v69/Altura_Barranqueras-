@@ -3,19 +3,19 @@
  "rio": "Paraná",
  "alerta": 6.0,
  "evacuacion": 6.5,
- "generado": "2026-12-23T02:57-03:00",
+ "generado": "2026-12-23T06:37-03:00",
  "fecha": "2026-12-23",
  "altura": 7.91,
  "variacion_24h": 0.06,
  "variacion_7d": 1.16,
  "tendencia": "en ascenso",
- "fuente_altura": "copernicus.com.ar",
+ "fuente_altura": "Prefectura Naval Argentina, vía copernicus.com.ar",
  "medicion": {
   "fecha": "2026-12-23",
-  "hora": null,
+  "hora": "02:00",
   "hora_aprox": false,
   "valor": 7.91,
-  "fuente": "copernicus.com.ar",
+  "fuente": "copernicus",
   "fuente_txt": "Prefectura Naval Argentina, vía copernicus.com.ar"
  },
  "nivel": 3,
@@ -62,7 +62,7 @@
   {
    "fecha": "2026-12-23",
    "altura": 7.91,
-   "fuente": "copernicus.com.ar"
+   "fuente": "Prefectura Naval Argentina, vía copernicus.com.ar"
   }
  ],
  "aguas_arriba": [
