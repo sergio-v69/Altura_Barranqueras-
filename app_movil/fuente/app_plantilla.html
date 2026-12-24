@@ -916,6 +916,7 @@ actualizar(false);
   const IC={rs:'<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg>',
     fs:'<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>',
     cp:'<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg>',
+    sh:'<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>',
     x:'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>'};
   const cssv=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
   const fondo=el=>{for(let e=el;e;e=e.parentElement){const b=getComputedStyle(e).backgroundColor;if(b&&b!=='transparent'&&!/rgba\(.*,\s*0\)$/.test(b))return b}return '#ffffff'};
@@ -968,6 +969,13 @@ actualizar(false);
       catch(e2){aviso(e2&&e2.code==='declined'?'Descarga cancelada':'No se pudo copiar ni descargar la imagen en esta vista')}
     }
   }
+  // compartir: en el celular abre el menú de compartir (WhatsApp, etc.) con la imagen del gráfico
+  const puedeCompartir=()=>{try{return !!(navigator.canShare&&navigator.canShare({files:[new File([new Blob(['x'],{type:'image/png'})],'x.png',{type:'image/png'})]}))}catch(e){return false}};
+  async function compartirG(svg){
+    try{const b=await png(svg), nombre=('barranqueras_'+(svg.id||'grafico')+'.png');
+      await navigator.share({files:[new File([b],nombre,{type:'image/png'})],title:titulo(svg),text:titulo(svg)+(fechaDatos()?' · datos al '+fechaDatos():'')});
+    }catch(e){if(e&&e.name!=='AbortError'){aviso('No se pudo compartir: se copia la imagen');copiar(svg)}}
+  }
   // pantalla completa: copia del gráfico ampliada (vectorial, se ve nítida a cualquier tamaño)
   let capa=null;
   function cerrar(){if(!capa)return;if(document.fullscreenElement===capa)document.exitFullscreen().catch(()=>{});capa.remove();capa=null;document.body.style.overflow=''}
@@ -988,17 +996,19 @@ actualizar(false);
       const svg=document.getElementById(id); if(!svg||svg.dataset.gt) return; svg.dataset.gt=1;
       const bar=document.createElement('div'); bar.className='gt-bar';
       bar.innerHTML=(reset?`<button type="button" class="gt-b" data-a="rs" title="Volver a los caudales de hoy (sin cambios)">${IC.rs}<span>Restablecer</span></button>`:'')+(conFs?`<button type="button" class="gt-b" data-a="fs" title="Ver en pantalla completa">${IC.fs}<span>Pantalla completa</span></button>`:'')+
-        `<button type="button" class="gt-b" data-a="cp" title="Copiar el gráfico como imagen">${IC.cp}<span>Copiar imagen</span></button>`;
+        `<button type="button" class="gt-b" data-a="cp" title="Copiar el gráfico como imagen">${IC.cp}<span>Copiar imagen</span></button>`+
+        (puedeCompartir()?`<button type="button" class="gt-b" data-a="sh" title="Compartir el gráfico como imagen">${IC.sh}<span>Compartir</span></button>`:'');
       const ref=svg.parentNode.classList.contains('chartbox')?svg.parentNode:svg; ref.parentNode.insertBefore(bar,ref);
       if(conFs) bar.querySelector('[data-a=fs]').onclick=()=>ampliar(svg);
       bar.querySelector('[data-a=cp]').onclick=()=>copiar(svg);
+      const sh=bar.querySelector('[data-a=sh]'); if(sh) sh.onclick=()=>compartirG(svg);
       if(reset) bar.querySelector('[data-a=rs]').onclick=reset;
     });
   };
 })();
 function gtReset(q){const b=document.querySelector(q);if(b)b.click()}
 function gtResetCanal(){CANAL_DES=0.50;try{localStorage.removeItem('canal16_desnivel')}catch(e){};const i=document.getElementById('canalDes');if(i)i.value='0.50';if(typeof render==='function')render();else draw()}
-gtInstalar([['ch5',1],['chCanal',1,gtResetCanal],['chHoy',1],['chHoyYP',1],['chSim',1,()=>gtReset('#presets button')],['chYP',1,()=>gtReset('#presetsYP button')],['chQ',1,()=>gtReset('#presetsYP button')]]);
+gtInstalar([['ch5',1],['chCanal',1,gtResetCanal],['chHoy',1],['chHoyYP',1],['chSim',1,()=>gtReset('#presets button')],['chYP',1,()=>gtReset('#presetsYP button')],['chQ',1,()=>gtReset('#presetsYP button')],['chC16',1]]);
 </script>
 </body>
 </html>
