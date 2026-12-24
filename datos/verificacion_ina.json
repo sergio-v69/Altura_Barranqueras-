@@ -1,10 +1,10 @@
 {
- "revisado": "2026-12-24T13:46:52",
+ "revisado": "2026-12-24T16:30:30",
  "informe_fecha": "2026-12-24",
  "informe_nota": "tabla leída con Tesseract",
  "reporte_ok": true,
  "informe_valores": 9,
- "agregados": 3,
+ "agregados": 0,
  "filas": [
   {
    "var": "H_Barranqueras",
@@ -80,8 +80,8 @@
    "tipo": "q",
    "usa": true,
    "base": [
-    "2026-12-23",
-    2718.59
+    "2026-12-24",
+    2566.66
    ],
    "reporte": [
     "2026-12-23",
@@ -91,15 +91,15 @@
     "2026-12-24",
     2567.0
    ],
-   "accion": "agregado 2026-12-24 desde Informe hidrométrico"
+   "accion": "al día, coincide"
   },
   {
    "var": "Q_Yacyreta_af",
    "tipo": "q",
    "usa": true,
    "base": [
-    "2026-12-23",
-    38600.0
+    "2026-12-24",
+    38300.0
    ],
    "reporte": [
     "2026-12-23",
@@ -109,15 +109,15 @@
     "2026-12-24",
     36300.0
    ],
-   "accion": "agregado 2026-12-24 desde Informe hidrométrico"
+   "accion": "al día. difiere 2.000 m³/s"
   },
   {
    "var": "Q_Yacyreta_ef",
    "tipo": "q",
    "usa": true,
    "base": [
-    "2026-12-23",
-    36800.0
+    "2026-12-24",
+    37100.0
    ],
    "reporte": [
     "2026-12-23",
@@ -127,14 +127,14 @@
     "2026-12-24",
     37100.0
    ],
-   "accion": "agregado 2026-12-24 desde Informe hidrométrico"
+   "accion": "al día, coincide"
   },
   {
    "var": "Q_Itaipu_INA",
    "tipo": "q",
    "usa": false,
    "base": [
-    "2026-12-23",
+    "2026-12-24",
     31756.0
    ],
    "reporte": [
@@ -145,7 +145,7 @@
     "2026-12-24",
     31756.0
    ],
-   "accion": "guardado 2026-12-24 (solo comparación)",
+   "accion": "al día, coincide",
    "ons": [
     "2026-12-23",
     31776.0
@@ -156,7 +156,7 @@
    "tipo": "q",
    "usa": false,
    "base": [
-    "2026-12-23",
+    "2026-12-24",
     26587.0
    ],
    "reporte": [
@@ -167,15 +167,15 @@
     "2026-12-24",
     26587.0
    ],
-   "accion": "guardado 2026-12-24 (solo comparación)"
+   "accion": "al día, coincide"
   },
   {
    "var": "Q_Confluencia",
    "tipo": "q",
    "usa": false,
    "base": [
-    "2026-12-23",
-    34475.0
+    "2026-12-24",
+    34323.0
    ],
    "reporte": [
     "2026-12-23",
@@ -185,7 +185,7 @@
     "2026-12-24",
     34323.0
    ],
-   "accion": "guardado 2026-12-24 (solo comparación)"
+   "accion": "al día, coincide"
   }
  ]
 }
