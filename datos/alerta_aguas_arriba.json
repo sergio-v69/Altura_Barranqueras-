@@ -1,5 +1,5 @@
 {
- "fecha": "2026-12-24",
+ "fecha": "2026-12-25",
  "nivel": 3,
  "estado": "evacuacion",
  "caudales": {
@@ -9,11 +9,11 @@
  },
  "peor": {
   "calibracion": "El Niño",
-  "H_equilibrio": 8.02,
+  "H_equilibrio": 7.99,
   "Qt_equilibrio": 48927,
   "itaipu_mas_iguazu": 36164,
-  "umbral_alerta": 18765,
-  "umbral_evacuacion": 22390,
+  "umbral_alerta": 18931,
+  "umbral_evacuacion": 22575,
   "dias_alerta": 1,
   "dias_alerta_banda": [
    1,
@@ -24,9 +24,9 @@
    1,
    1
   ],
-  "pico": 8.02,
-  "dias_pico": 9,
-  "dias_estabiliza": 3,
+  "pico": 8.0,
+  "dias_pico": 8,
+  "dias_estabiliza": 2,
   "itaipu_mas_iguazu_sin_ajuste": 36027,
   "nivel_modelo": 3,
   "nivel_caudales": 3,
@@ -39,11 +39,11 @@
  "calibraciones": [
   {
    "calibracion": "El Niño",
-   "H_equilibrio": 8.02,
+   "H_equilibrio": 7.99,
    "Qt_equilibrio": 48927,
    "itaipu_mas_iguazu": 36164,
-   "umbral_alerta": 18765,
-   "umbral_evacuacion": 22390,
+   "umbral_alerta": 18931,
+   "umbral_evacuacion": 22575,
    "dias_alerta": 1,
    "dias_alerta_banda": [
     1,
@@ -54,9 +54,9 @@
     1,
     1
    ],
-   "pico": 8.02,
-   "dias_pico": 9,
-   "dias_estabiliza": 3,
+   "pico": 8.0,
+   "dias_pico": 8,
+   "dias_estabiliza": 2,
    "itaipu_mas_iguazu_sin_ajuste": 36027,
    "nivel_modelo": 3,
    "nivel_caudales": 3,
@@ -68,11 +68,11 @@
   },
   {
    "calibracion": "general",
-   "H_equilibrio": 7.94,
+   "H_equilibrio": 7.93,
    "Qt_equilibrio": 49170,
    "itaipu_mas_iguazu": 36407,
-   "umbral_alerta": 19226,
-   "umbral_evacuacion": 22972,
+   "umbral_alerta": 19275,
+   "umbral_evacuacion": 23026,
    "dias_alerta": 1,
    "dias_alerta_banda": [
     1,
@@ -84,7 +84,7 @@
     1
    ],
    "pico": 7.95,
-   "dias_pico": 5,
+   "dias_pico": 4,
    "dias_estabiliza": 1,
    "itaipu_mas_iguazu_sin_ajuste": 35929,
    "nivel_modelo": 3,
