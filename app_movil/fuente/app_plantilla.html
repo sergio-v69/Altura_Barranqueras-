@@ -916,6 +916,12 @@ if('serviceWorker' in navigator && location.protocol==='https:') navigator.servi
 construirControles();
 aplicar(DATA0); render();
 actualizar(false);
+// mantener los datos al día: al volver a la app (si pasaron 2 minutos) y cada 10 minutos mientras está abierta,
+// así el parte, los gráficos y los flyers muestran siempre la misma actualización
+let ultimaBusqueda=Date.now();
+const refrescar=()=>{if(document.visibilityState==='visible'&&Date.now()-ultimaBusqueda>120000){ultimaBusqueda=Date.now();actualizar(false)}};
+document.addEventListener('visibilitychange',refrescar); addEventListener('focus',refrescar);
+setInterval(()=>{if(document.visibilityState==='visible'){ultimaBusqueda=Date.now();actualizar(false)}},600000);
 // ---------- herramientas de los gráficos: pantalla completa y copiar como imagen
 (function(){
   const IC={rs:'<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg>',
