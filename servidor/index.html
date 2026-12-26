@@ -1008,7 +1008,7 @@ function ypInit(){
   const QYo=D.QY||[]; iyYY=-1; for(let t=Math.min(t0,QYo.length-1);t>=0;t--) if(QYo[t]!=null){iyYY=t;break}
   curYY=iyYY>=0?QYo[iyYY]:(D.QI[t0]+D.QG[t0]);
   Object.assign(SY,{yy:curYY,yp:cur.py,rYY:3,dYY:30,rYP:3,dYP:30});
-  document.getElementById('oYY').textContent='hoy '+nf.format(Math.round(curYY))+(iyYY>=0&&iyYY<t0?' (al '+dlabel(D.fechas[iyYY])+')':'');
+  document.getElementById('oYY').textContent='hoy '+nf.format(Math.round(curYY))+(iyYY>=0&&iyYY<t0?' (al '+D.fechas[iyYY].slice(8,10)+'/'+D.fechas[iyYY].slice(5,7)+')':'');
   document.getElementById('oYP').textContent='hoy '+nf.format(Math.round(cur.py));
   const RQ=recGet(), PR=[['Sin cambios',{yy:curYY,yp:cur.py,rYY:3,dYY:30,rYP:3,dYP:30}],
     ...(RQ.yy&&RQ.py?[[`Más frecuentes 3 meses (${nf.format(RQ.yy.modas[0].v)} · ${nf.format(RQ.py.modas[0].v)})`,{yy:RQ.yy.modas[0].v,yp:RQ.py.modas[0].v,rYY:recRamp(rectGet().yy,4),dYY:30,rYP:recRamp(rectGet().py,7),dYP:30}]]:[]),

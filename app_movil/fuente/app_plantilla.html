@@ -261,8 +261,8 @@ nav.tabs button[aria-selected="true"]{color:var(--accent);font-weight:700}
       <p id="chCanalNota" style="margin:6px 0 8px;font-size:12px;line-height:1.4;color:var(--ink2)"></p>
       <div style="overflow-x:auto"><table class="dias" id="tblCanal"></table></div>
       <h3 style="margin:16px 0 4px;font-size:15px">Escala del canal 16 medida en el lugar</h3>
-      <p style="margin:0 0 6px;font-size:12px;color:var(--ink2)">Cada lectura pasada a la escala del puerto de Barranqueras (cero 41,43 IGN). Se compara con la altura del puerto a esa hora.</p>
-      <svg class="ch" id="chC16" viewBox="0 0 360 230" role="img" aria-label="Lecturas de la escala del canal 16 y altura del puerto"></svg>
+      <p style="margin:0 0 6px;font-size:12px;color:var(--ink2)">Cada lectura pasada a la escala del puerto de Barranqueras (izquierda) y a cota IGN y MOP (derecha; cero de Barranqueras: 41,43 IGN = 41,80 MOP). Se compara con la altura del puerto a esa hora.</p>
+      <svg class="ch" id="chC16" viewBox="0 0 360 240" role="img" aria-label="Lecturas de la escala del canal 16 y altura del puerto"></svg>
       <div class="leg"><span><i style="border-color:var(--warn);border-top-width:3px"></i>Canal 16</span><span><i style="border-color:var(--ink2);border-top-style:dashed"></i>Puerto Barranqueras</span></div>
       <div style="overflow-x:auto"><table class="dias" id="tblC16"></table></div>
     </div>
@@ -698,19 +698,24 @@ function drawC16(){
   const n=Math.min(15,D.fechas.length), PP=[]; for(let i=D.fechas.length-n;i<D.fechas.length;i++) if(D.H[i]!=null)PP.push([new Date(D.fechas[i]+'T08:00:00-03:00').getTime(),D.H[i]]);
   const t0=Math.min(ts(L[0])-86400e3, PP.length?PP[0][0]:Infinity), t1=Math.max(ts(L[L.length-1])+86400e3, Date.now());
   const vals=L.map(x=>x.v).concat(PP.map(p=>p[1])); let lo=Math.floor((Math.min(...vals)-.2)*2)/2, hi=Math.ceil((Math.max(...vals)+.2)*2)/2;
-  const W=360,H=230,ml=34,mr=10,mt=10,mb=26, X=t=>ml+(t-t0)/(t1-t0)*(W-ml-mr), Y=v=>mt+(hi-v)/(hi-lo)*(H-mt-mb);
-  for(let v=lo;v<=hi+1e-9;v+=0.5){el('line',{x1:ml,x2:W-mr,y1:Y(v),y2:Y(v),stroke:css('--grid')},svg);el('text',{x:ml-4,y:Y(v)+3,'text-anchor':'end','font-size':9,fill:css('--ink2')},svg,v.toFixed(1).replace('.',','))}
+  const W=360,H=240,ml=32,mr=72,mt=22,mb=26, ZI=41.43, ZM=41.80, X=t=>ml+(t-t0)/(t1-t0)*(W-ml-mr), Y=v=>mt+(hi-v)/(hi-lo)*(H-mt-mb);
+  const c2=v=>v.toFixed(2).replace('.',',');
+  el('text',{x:ml-4,y:12,'text-anchor':'end','font-size':8.5,'font-weight':700,fill:css('--ink2')},svg,'Barr.');
+  el('text',{x:W-mr+30,y:12,'text-anchor':'end','font-size':8.5,'font-weight':700,fill:css('--ink2')},svg,'IGN');
+  el('text',{x:W-2,y:12,'text-anchor':'end','font-size':8.5,'font-weight':700,fill:css('--ink2')},svg,'MOP');
+  for(let v=lo;v<=hi+1e-9;v+=0.5){el('line',{x1:ml,x2:W-mr,y1:Y(v),y2:Y(v),stroke:css('--grid')},svg);el('text',{x:ml-4,y:Y(v)+3,'text-anchor':'end','font-size':9,fill:css('--ink2')},svg,v.toFixed(1).replace('.',','));
+    el('text',{x:W-mr+30,y:Y(v)+3,'text-anchor':'end','font-size':8.5,fill:css('--ink2')},svg,c2(v+ZI));el('text',{x:W-2,y:Y(v)+3,'text-anchor':'end','font-size':8.5,fill:css('--ink2')},svg,c2(v+ZM))}
   for(let d=new Date(t0);d.getTime()<=t1;d.setDate(d.getDate()+1)){const t=new Date(d.getFullYear(),d.getMonth(),d.getDate()).getTime(); if(t<t0)continue;
     if(((t-t0)/86400e3|0)%Math.max(1,Math.round((t1-t0)/86400e3/6))===0)el('text',{x:X(t),y:H-8,'text-anchor':'middle','font-size':9,fill:css('--ink2')},svg,String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0'))}
   if(PP.length>1)el('path',{d:PP.map((p,i)=>(i?'L':'M')+X(p[0]).toFixed(1)+','+Y(p[1]).toFixed(1)).join(''),fill:'none',stroke:css('--ink2'),'stroke-width':1.5,'stroke-dasharray':'4 3'},svg);
   if(L.length>1)el('path',{d:L.map((x,i)=>(i?'L':'M')+X(ts(x)).toFixed(1)+','+Y(x.v).toFixed(1)).join(''),fill:'none',stroke:css('--warn'),'stroke-width':2.5},svg);
   L.forEach(x=>{el('circle',{cx:X(ts(x)),cy:Y(x.v),r:4,fill:css('--warn'),stroke:css('--panel'),'stroke-width':1.5},svg)});
-  const u=L[L.length-1]; el('text',{x:Math.min(X(ts(u))+6,W-mr-40),y:Y(u.v)-8,'font-size':10,'font-weight':700,fill:css('--warn')},svg,m2(u.v)+' m');
+  const u=L[L.length-1]; el('text',{x:X(ts(u))-6,y:Y(u.v)-10,'text-anchor':'end','font-size':10,'font-weight':700,fill:css('--warn'),stroke:css('--panel'),'stroke-width':3,'paint-order':'stroke'},svg,m2(u.v)+' m · '+c2(u.v+ZI)+' IGN · '+c2(u.v+ZM)+' MOP');
   // tabla con variación entre lecturas, llevada a 12 y 24 h
   const fil=L.map((x,i)=>{const p=i?L[i-1]:null, dh=p?(ts(x)-ts(p))/3600e3:null, dv=p?x.v-p.v:null;
     const r24=p&&dh>0?dv/dh*24:null, r12=p&&dh>0?dv/dh*12:null, sg=v=>v==null?'–':(v>0?'+':v<0?'−':'')+Math.round(Math.abs(v)*100)+' cm';
-    return `<tr><td>${x.f.slice(8,10)}/${x.f.slice(5,7)} ${x.h||''}</td><td class="num"><b>${m2(x.v)}</b></td><td class="num">${m2(x.puerto)}</td><td class="num">${x.puerto==null?'–':m2(x.puerto-x.v)}</td><td class="num">${p?sg(dv)+' en '+Math.round(dh)+' h':'–'}</td><td class="num">${sg(r12)}</td><td class="num">${sg(r24)}</td></tr>`}).reverse().join('');
-  tb.innerHTML='<tr><th>Lectura</th><th>Canal 16 (m)</th><th>Puerto (m)</th><th>Diferencia</th><th>Cambio</th><th>Cada 12 h</th><th>Cada 24 h</th></tr>'+fil;
+    return `<tr><td>${x.f.slice(8,10)}/${x.f.slice(5,7)} ${x.h||''}</td><td class="num"><b>${m2(x.v)}</b></td><td class="num">${m2(x.v+41.43)}</td><td class="num">${m2(x.v+41.80)}</td><td class="num">${m2(x.puerto)}</td><td class="num">${x.puerto==null?'–':m2(x.puerto-x.v)}</td><td class="num">${p?sg(dv)+' en '+Math.round(dh)+' h':'–'}</td><td class="num">${sg(r12)}</td><td class="num">${sg(r24)}</td></tr>`}).reverse().join('');
+  tb.innerHTML='<tr><th>Lectura</th><th>Canal 16 (m)</th><th>Cota IGN</th><th>Cota MOP</th><th>Puerto (m)</th><th>Diferencia</th><th>Cambio</th><th>Cada 12 h</th><th>Cada 24 h</th></tr>'+fil;
 }
 function renderHoy(){
   rngUI();
