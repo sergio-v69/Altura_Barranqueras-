@@ -1,10 +1,10 @@
 {
- "revisado": "2026-12-26T17:01:18",
+ "revisado": "2026-12-26T18:51:30",
  "informe_fecha": "2026-12-26",
  "informe_nota": "tabla leída con Tesseract",
  "reporte_ok": true,
  "informe_valores": 9,
- "agregados": 1,
+ "agregados": 0,
  "filas": [
   {
    "var": "H_Barranqueras",
@@ -99,8 +99,8 @@
    "tipo": "q",
    "usa": true,
    "base": [
-    "2026-12-24",
-    38300.0
+    "2026-12-26",
+    36400.0
    ],
    "reporte": [
     "2026-12-23",
@@ -110,7 +110,7 @@
     "2026-12-26",
     36400.0
    ],
-   "accion": "agregado 2026-12-26 desde Informe hidrométrico"
+   "accion": "al día, coincide"
   },
   {
    "var": "Q_Yacyreta_ef",
@@ -136,8 +136,8 @@
    "tipo": "q",
    "usa": false,
    "base": [
-    "2026-12-24",
-    31756.0
+    "2026-12-26",
+    30200.0
    ],
    "reporte": [
     "2026-12-23",
@@ -147,7 +147,7 @@
     "2026-12-26",
     30200.0
    ],
-   "accion": "guardado 2026-12-26 (solo comparación)",
+   "accion": "al día, coincide",
    "ons": [
     "2026-12-23",
     31776.0
@@ -158,8 +158,8 @@
    "tipo": "q",
    "usa": false,
    "base": [
-    "2026-12-24",
-    26587.0
+    "2026-12-26",
+    25500.0
    ],
    "reporte": [
     "2026-12-23",
@@ -169,15 +169,15 @@
     "2026-12-26",
     25500.0
    ],
-   "accion": "guardado 2026-12-26 (solo comparación)"
+   "accion": "al día, coincide"
   },
   {
    "var": "Q_Confluencia",
    "tipo": "q",
    "usa": false,
    "base": [
-    "2026-12-24",
-    34323.0
+    "2026-12-26",
+    31510.0
    ],
    "reporte": [
     "2026-12-23",
@@ -187,7 +187,7 @@
     "2026-12-26",
     31510.0
    ],
-   "accion": "guardado 2026-12-26 (solo comparación)"
+   "accion": "al día, coincide"
   }
  ]
 }
