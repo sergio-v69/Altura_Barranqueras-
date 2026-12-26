@@ -1,5 +1,5 @@
 {
- "revisado": "2026-12-26T19:04:01",
+ "revisado": "2026-12-26T23:39:45",
  "informe_fecha": "2026-12-26",
  "informe_nota": "tabla leída con Tesseract",
  "reporte_ok": true,
@@ -80,8 +80,8 @@
    "tipo": "q",
    "usa": true,
    "base": [
-    "2026-12-24",
-    2566.66
+    "2026-12-26",
+    1609.89
    ],
    "reporte": [
     "2026-12-23",
@@ -89,10 +89,9 @@
    ],
    "informe": [
     "2026-12-26",
-    1610.0,
-    "dudoso"
+    1610.0
    ],
-   "accion": "la base tiene un dato más nuevo"
+   "accion": "al día, coincide"
   },
   {
    "var": "Q_Yacyreta_af",
@@ -117,8 +116,8 @@
    "tipo": "q",
    "usa": true,
    "base": [
-    "2026-12-24",
-    37100.0
+    "2026-12-26",
+    37200.0
    ],
    "reporte": [
     "2026-12-23",
@@ -126,10 +125,9 @@
    ],
    "informe": [
     "2026-12-26",
-    25000.0,
-    "dudoso"
+    25000.0
    ],
-   "accion": "la base tiene un dato más nuevo"
+   "accion": "al día. difiere 12.200 m³/s"
   },
   {
    "var": "Q_Itaipu_INA",
