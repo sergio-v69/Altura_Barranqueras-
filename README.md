@@ -548,3 +548,5 @@ Los flyers indican el día y la hora de la medición y la fuente del dato. Para 
 ### 40. Lecturas de la escala del Canal 16 en el lugar
 
 `datos/canal16_escala.csv` guarda cada lectura de la escala del Canal 16 (fecha, hora aproximada de la foto, altura ya referida a la escala del puerto de Barranqueras con cero en 41,43 IGN / 41,80 MOP, cota IGN, cero del tramo leído y lectura del tramo). La escala tiene dos tramos de 1 m superpuestos: el inferior con cero en 47,00 IGN y el superior con cero en 48,00 IGN. `generar_datos.py` agrega `canal16` a data.json con la altura del puerto a la hora más cercana (±8 h, lecturas con hora) o la del día. En la app, el panel del Canal 16 muestra el gráfico de las lecturas junto a la altura del puerto y una tabla con la diferencia y el cambio entre lecturas llevado a 12 y 24 horas.
+
+Horarios: además de las corridas completas de las 11:37 y 18:07 y la revisión cada 2 horas, hay dos corridas completas a la mañana (07:23 y 08:53, hora argentina) para que el parte y los flyers salgan con la primera lectura del día aunque GitHub atrase o saltee alguna programación.

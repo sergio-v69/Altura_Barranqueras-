@@ -2,6 +2,8 @@ name: Actualizar datos de Barranqueras
 
 on:
   schedule:
+    - cron: "23 10 * * *"     # 07:23 hora argentina: parte de la mañana con la primera lectura del día
+    - cron: "53 11 * * *"     # 08:53 hora argentina: refuerzo por si GitHub atrasa o saltea el anterior
     - cron: "37 14 * * *"     # 11:37 hora argentina: actualización completa siempre
     - cron: "7 21 * * *"      # 18:07 hora argentina: actualización completa siempre
     - cron: "17 */2 * * *"    # cada 2 horas: revisa las fuentes y actualiza solo si hay datos nuevos
