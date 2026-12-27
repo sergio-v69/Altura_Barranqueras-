@@ -83,9 +83,21 @@ SERIES_ONS = {
     "Q_Itaipu_def": ("ITAIPU", "val_vazaodefluente"), "Q_Itaipu_vert": ("ITAIPU", "val_vazaovertida"),
     "Q_SaltoCaxias_def": ("SALTO CAXIAS", "val_vazaodefluente"), "Q_BaixoIguacu_def": ("BAIXO IGUACU", "val_vazaodefluente"),
     "Q_Jupia_def": ("JUPIA", "val_vazaodefluente"), "Q_PPrimavera_def": ("PORTO PRIMAVERA", "val_vazaodefluente"),
+    # represas agregadas (dic-2026): salida de cada afluente brasileño y del Iguazú alto
+    "Q_SaoSimao_def": ("SAO SIMAO", "val_vazaodefluente"), "Q_AguaVermelha_def": ("A. VERMELHA", "val_vazaodefluente"),
+    "Q_IlhaSolteira_def": ("I. SOLTEIRA", "val_vazaodefluente"), "Q_TresIrmaos_def": ("TRES IRMAOS", "val_vazaodefluente"),
+    "Q_Capivara_def": ("CAPIVARA", "val_vazaodefluente"), "Q_Rosana_def": ("ROSANA", "val_vazaodefluente"),
+    "Q_Segredo_def": ("SEGREDO", "val_vazaodefluente"),
+    "Q_SaltoSantiago_def": ("SALTO SANTIAGO", "val_vazaodefluente"),
 }
 # señales aguas arriba que muestra el simulador: (columna, nombre, rama, retardo operativo hacia Barranqueras)
-SENALES = [("Q_Jupia_def", "Jupiá", "Paraná alto", "≈9,5 d"), ("Q_PPrimavera_def", "Porto Primavera", "Paraná alto", "≈7,5 d"),
+# los retardos de las represas agregadas en dic-2026 son estimados por distancia (≈), no calibrados
+SENALES = [("Q_SaoSimao_def", "São Simão", "Paranaíba (Brasil)", "≈12 d"), ("Q_AguaVermelha_def", "Água Vermelha", "Grande (Brasil)", "≈11 d"),
+           ("Q_IlhaSolteira_def", "Ilha Solteira", "Paraná alto", "≈10 d"), ("Q_TresIrmaos_def", "Três Irmãos", "Tietê (Brasil)", "≈10 d"),
+           ("Q_Jupia_def", "Jupiá", "Paraná alto", "≈9,5 d"), ("Q_Capivara_def", "Capivara", "Paranapanema (Brasil)", "≈8,5 d"),
+           ("Q_Rosana_def", "Rosana", "Paranapanema (Brasil)", "≈7,5 d"), ("Q_PPrimavera_def", "Porto Primavera", "Paraná alto", "≈7,5 d"),
+           ("Q_Segredo_def", "Segredo", "Iguazú alto", "≈7,5 d"),
+           ("Q_SaltoSantiago_def", "Salto Santiago", "Iguazú alto", "≈7 d"), ("Q_SaltoCaxias_def", "Salto Caxias", "Iguazú", "≈6,5 d"),
            ("Q_Itaipu_def", "Itaipú", "Paraná regulado", "5,4 d (50 %)"), ("Q_Andresito", "Iguazú / Andresito", "Iguazú", "5,6 d (50 %)"),
            ("Q_Yacyreta_af", "Yacyretá afluente", "Paraná regulado", "≈4 d"), ("Q_Yacyreta_ef", "Yacyretá efluente", "Paraná regulado", "3,9 d (50 %)"),
            ("Q_Pilcomayo", "Puerto Pilcomayo", "Paraguay inferior", "mismo día"),
@@ -350,9 +362,18 @@ def descargar_ina(c, hoy):
     return res
 
 
+def sin_acentos(t):
+    import unicodedata
+    return "".join(ch for ch in unicodedata.normalize("NFD", t.strip().upper()) if unicodedata.category(ch) != "Mn")
+
+
 def descargar_ons(c, hoy):
     res = {}
-    ult = ultima_fecha(c, "Q_Itaipu_def") or f"{hoy.year}-01-01"
+    cols = columnas(c)
+    ults = [ultima_fecha(c, k) if k in cols else None for k in SERIES_ONS]
+    ult = min((u or "2000-01-01") for u in ults)          # una represa nueva sin datos → baja la historia desde 2000
+    if ult[:4] < str(hoy.year - 1):
+        log(f"   ONS: completando la historia desde {ult[:4]} (represas agregadas)")
     for y in range(int(ult[:4]), hoy.year + 1):
         try:
             txt = bajar(ONS.format(y=y), timeout=180).decode("utf-8-sig", errors="replace")
@@ -367,7 +388,7 @@ def descargar_ons(c, hoy):
             p = l.split(";")
             if len(p) <= i_fec:
                 continue
-            nom = p[i_nom].strip().upper()
+            nom = sin_acentos(p[i_nom])
             for col, (emb, campo) in SERIES_ONS.items():
                 if nom == emb:
                     j = ix(campo, {"val_vazaovertida": 15, "val_vazaodefluente": 17}[campo])
@@ -1074,6 +1095,28 @@ def completar(v, adelante=True):
     return v
 
 
+
+def percentil_epoca(c, col, fecha, valor, ventana=15):
+    """Ubica 'valor' dentro de los caudales históricos de la misma época del año (±ventana días, años anteriores al
+    de 'fecha'). Devuelve {"p90", "pct", "alto", "n", "anios"} o None si hay pocos datos."""
+    d = date.fromisoformat(fecha)
+    doy = d.timetuple().tm_yday
+    vals = []
+    for f, v in c.execute(f'SELECT fecha, "{col}" FROM serie WHERE "{col}" IS NOT NULL AND "{col}">0 AND fecha<?',
+                          (f"{d.year}-01-01",)):
+        dd = abs(date.fromisoformat(f).timetuple().tm_yday - doy)
+        if min(dd, 366 - dd) <= ventana:
+            vals.append(v)
+    if len(vals) < 200:
+        return None
+    vals.sort()
+    p90 = vals[int(0.9 * (len(vals) - 1))]
+    pct = 100 * sum(1 for x in vals if x <= valor) / len(vals)
+    anios = c.execute(f'SELECT MIN(fecha) FROM serie WHERE "{col}" IS NOT NULL').fetchone()[0][:4]
+    return {"p90": round(p90, 2), "max": round(vals[-1], 2), "pct": round(pct), "alto": valor >= p90, "n": len(vals),
+            "anios": f"{anios}–{d.year - 1}"}
+
+
 def datos_api(hasta=None):
     """Datos para el simulador. Con 'hasta' devuelve los datos tal como estaban ese día (para reconstruir pronósticos)."""
     k = json.load(open(PARAM, encoding="utf-8")).get("k_SaltoCaxias_a_Andresito", 1.13) if PARAM.exists() else 1.13
@@ -1087,7 +1130,14 @@ def datos_api(hasta=None):
             if col in columnas(c):
                 x = c.execute(f'SELECT fecha, "{col}" FROM serie WHERE "{col}" IS NOT NULL AND "{col}">0 ORDER BY fecha DESC LIMIT 1').fetchone()
                 if x:
-                    senales.append({"n": nom, "rama": rama, "v": round(x[1], 2), "f": x[0], "lag": lag})
+                    sx = {"n": nom, "rama": rama, "v": round(x[1], 2), "f": x[0], "lag": lag}
+                    try:
+                        ep = percentil_epoca(c, col, x[0], x[1])
+                        if ep:
+                            sx["epoca"] = ep
+                    except Exception as e:
+                        log(f"   percentil de la época {col}: {e}")
+                    senales.append(sx)
         extra = "".join(f', "{x}"' if x in columnas(c) else f', NULL AS "{x}"' for x in AGUAS_ARRIBA.values())
         filas = c.execute("SELECT fecha, H_Barranqueras, Q_Itaipu_def, Q_Andresito, Q_SaltoCaxias_def, Q_Pilcomayo, Q_Yacyreta_ef"
                           + extra + " FROM serie WHERE fecha>=? AND fecha<=? ORDER BY fecha", (desde, t0)).fetchall()

@@ -311,8 +311,9 @@ nav.tabs button[aria-selected="true"]{color:var(--accent);font-weight:700}
 
     <div class="card">
       <h2>Señales aguas arriba</h2>
+      <div class="meta" id="senAltos" style="margin:0 0 8px;display:block"></div>
       <table class="dias" id="tSen"></table>
-      <p class="meta" style="margin:8px 0 0">Retardo operativo hasta Barranqueras. Pilcomayo y Bermejo: estado del Paraguay en el mismo día.</p>
+      <p class="meta" style="margin:8px 0 0;display:block">Retardo operativo hasta Barranqueras (≈ = estimado por distancia). Pilcomayo y Bermejo: estado del Paraguay en el mismo día. <b>Época</b>: percentil del dato entre todos los registros de la misma época del año (±15 días) desde 2000; «alto» = dentro del 10 % más alto (P90), «récord» = sobre el máximo registrado para la época.</p>
     </div>
   </section>
 
@@ -759,7 +760,10 @@ function renderHoy(){
   $('tDias').innerHTML=tr;
   const o=META.obs_hasta||{};
   $('q3').innerHTML=[['Itaipú','--itaipu',cur.it,o.QI],['Iguazú','--iguazu',cur.ig,o.QG],['Paraguay','--paraguay',cur.py,o.QP]].map(([n,c,v,fo])=>`<div style="border-color:var(${c})"><small>${n}</small><b class="num">${nf.format(Math.round(v))}</b><small>m³/s${fo?' · al '+dl(fo):''}</small></div>`).join('');
-  $('tSen').innerHTML='<tr><th>Punto</th><th>Último</th><th>Llega en</th></tr>'+(META.senales||[]).map(x=>`<tr><td>${x.n.replace(' (altura, m)','')}<small>${x.rama}</small></td><td class="num">${x.n.includes('altura')?fmt(x.v)+' m':nf.format(Math.round(x.v))}<small>${dl(x.f)}</small></td><td>${x.lag.replace(' (remanso)','')}</td></tr>`).join('');
+  const epTxt=x=>{const e=x.epoca;if(!e)return'—';const rec=x.v>e.max;return `<b style="color:${e.alto?'#d0342c':'inherit'}">${rec?'Récord':'P'+e.pct}</b><small>${e.alto?(rec?'de la época':'alto'):'normal'}</small>`};
+  const altosS=(META.senales||[]).filter(x=>x.epoca&&x.epoca.alto);
+  $('senAltos').innerHTML=altosS.length?`<b>Altos para la época:</b> ${altosS.map(x=>x.n.replace(' (altura, m)','')+(x.v>x.epoca.max?' (récord)':'')).join(', ')}.`:'Ningún punto está entre el 10 % más alto para esta época del año.';
+  $('tSen').innerHTML='<tr><th>Punto</th><th>Último</th><th>Época</th><th>Llega en</th></tr>'+(META.senales||[]).map(x=>`<tr><td>${x.n.replace(' (altura, m)','')}<small>${x.rama}</small></td><td class="num">${x.n.includes('altura')?fmt(x.v)+' m':nf.format(Math.round(x.v))}<small>${dl(x.f)}</small></td><td>${epTxt(x)}</td><td>${x.lag.replace(' (remanso)','')}</td></tr>`).join('');
   {const hoyL=new Date(Date.now()-3*3600e3).toISOString().slice(0,10), atraso=Math.round((Date.parse(hoyL)-Date.parse(f))/864e5);
    let av=document.getElementById('avisoViejo'); if(!av){av=document.createElement('div');av.id='avisoViejo';av.style.cssText='margin:10px 14px 0;padding:10px 12px;border-radius:10px;border-left:5px solid var(--crit);background:color-mix(in srgb,var(--crit) 14%,var(--panel));font-size:13.5px;line-height:1.4';const a=document.getElementById('alertaAA');a.parentNode.insertBefore(av,a)}
    av.hidden=atraso<=3; av.innerHTML=`<b>Datos desactualizados:</b> la última altura cargada es del ${dl(f)}/${f.slice(0,4)} (hace ${atraso} días). El pronóstico no corresponde a la situación actual hasta que corra la actualización automática.`;}

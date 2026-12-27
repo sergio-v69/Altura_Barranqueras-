@@ -353,7 +353,7 @@ input[type=range].yy{accent-color:var(--yac)}
 <section class="panel" aria-label="Señales aguas arriba">
   <h2>Señales aguas arriba (último dato)</h2>
   <div class="tablewrap"><table class="mt" id="tblSen"></table></div>
-  <p class="hint">Retardos operativos hacia Barranqueras; Barranqueras está prácticamente en fase diaria con Corrientes. Itaipú, Porto Primavera y Jupiá anticipan lo que después llega a Yacyretá.</p>
+  <p class="hint">Retardos operativos hacia Barranqueras (≈ = estimado por distancia; los de las represas brasileñas agregadas en dic-2026 no están calibrados); Barranqueras está prácticamente en fase diaria con Corrientes. Las represas del Paranaíba, Grande, Tietê y Paranapanema anticipan lo que llega a Itaipú; las del Iguazú alto, lo que llega a Andresito. <b>Para la época del año</b>: percentil del último dato entre todos los registros de los años anteriores en la misma época (±15 días); «alto» = dentro del 10 % más alto (P90).</p>
 </section>
 
 <section class="panel" aria-label="Verificación con las páginas del INA" id="secVer" hidden>
@@ -1186,7 +1186,10 @@ function drawVal(){
 }
 const vt=document.getElementById('vTabs');VM.forEach(m=>{const b=document.createElement('button');b.type='button';b.textContent=m[1];b.onclick=()=>{vSel=m[0];[...vt.children].forEach(c=>c.classList.toggle('on',c===b));drawVal()};if(m[0]===vSel)b.classList.add('on');vt.appendChild(b)});
 let SEN = [{"n": "Jupiá", "rama": "Paraná alto", "v": 4740.0, "f": "2026-10-02", "lag": "≈9,5 d"}, {"n": "Porto Primavera", "rama": "Paraná alto", "v": 6369.0, "f": "2026-10-02", "lag": "≈7,5 d"}, {"n": "Itaipú", "rama": "Paraná regulado", "v": 11201.0, "f": "2026-10-02", "lag": "5,4 d (50 %)"}, {"n": "Iguazú / Andresito", "rama": "Iguazú", "v": 7386.56, "f": "2026-10-02", "lag": "5,6 d (50 %)"}, {"n": "Yacyretá afluente", "rama": "Paraná regulado", "v": 18700.0, "f": "2026-10-02", "lag": "≈4 d"}, {"n": "Yacyretá efluente", "rama": "Paraná regulado", "v": 18300.0, "f": "2026-10-02", "lag": "3,9 d (50 %)"}, {"n": "Puerto Pilcomayo", "rama": "Paraguay inferior", "v": 1599.16, "f": "2026-10-02", "lag": "mismo día"}, {"n": "Puerto Bermejo (altura, m)", "rama": "Paraguay inferior", "v": 2.75, "f": "2026-10-02", "lag": "mismo día"}];
-function drawSen(){const t=document.getElementById('tblSen');if(!t)return;t.innerHTML='<tr><th>Punto / aporte</th><th>Rama</th><th>Último dato</th><th>Fecha</th><th>Retardo operativo</th></tr>'+SEN.map(x=>`<tr><td>${x.n}</td><td>${x.rama}</td><td>${x.n.includes('altura')?fmt(x.v)+' m':nf.format(Math.round(x.v))+' m³/s'}</td><td>${dlabel(x.f)}/${x.f.slice(2,4)}</td><td>${x.lag}</td></tr>`).join('')}
+function drawSen(){const t=document.getElementById('tblSen');if(!t)return;
+  const alt=x=>x.n.includes('altura'),vf=(x,v)=>alt(x)?fmt(v)+' m':nf.format(Math.round(v))+(alt(x)?'':' m³/s');
+  const ep=x=>{const e=x.epoca;if(!e)return'—';const rec=x.v>e.max;return `<span style="color:${e.alto?'#c0392b':'inherit'};font-weight:${e.alto?700:400}">${rec?'Récord para la época':'P'+e.pct+(e.alto?' · alto':' · normal')}</span><br><small>P90 ${vf(x,e.p90)} · máx. ${vf(x,e.max)} (${e.anios})</small>`};
+  t.innerHTML='<tr><th>Punto / aporte</th><th>Rama</th><th>Último dato</th><th>Fecha</th><th>Para la época del año (±15 d)</th><th>Retardo operativo</th></tr>'+SEN.map(x=>`<tr><td>${x.n}</td><td>${x.rama}</td><td>${vf(x,x.v)}</td><td>${dlabel(x.f)}/${x.f.slice(2,4)}</td><td>${ep(x)}</td><td>${x.lag}</td></tr>`).join('')}
 let VER=null;
 const VNOM={H_Barranqueras:'Barranqueras (altura)',H_Corrientes:'Corrientes (altura)',H_Pilcomayo:'Pto. Pilcomayo (altura)',H_Formosa:'Formosa (altura)',Q_Andresito:'Andresito (Iguazú)',Q_Yacyreta_af:'Yacyretá afluente',Q_Yacyreta_ef:'Yacyretá efluente',Q_Itaipu_INA:'Itaipú (INA)',Q_Guaira:'Guaíra',Q_Confluencia:'Confluencia Paraná–Iguazú'};
 function drawVer(){const sec=document.getElementById('secVer'); if(!sec)return; if(!VER||!VER.filas){sec.hidden=true;return} sec.hidden=false;
