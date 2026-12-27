@@ -107,6 +107,21 @@ SENALES = [("Q_SaoSimao_def", "São Simão", "Paranaíba (Brasil)", "≈12 d"), 
 AGUAS_ARRIBA = {"QYa": "Q_Yacyreta_af", "QBI": "Q_BaixoIguacu_def", "QSC": "Q_SaltoCaxias_def",
                 "QPP": "Q_PPrimavera_def", "QJ": "Q_Jupia_def"}
 
+# red de escalas para seguir el tránsito de la onda (lecturas de Prefectura publicadas por el INA, serie cruda a5),
+# de aguas arriba a aguas abajo: (series_id, clave, nombre, río)
+RED_ESCALAS = [
+    (8, "andresito", "Andresito", "Iguazú"),
+    (9, "ptoiguazu", "Pto. Iguazú", "Paraná"), (11, "eldorado", "El Dorado", "Paraná"), (14, "posadas", "Posadas", "Paraná"),
+    (15, "ituzaingo", "Ituzaingó", "Paraná"), (16, "itaibate", "Itá Ibaté", "Paraná"), (17, "itati", "Itatí", "Paraná"),
+    (18, "pasopatria", "Paso de la Patria", "Paraná"),
+    (55, "pilcomayo", "Pto. Pilcomayo", "Paraguay"), (57, "formosa", "Formosa", "Paraguay"), (58, "bermejo", "Pto. Bermejo", "Paraguay"),
+    (59, "cerrito", "Isla del Cerrito", "Paraguay"),
+    (19, "corrientes", "Corrientes", "Paraná"), (20, "barranqueras", "Barranqueras", "Paraná"), (21, "empedrado", "Empedrado", "Paraná"),
+    (22, "bellavista", "Bella Vista", "Paraná"), (23, "goya", "Goya", "Paraná"), (25, "esquina", "Esquina", "Paraná"),
+    (26, "lapaz", "La Paz", "Paraná"), (28, "hernandarias", "Hernandarias", "Paraná"), (29, "parana", "Paraná", "Paraná"),
+    (30, "santafe", "Santa Fe", "Paraná"), (34, "rosario", "Rosario", "Paraná"),
+]
+
 LOCK = threading.Lock()
 ESTADO = {"estado": "inactivo", "paso": "", "avance": 0, "log": [], "inicio": None, "fin": None, "resumen": None}
 
@@ -360,6 +375,82 @@ def descargar_ina(c, hoy):
         with LOCK:
             ESTADO["avance"] = 5 + int(45 * (i + 1) / len(SERIES_INA))
     return res
+
+
+
+def descargar_red(c, hoy):
+    """Lecturas de la red de escalas → media diaria en la tabla alturas_red."""
+    c.execute("CREATE TABLE IF NOT EXISTS alturas_red (sid INTEGER, fecha TEXT, h REAL, n INTEGER, PRIMARY KEY (sid, fecha))")
+    ok, err = 0, []
+    b = (hoy + timedelta(days=1)).isoformat()
+    for i, (sid, clave, nom, rio) in enumerate(RED_ESCALAS):
+        ult = c.execute("SELECT MAX(fecha) FROM alturas_red WHERE sid=?", (sid,)).fetchone()[0]
+        a = (date.fromisoformat(ult) - timedelta(days=3)).isoformat() if ult else (hoy - timedelta(days=400)).isoformat()
+        try:
+            obs = json.loads(bajar(A5.format(sid=sid, a=a, b=b), timeout=60, intentos=1))
+            dia = {}
+            for o in obs:
+                v = num(o.get("valor"))
+                if v is not None and -5 < v < 40:
+                    f = fecha_local(o["timestart"])
+                    if f <= hoy.isoformat():
+                        dia.setdefault(f, []).append(v)
+            c.executemany("INSERT OR REPLACE INTO alturas_red VALUES (?,?,?,?)",
+                          [(sid, f, round(sum(v) / len(v), 3), len(v)) for f, v in dia.items()])
+            ok += 1
+        except Exception as e:
+            err.append(nom)
+            if len(err) == 3 and ok == 0:
+                log("   red de escalas: el INA no responde, se omite"); break
+    log(f"   red de escalas: {ok}/{len(RED_ESCALAS)} estaciones" + (f" (sin datos: {', '.join(err)})" if err else ""))
+    return {"ok": ok, "sin_datos": err}
+
+
+def transito_onda(c, dias=60):
+    """Estado de cada escala de la red: último dato, variaciones, tendencia, pico reciente y si ya está en bajante."""
+    if not c.execute("SELECT name FROM sqlite_master WHERE name='alturas_red'").fetchone():
+        return None
+    fin = c.execute("SELECT MAX(fecha) FROM alturas_red").fetchone()[0]
+    if not fin:
+        return None
+    f0 = date.fromisoformat(fin)
+    fechas = [(f0 - timedelta(days=dias - 1 - i)).isoformat() for i in range(dias)]
+    est, series = [], {}
+    for sid, clave, nom, rio in RED_ESCALAS:
+        dd = dict(c.execute("SELECT fecha, h FROM alturas_red WHERE sid=? AND fecha>=?", (sid, fechas[0])).fetchall())
+        ser = [dd.get(f) for f in fechas]
+        idx = [i for i, v in enumerate(ser) if v is not None]
+        if len(idx) < 5:
+            continue
+        il = idx[-1]
+        h = ser[il]
+        def antes(n):                                     # valor n días antes del último (o el más cercano previo)
+            for j in range(il - n, -1, -1):
+                if ser[j] is not None and il - j <= n + 2:
+                    return ser[j], il - j
+            return None, None
+        h1, n1 = antes(1); h3, n3 = antes(3); h7, n7 = antes(7)
+        v3 = (h - h3) / n3 if h3 is not None else None    # m/día, promedio de los últimos ~3 días
+        tend = "estable" if v3 is None or abs(v3) < 0.02 else ("crece" if v3 > 0 else "baja")
+        ventana = [i for i in idx if i >= il - 45]
+        ip = max(ventana, key=lambda i: (ser[i], i))
+        dias_pico = il - ip
+        baja_pico = h - ser[ip]
+        if tend == "crece":
+            estado = "creciendo"
+        elif tend == "baja":
+            estado = "bajante"
+        elif dias_pico <= 3:
+            estado = "en el pico"                          # estacionado junto al máximo reciente
+        else:
+            estado = "estable"
+        est.append({"k": clave, "n": nom, "rio": rio, "f": fechas[il], "h": round(h, 2),
+                    "d1": None if h1 is None else round(h - h1, 2), "d3": None if h3 is None else round(h - h3, 2),
+                    "d7": None if h7 is None else round(h - h7, 2), "v3": None if v3 is None else round(v3 * 100, 1),
+                    "tend": tend, "estado": estado, "pico": {"f": fechas[ip], "h": round(ser[ip], 2), "dias": dias_pico},
+                    "desde_pico": round(baja_pico, 2)})
+        series[clave] = [None if v is None else round(v, 2) for v in ser]
+    return {"fechas": fechas, "estaciones": est, "series": series}
 
 
 def sin_acentos(t):
@@ -1012,6 +1103,10 @@ def actualizar(con_ml=True):
             antes = ultima_fecha(c, "H_Barranqueras")
             paso("1/7 Alturas y caudales INA/PNA", 5)
             resumen["ina"] = descargar_ina(c, hoy); c.commit()
+            try:
+                resumen["red"] = descargar_red(c, hoy); c.commit()
+            except Exception as e:
+                log(f"   red de escalas: error {e}")
             paso("2/7 Caudales de Itaipú e Iguazú (ONS)", 50)
             resumen["ons"] = descargar_ons(c, hoy); c.commit()
             paso("3/7 Reporte diario, Informe hidrométrico del INA y alturas de Prefectura", 62)
@@ -1152,6 +1247,12 @@ def datos_api(hasta=None):
                 d0 = c.execute(f'SELECT MIN(fecha) FROM serie WHERE "{cq}" IS NOT NULL').fetchone()[0]
                 if x:
                     qmax[kq] = {"v": round(x[1]), "f": x[0], "desde": d0}
+        red = None
+        if not hasta:
+            try:
+                red = transito_onda(c)
+            except Exception as e:
+                log(f"   tránsito de la onda: {e}")
     verif = None
     if VERIF_JSON.exists():
         try:
@@ -1184,7 +1285,7 @@ def datos_api(hasta=None):
     out = {
         "ok": True, "t0": t0, "D": {"fechas": dias[-n:], "QI": r(QI[-n:], 0), "QG": r(QG[-n:], 0), "QP": r(QP[-n:], 0), "H": r(H[-n:], 2), "QY": r(QY[-n:], 0),
               **{k: r(col(c)[-n:], 0) for k, c in AGUAS_ARRIBA.items()}, "QMAX": qmax},
-        "senales": senales,
+        "senales": senales, "red": red,
         "obs_hasta": obs, "ML": ml, "ml_emision": ml_emi, "ml_disponible": ML_SCRIPT.exists(),
         "INA": [{"f": x["fecha"], "m": x["medio"], "lo": x["inferior"] if x["inferior"] is not None else x["medio"],
                  "hi": x["superior"] if x["superior"] is not None else x["medio"]} for x in ina if x["medio"] is not None],

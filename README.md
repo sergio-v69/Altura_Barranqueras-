@@ -557,3 +557,9 @@ Horarios: además de las corridas completas de las 11:37 y 18:07 y la revisión 
 - **Represas ONS agregadas** (`SERIES_ONS`, caudal defluente): São Simão (Paranaíba), Água Vermelha (Grande), Ilha Solteira (Paraná), Três Irmãos (Tietê), Capivara y Rosana (Paranapanema), Segredo y Salto Santiago (Iguazú alto). Salto Caxias se suma a la tabla de señales. G. B. Munhoz (Foz do Areia) ya no figura en el archivo ONS 2026, por eso no se incluye.
 - Los nombres ONS se comparan sin acentos (`sin_acentos`). Si una columna ONS no tiene datos, `descargar_ons` baja la historia desde 2000 (una sola vez).
 - Los retardos de las represas nuevas (≈6,5 a ≈12 d) son **estimados por distancia**, no calibrados; no entran al modelo de pronóstico, solo a la tabla de señales.
+
+### 42. Tránsito de la onda (red de escalas del Paraná y del Paraguay)
+- `RED_ESCALAS` (23 escalas, de aguas arriba a aguas abajo): Andresito (Iguazú); Pto. Iguazú, El Dorado, Posadas, Ituzaingó, Itá Ibaté, Itatí, Paso de la Patria; Pto. Pilcomayo, Formosa, Pto. Bermejo, Isla del Cerrito (Paraguay); Corrientes, Barranqueras, Empedrado, Bella Vista, Goya, Esquina, La Paz, Hernandarias, Paraná, Santa Fe y Rosario. Son las series crudas de Prefectura en la API a5 del INA (proc 1, tabla alturas_prefe).
+- `descargar_red` guarda la media diaria en la tabla `alturas_red` (la primera vez baja 400 días). `transito_onda` calcula por escala: último dato, variación 24 h / 3 d / 7 d, tendencia (±2 cm/día promedio a 3 días), pico de los últimos 45 días y estado (creciendo, bajante, en el pico, estable). Se publica en `red` del data.json.
+- App, pestaña Hoy, tarjeta «Tránsito de la onda»: resumen, gráfico de variación desde el inicio del período por tramo (Paraná arriba / Paraguay / Paraná abajo) con el pico de cada escala marcado, y tabla por tramo.
+- Las escalas del Paraguay en territorio paraguayo (DMH: Asunción, Pilar, Concepción…) no se actualizan desde el 01/10/2026.
