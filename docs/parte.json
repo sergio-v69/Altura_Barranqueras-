@@ -3,32 +3,27 @@
  "rio": "Paraná",
  "alerta": 6.0,
  "evacuacion": 6.5,
- "generado": "2026-12-26T21:36-03:00",
- "fecha": "2026-12-26",
- "altura": 7.99,
- "variacion_24h": 0.07,
- "variacion_7d": 0.41,
+ "generado": "2026-12-27T02:40-03:00",
+ "fecha": "2026-12-27",
+ "altura": 8.0,
+ "variacion_24h": 0.04,
+ "variacion_7d": 0.3,
  "tendencia": "en ascenso",
- "fuente_altura": "Prefectura Naval Argentina, vía copernicus.com.ar",
+ "fuente_altura": "copernicus.com.ar",
  "medicion": {
-  "fecha": "2026-12-26",
-  "hora": "06:00",
+  "fecha": "2026-12-27",
+  "hora": null,
   "hora_aprox": false,
-  "valor": 7.99,
-  "fuente": "copernicus",
+  "valor": 8.0,
+  "fuente": "copernicus.com.ar",
   "fuente_txt": "Prefectura Naval Argentina, vía copernicus.com.ar"
  },
  "nivel": 3,
  "estado": "EVACUACIÓN",
  "estado_texto": "Supera el nivel de evacuación (6,50 m)",
- "sobre_evacuacion": 1.49,
- "resumen": "El río sigue alto: el modelo proyecta 8,03 m el 29/12 y el INA 7,85 m el 05/01.",
+ "sobre_evacuacion": 1.5,
+ "resumen": "El río sigue alto: el modelo proyecta 8,04 m el 29/12 y el INA 7,85 m el 05/01.",
  "observado": [
-  {
-   "fecha": "2026-12-19",
-   "altura": 7.58,
-   "fuente": "copernicus.com.ar"
-  },
   {
    "fecha": "2026-12-20",
    "altura": 7.7,
@@ -61,8 +56,13 @@
   },
   {
    "fecha": "2026-12-26",
-   "altura": 7.99,
-   "fuente": "Prefectura Naval Argentina, vía copernicus.com.ar"
+   "altura": 7.96,
+   "fuente": "copernicus.com.ar"
+  },
+  {
+   "fecha": "2026-12-27",
+   "altura": 8.0,
+   "fuente": "copernicus.com.ar"
   }
  ],
  "aguas_arriba": [
@@ -123,63 +123,63 @@
   "nombre": "M5 · calibración El Niño",
   "dias": [
    {
-    "fecha": "2026-12-27",
-    "dias": 1,
-    "m5": 7.99,
-    "m5_min": 7.88,
-    "m5_max": 8.11,
-    "ml": 8.0
-   },
-   {
     "fecha": "2026-12-28",
-    "dias": 2,
-    "m5": 8.02,
-    "m5_min": 7.86,
-    "m5_max": 8.19,
-    "ml": 8.04
+    "dias": 1,
+    "m5": 8.03,
+    "m5_min": 7.91,
+    "m5_max": 8.14,
+    "ml": 8.03
    },
    {
     "fecha": "2026-12-29",
-    "dias": 3,
-    "m5": 8.03,
-    "m5_min": 7.8,
-    "m5_max": 8.28,
-    "ml": 8.08
+    "dias": 2,
+    "m5": 8.04,
+    "m5_min": 7.87,
+    "m5_max": 8.21,
+    "ml": 8.07
    },
    {
     "fecha": "2026-12-30",
-    "dias": 4,
-    "m5": 8.03,
-    "m5_min": 7.72,
-    "m5_max": 8.37,
-    "ml": 8.14
+    "dias": 3,
+    "m5": 8.04,
+    "m5_min": 7.81,
+    "m5_max": 8.29,
+    "ml": 8.08
    },
    {
     "fecha": "2026-12-31",
+    "dias": 4,
+    "m5": 8.03,
+    "m5_min": 7.73,
+    "m5_max": 8.37,
+    "ml": 8.13
+   },
+   {
+    "fecha": "2027-01-01",
     "dias": 5,
     "m5": 8.02,
     "m5_min": 7.64,
     "m5_max": 8.46,
-    "ml": 8.21
-   },
-   {
-    "fecha": "2027-01-01",
-    "dias": 6,
-    "m5": 8.02,
-    "m5_min": 7.56,
-    "m5_max": 8.55,
-    "ml": 8.26
+    "ml": 8.17
    },
    {
     "fecha": "2027-01-02",
+    "dias": 6,
+    "m5": 8.02,
+    "m5_min": 7.55,
+    "m5_max": 8.55,
+    "ml": 8.2
+   },
+   {
+    "fecha": "2027-01-03",
     "dias": 7,
     "m5": 8.01,
     "m5_min": 7.47,
     "m5_max": 8.64,
-    "ml": 8.29
+    "ml": 8.22
    },
    {
-    "fecha": "2027-01-03",
+    "fecha": "2027-01-04",
     "dias": 8,
     "m5": 8.0,
     "m5_min": 7.38,
@@ -187,7 +187,7 @@
     "ml": null
    },
    {
-    "fecha": "2027-01-04",
+    "fecha": "2027-01-05",
     "dias": 9,
     "m5": 8.0,
     "m5_min": 7.3,
@@ -195,7 +195,7 @@
     "ml": null
    },
    {
-    "fecha": "2027-01-05",
+    "fecha": "2027-01-06",
     "dias": 10,
     "m5": 7.99,
     "m5_min": 7.22,
@@ -206,11 +206,11 @@
  },
  "pico_modelo": {
   "fecha": "2026-12-29",
-  "dias": 3,
-  "m5": 8.03,
-  "m5_min": 7.8,
-  "m5_max": 8.28,
-  "ml": 8.08
+  "dias": 2,
+  "m5": 8.04,
+  "m5_min": 7.87,
+  "m5_max": 8.21,
+  "ml": 8.07
  },
  "recomendaciones": [
   [
