@@ -1,0 +1,25 @@
+name: explorar_ina (temporal)
+on: workflow_dispatch
+jobs:
+  x:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          B=https://alerta.ina.gob.ar/a5/obs/puntual
+          curl -s -m 60 "$B/series/26262" | head -c 1500; echo
+          curl -s -m 60 "$B/series/20" | head -c 1500; echo
+          curl -s -m 120 "$B/series?var_id=39&format=json" -o s39.json; ls -la s39.json; head -c 600 s39.json; echo
+          curl -s -m 120 "$B/series?var_id=2&format=json" -o s2.json; ls -la s2.json; head -c 300 s2.json; echo
+          python3 - <<'PY'
+          import json
+          for f in ('s39.json','s2.json'):
+              try: d=json.load(open(f))
+              except Exception as e: print(f,'no json',e); continue
+              d=d if isinstance(d,list) else d.get('rows',d.get('data',[]))
+              print(f,len(d))
+              for s in d:
+                  e=s.get('estacion',{}) or {}
+                  rio=str(e.get('rio','')); nom=str(e.get('nombre',''))
+                  if any(k in (rio+nom).upper() for k in ('PARAGUAY','PARANA','PARANÁ','BERMEJO','IGUAZU','PILCOMAYO')):
+                      print(s.get('id'), '|', nom, '|', rio, '|', e.get('tabla'), '|', (s.get('procedimiento') or {}).get('id'), '|', s.get('date_range') or s.get('timeend'))
+          PY
