@@ -1,16 +1,16 @@
 {
  "emision": "2026-12-27",
  "altura_inicial_m": 8.01,
- "segundos": 30.2,
+ "segundos": 32.8,
  "pronostico": [
   {
    "fecha": "2026-12-28",
    "horizonte_dias": 1,
-   "H_pronostico_m": 8.068,
-   "H_LGBM_m": 8.075,
+   "H_pronostico_m": 8.069,
+   "H_LGBM_m": 8.077,
    "H_ecuacion_Lasso_m": 8.059,
-   "banda90_inf_m": 7.979,
-   "banda90_sup_m": 8.166
+   "banda90_inf_m": 7.987,
+   "banda90_sup_m": 8.155
   },
   {
    "fecha": "2026-12-29",
@@ -18,35 +18,35 @@
    "H_pronostico_m": 8.084,
    "H_LGBM_m": 8.107,
    "H_ecuacion_Lasso_m": 8.05,
-   "banda90_inf_m": 7.981,
-   "banda90_sup_m": 8.286
+   "banda90_inf_m": 7.983,
+   "banda90_sup_m": 8.289
   },
   {
    "fecha": "2026-12-30",
    "horizonte_dias": 3,
-   "H_pronostico_m": 8.051,
-   "H_LGBM_m": 8.077,
+   "H_pronostico_m": 8.053,
+   "H_LGBM_m": 8.079,
    "H_ecuacion_Lasso_m": 8.012,
-   "banda90_inf_m": 7.89,
-   "banda90_sup_m": 8.309
+   "banda90_inf_m": 7.891,
+   "banda90_sup_m": 8.315
   },
   {
    "fecha": "2026-12-31",
    "horizonte_dias": 4,
    "H_pronostico_m": 8.089,
-   "H_LGBM_m": 8.152,
+   "H_LGBM_m": 8.151,
    "H_ecuacion_Lasso_m": 8.017,
-   "banda90_inf_m": 7.83,
+   "banda90_inf_m": 7.825,
    "banda90_sup_m": 8.419
   },
   {
    "fecha": "2027-01-01",
    "horizonte_dias": 5,
-   "H_pronostico_m": 8.136,
-   "H_LGBM_m": 8.223,
+   "H_pronostico_m": 8.137,
+   "H_LGBM_m": 8.226,
    "H_ecuacion_Lasso_m": 8.048,
-   "banda90_inf_m": 7.798,
-   "banda90_sup_m": 8.408
+   "banda90_inf_m": 7.791,
+   "banda90_sup_m": 8.414
   },
   {
    "fecha": "2027-01-02",
@@ -54,17 +54,17 @@
    "H_pronostico_m": 8.176,
    "H_LGBM_m": 8.265,
    "H_ecuacion_Lasso_m": 8.089,
-   "banda90_inf_m": 7.734,
-   "banda90_sup_m": 8.409
+   "banda90_inf_m": 7.729,
+   "banda90_sup_m": 8.404
   },
   {
    "fecha": "2027-01-03",
    "horizonte_dias": 7,
-   "H_pronostico_m": 8.216,
-   "H_LGBM_m": 8.295,
+   "H_pronostico_m": 8.215,
+   "H_LGBM_m": 8.293,
    "H_ecuacion_Lasso_m": 8.134,
    "banda90_inf_m": 7.681,
-   "banda90_sup_m": 8.426
+   "banda90_sup_m": 8.415
   }
  ]
 }
