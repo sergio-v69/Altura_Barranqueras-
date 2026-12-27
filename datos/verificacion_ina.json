@@ -1,6 +1,6 @@
 {
- "revisado": "2026-12-27T13:08:10",
- "informe_fecha": "2026-12-26",
+ "revisado": "2026-12-27T16:53:39",
+ "informe_fecha": "2026-12-27",
  "informe_nota": "tabla leída con Tesseract",
  "reporte_ok": true,
  "informe_valores": 9,
@@ -12,61 +12,61 @@
    "usa": true,
    "base": [
     "2026-12-27",
-    7.95
+    8.01
    ],
    "reporte": [
     "2026-12-23",
     7.9
    ],
    "informe": [
-    "2026-12-26",
-    0.04
+    "2026-12-27",
+    0.05
    ],
-   "accion": "la base tiene un dato más nuevo"
+   "accion": "al día, difiere 7.96 m"
   },
   {
    "var": "H_Corrientes",
    "tipo": "h",
    "usa": true,
    "base": [
-    "2026-12-26",
-    8.16
+    "2026-12-27",
+    8.23
    ],
    "reporte": [
     "2026-12-23",
     8.13
    ],
    "informe": [
-    "2026-12-26",
-    0.01
+    "2026-12-27",
+    0.07
    ],
-   "accion": "al día, difiere 8.15 m"
+   "accion": "al día, difiere 8.16 m"
   },
   {
    "var": "H_Pilcomayo",
    "tipo": "h",
    "usa": true,
    "base": [
-    "2026-12-26",
-    9.38
+    "2026-12-27",
+    9.49
    ],
    "reporte": [
     "2026-12-23",
     9.13
    ],
    "informe": [
-    "2026-12-26",
-    0.03
+    "2026-12-27",
+    0.11
    ],
-   "accion": "al día, difiere 9.35 m"
+   "accion": "al día, difiere 9.38 m"
   },
   {
    "var": "H_Formosa",
    "tipo": "h",
    "usa": true,
    "base": [
-    "2026-12-26",
-    10.11
+    "2026-12-27",
+    10.28
    ],
    "reporte": [
     "2026-12-23",
@@ -80,16 +80,16 @@
    "tipo": "q",
    "usa": true,
    "base": [
-    "2026-12-26",
-    1609.89
+    "2026-12-27",
+    1370.85
    ],
    "reporte": [
     "2026-12-23",
     2719.0
    ],
    "informe": [
-    "2026-12-26",
-    1610.0
+    "2026-12-27",
+    1371.0
    ],
    "accion": "al día, coincide"
   },
@@ -98,16 +98,16 @@
    "tipo": "q",
    "usa": true,
    "base": [
-    "2026-12-26",
-    36400.0
+    "2026-12-27",
+    36000.0
    ],
    "reporte": [
     "2026-12-23",
     38600.0
    ],
    "informe": [
-    "2026-12-26",
-    36400.0
+    "2026-12-27",
+    36000.0
    ],
    "accion": "al día, coincide"
   },
@@ -116,18 +116,18 @@
    "tipo": "q",
    "usa": true,
    "base": [
-    "2026-12-26",
-    37200.0
+    "2026-12-27",
+    36000.0
    ],
    "reporte": [
     "2026-12-23",
     36800.0
    ],
    "informe": [
-    "2026-12-26",
-    25000.0
+    "2026-12-27",
+    36000.0
    ],
-   "accion": "al día. difiere 12.200 m³/s"
+   "accion": "al día, coincide"
   },
   {
    "var": "Q_Itaipu_INA",
@@ -142,10 +142,10 @@
     31756.0
    ],
    "informe": [
-    "2026-12-26",
-    30200.0
+    "2026-12-27",
+    27100.0
    ],
-   "accion": "al día, coincide",
+   "accion": "guardado 2026-12-27 (solo comparación)",
    "ons": [
     "2026-12-23",
     31776.0
@@ -164,10 +164,10 @@
     26587.0
    ],
    "informe": [
-    "2026-12-26",
-    25500.0
+    "2026-12-27",
+    24400.0
    ],
-   "accion": "al día, coincide"
+   "accion": "guardado 2026-12-27 (solo comparación)"
   },
   {
    "var": "Q_Confluencia",
@@ -182,10 +182,10 @@
     34475.0
    ],
    "informe": [
-    "2026-12-26",
-    31510.0
+    "2026-12-27",
+    28474.0
    ],
-   "accion": "al día, coincide"
+   "accion": "guardado 2026-12-27 (solo comparación)"
   }
  ]
 }
