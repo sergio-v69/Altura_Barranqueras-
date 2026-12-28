@@ -261,10 +261,14 @@ nav.tabs button[aria-selected="true"]{color:var(--accent);font-weight:700}
       <p id="chCanalNota" style="margin:6px 0 8px;font-size:12px;line-height:1.4;color:var(--ink2)"></p>
       <div style="overflow-x:auto"><table class="dias" id="tblCanal"></table></div>
       <h3 style="margin:16px 0 4px;font-size:15px">Escala del canal 16 medida en el lugar</h3>
-      <p style="margin:0 0 6px;font-size:12px;color:var(--ink2)">Cada lectura pasada a la escala del puerto de Barranqueras (izquierda) y a cota IGN y MOP (derecha; cero de Barranqueras: 41,43 IGN = 41,80 MOP). Se compara con la altura del puerto a esa hora.</p>
+      <p style="margin:0 0 6px;font-size:12px;color:var(--ink2)">Escalas del lado del río Paraná y del lado defendido (Av. Urquiza y Arribalzaga), pasadas a la escala del puerto de Barranqueras (izquierda) y a cota IGN y MOP (derecha; cero de Barranqueras: 41,43 IGN = 41,80 MOP). Se comparan con la altura del puerto a esa hora.</p>
       <svg class="ch" id="chC16" viewBox="0 0 360 240" role="img" aria-label="Lecturas de la escala del canal 16 y altura del puerto"></svg>
-      <div class="leg"><span><i style="border-color:var(--warn);border-top-width:3px"></i>Canal 16</span><span><i style="border-color:var(--ink2);border-top-style:dashed"></i>Puerto Barranqueras</span></div>
+      <div class="leg"><span><i style="border-color:var(--warn);border-top-width:3px"></i>Canal 16, lado Paraná</span><span><i style="border-color:var(--itaipu);border-top-width:3px"></i>Lado defendido</span><span><i style="border-color:var(--ink2);border-top-style:dashed"></i>Puerto Barranqueras</span></div>
+      <h3 style="margin:12px 0 4px;font-size:14px">Lado del río Paraná</h3>
       <div style="overflow-x:auto"><table class="dias" id="tblC16"></table></div>
+      <h3 style="margin:14px 0 4px;font-size:14px">Lado defendido (Av. Urquiza y Arribalzaga)</h3>
+      <p style="margin:0 0 6px;font-size:12px;color:var(--ink2)">Escala de 2 tramos de 1 m con cero en 46,34 MOP. «Desnivel» = cuánto más alto está el agua del lado del Paraná (interpolado a la hora de la lectura) y en el puerto.</p>
+      <div style="overflow-x:auto"><table class="dias" id="tblC16d"></table></div>
     </div>
 
     <div class="card">
@@ -708,7 +712,8 @@ function drawC16(){
   // altura del puerto: últimos 15 días diarios + la de cada lectura
   const n=Math.min(15,D.fechas.length), PP=[]; for(let i=D.fechas.length-n;i<D.fechas.length;i++) if(D.H[i]!=null)PP.push([new Date(D.fechas[i]+'T08:00:00-03:00').getTime(),D.H[i]]);
   const t0=Math.min(ts(L[0])-86400e3, PP.length?PP[0][0]:Infinity), t1=Math.max(ts(L[L.length-1])+86400e3, Date.now());
-  const vals=L.map(x=>x.v).concat(PP.map(p=>p[1])); let lo=Math.floor((Math.min(...vals)-.2)*2)/2, hi=Math.ceil((Math.max(...vals)+.2)*2)/2;
+  const LD=((META&&META.canal16_def)||[]).slice().sort((a,b)=>ts(a)-ts(b));
+  const vals=L.map(x=>x.v).concat(PP.map(p=>p[1]),LD.map(x=>x.v)); let lo=Math.floor((Math.min(...vals)-.2)*2)/2, hi=Math.ceil((Math.max(...vals)+.2)*2)/2;
   const W=360,H=240,ml=32,mr=72,mt=22,mb=26, ZI=41.43, ZM=41.80, X=t=>ml+(t-t0)/(t1-t0)*(W-ml-mr), Y=v=>mt+(hi-v)/(hi-lo)*(H-mt-mb);
   const c2=v=>v.toFixed(2).replace('.',',');
   el('text',{x:ml-4,y:12,'text-anchor':'end','font-size':8.5,'font-weight':700,fill:css('--ink2')},svg,'Barr.');
@@ -721,11 +726,16 @@ function drawC16(){
   if(PP.length>1)el('path',{d:PP.map((p,i)=>(i?'L':'M')+X(p[0]).toFixed(1)+','+Y(p[1]).toFixed(1)).join(''),fill:'none',stroke:css('--ink2'),'stroke-width':1.5,'stroke-dasharray':'4 3'},svg);
   if(L.length>1)el('path',{d:L.map((x,i)=>(i?'L':'M')+X(ts(x)).toFixed(1)+','+Y(x.v).toFixed(1)).join(''),fill:'none',stroke:css('--warn'),'stroke-width':2.5},svg);
   L.forEach(x=>{el('circle',{cx:X(ts(x)),cy:Y(x.v),r:4,fill:css('--warn'),stroke:css('--panel'),'stroke-width':1.5},svg)});
+  if(LD.length>1)el('path',{d:LD.map((x,i)=>(i?'L':'M')+X(ts(x)).toFixed(1)+','+Y(x.v).toFixed(1)).join(''),fill:'none',stroke:css('--itaipu'),'stroke-width':2.5},svg);
+  LD.forEach(x=>{el('circle',{cx:X(ts(x)),cy:Y(x.v),r:4,fill:css('--itaipu'),stroke:css('--panel'),'stroke-width':1.5},svg)});
+  if(LD.length){const w=LD[LD.length-1]; el('text',{x:X(ts(w))-6,y:Y(w.v)+16,'text-anchor':'end','font-size':10,'font-weight':700,fill:css('--itaipu'),stroke:css('--panel'),'stroke-width':3,'paint-order':'stroke'},svg,m2(w.v)+' m · '+c2(w.mop)+' MOP (defendido)')}
   const u=L[L.length-1]; el('text',{x:X(ts(u))-6,y:Y(u.v)-10,'text-anchor':'end','font-size':10,'font-weight':700,fill:css('--warn'),stroke:css('--panel'),'stroke-width':3,'paint-order':'stroke'},svg,m2(u.v)+' m · '+c2(u.v+ZI)+' IGN · '+c2(u.v+ZM)+' MOP');
   // tabla con variación entre lecturas, llevada a 12 y 24 h
   const fil=L.map((x,i)=>{const p=i?L[i-1]:null, dh=p?(ts(x)-ts(p))/3600e3:null, dv=p?x.v-p.v:null;
     const r24=p&&dh>0?dv/dh*24:null, r12=p&&dh>0?dv/dh*12:null, sg=v=>v==null?'–':(v>0?'+':v<0?'−':'')+Math.round(Math.abs(v)*100)+' cm';
     return `<tr><td>${x.f.slice(8,10)}/${x.f.slice(5,7)} ${x.h||''}</td><td class="num"><b>${m2(x.v)}</b></td><td class="num">${m2(x.v+41.43)}</td><td class="num">${m2(x.v+41.80)}</td><td class="num">${m2(x.puerto)}</td><td class="num">${x.puerto==null?'–':m2(x.puerto-x.v)}</td><td class="num">${p?sg(dv)+' en '+Math.round(dh)+' h':'–'}</td><td class="num">${sg(r12)}</td><td class="num">${sg(r24)}</td></tr>`}).reverse().join('');
+  const tbd=document.getElementById('tblC16d');
+  if(tbd)tbd.innerHTML=LD.length?'<tr><th>Lectura</th><th>Escala (m)</th><th>Cota MOP</th><th>Cota IGN</th><th>Equiv. Barr. (m)</th><th>Lado Paraná (m)</th><th>Desnivel con el Paraná</th><th>Puerto (m)</th><th>Desnivel con el puerto</th></tr>'+LD.map(x=>`<tr><td>${x.f.slice(8,10)}/${x.f.slice(5,7)} ${x.h||''}</td><td class="num">${m2(x.lectura)}</td><td class="num"><b>${m2(x.mop)}</b></td><td class="num">${m2(x.mop-0.37)}</td><td class="num">${m2(x.v)}</td><td class="num">${m2(x.rio)}</td><td class="num"><b>${x.rio==null?'–':m2(x.rio-x.v)}</b></td><td class="num">${m2(x.puerto)}</td><td class="num">${x.puerto==null?'–':m2(x.puerto-x.v)}</td></tr>`).reverse().join(''):'<tr><td>Todavía no hay lecturas.</td></tr>';
   tb.innerHTML='<tr><th>Lectura</th><th>Canal 16 (m)</th><th>Cota IGN</th><th>Cota MOP</th><th>Puerto (m)</th><th>Diferencia</th><th>Cambio</th><th>Cada 12 h</th><th>Cada 24 h</th></tr>'+fil;
 }
 

@@ -563,3 +563,8 @@ Horarios: además de las corridas completas de las 11:37 y 18:07 y la revisión 
 - `descargar_red` guarda la media diaria en la tabla `alturas_red` (la primera vez baja 400 días). `transito_onda` calcula por escala: último dato, variación 24 h / 3 d / 7 d, tendencia (±2 cm/día promedio a 3 días), pico de los últimos 45 días y estado (creciendo, bajante, en el pico, estable). Se publica en `red` del data.json.
 - App, pestaña Hoy, tarjeta «Tránsito de la onda»: resumen, gráfico de variación desde el inicio del período por tramo (Paraná arriba / Paraguay / Paraná abajo) con el pico de cada escala marcado, y tabla por tramo.
 - Las escalas del Paraguay en territorio paraguayo (DMH: Asunción, Pilar, Concepción…) no se actualizan desde el 01/10/2026.
+
+### 43. Escala del lado defendido (Av. Urquiza y Arribalzaga)
+- `datos/canal16_defendido.csv` (fecha, hora, cota_mop, cero_escala_mop, lectura_escala, nota): escala de 2 tramos de 1 m con cero en 46,34 MOP; se carga el pelo de agua en cota MOP.
+- `generar_datos.canal16_defendido` la pasa a la escala de Barranqueras (MOP − 41,80), interpola el nivel del lado del Paraná a la hora de la lectura (o el más cercano ±24 h) y agrega la altura del puerto → `canal16_def` en data.json.
+- App: línea azul en el gráfico del Canal 16 y tabla «Lado defendido» con el desnivel respecto del lado Paraná y del puerto.
