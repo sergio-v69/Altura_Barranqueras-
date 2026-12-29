@@ -3,17 +3,17 @@
  "nivel": 3,
  "estado": "evacuacion",
  "caudales": {
-  "itaipu": 28639,
-  "iguazu": 1371,
-  "paraguay": 13496
+  "itaipu": 26435,
+  "iguazu": 2874,
+  "paraguay": 13654
  },
  "peor": {
   "calibracion": "El Niño",
-  "H_equilibrio": 7.73,
-  "Qt_equilibrio": 46377,
-  "itaipu_mas_iguazu": 32881,
-  "umbral_alerta": 18363,
-  "umbral_evacuacion": 22026,
+  "H_equilibrio": 7.8,
+  "Qt_equilibrio": 47180,
+  "itaipu_mas_iguazu": 33526,
+  "umbral_alerta": 18237,
+  "umbral_evacuacion": 21903,
   "dias_alerta": 1,
   "dias_alerta_banda": [
    1,
@@ -24,10 +24,10 @@
    1,
    1
   ],
-  "pico": 8.04,
+  "pico": 8.05,
   "dias_pico": 1,
   "dias_estabiliza": 1,
-  "itaipu_mas_iguazu_sin_ajuste": 31361,
+  "itaipu_mas_iguazu_sin_ajuste": 31079,
   "nivel_modelo": 3,
   "nivel_caudales": 3,
   "nivel": 3,
@@ -39,11 +39,11 @@
  "calibraciones": [
   {
    "calibracion": "El Niño",
-   "H_equilibrio": 7.73,
-   "Qt_equilibrio": 46377,
-   "itaipu_mas_iguazu": 32881,
-   "umbral_alerta": 18363,
-   "umbral_evacuacion": 22026,
+   "H_equilibrio": 7.8,
+   "Qt_equilibrio": 47180,
+   "itaipu_mas_iguazu": 33526,
+   "umbral_alerta": 18237,
+   "umbral_evacuacion": 21903,
    "dias_alerta": 1,
    "dias_alerta_banda": [
     1,
@@ -54,10 +54,10 @@
     1,
     1
    ],
-   "pico": 8.04,
+   "pico": 8.05,
    "dias_pico": 1,
    "dias_estabiliza": 1,
-   "itaipu_mas_iguazu_sin_ajuste": 31361,
+   "itaipu_mas_iguazu_sin_ajuste": 31079,
    "nivel_modelo": 3,
    "nivel_caudales": 3,
    "nivel": 3,
@@ -68,11 +68,11 @@
   },
   {
    "calibracion": "general",
-   "H_equilibrio": 7.7,
-   "Qt_equilibrio": 46539,
-   "itaipu_mas_iguazu": 33043,
-   "umbral_alerta": 18445,
-   "umbral_evacuacion": 22185,
+   "H_equilibrio": 7.76,
+   "Qt_equilibrio": 47252,
+   "itaipu_mas_iguazu": 33598,
+   "umbral_alerta": 18316,
+   "umbral_evacuacion": 22060,
    "dias_alerta": 1,
    "dias_alerta_banda": [
     1,
@@ -83,10 +83,10 @@
     1,
     1
    ],
-   "pico": 8.02,
+   "pico": 8.03,
    "dias_pico": 1,
    "dias_estabiliza": 1,
-   "itaipu_mas_iguazu_sin_ajuste": 31138,
+   "itaipu_mas_iguazu_sin_ajuste": 31012,
    "nivel_modelo": 3,
    "nivel_caudales": 3,
    "nivel": 3,

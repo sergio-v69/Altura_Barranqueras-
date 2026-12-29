@@ -3,26 +3,26 @@
  "rio": "Paraná",
  "alerta": 6.0,
  "evacuacion": 6.5,
- "generado": "2026-12-29T00:39-03:00",
+ "generado": "2026-12-29T14:59-03:00",
  "fecha": "2026-12-29",
- "altura": 8.06,
- "variacion_24h": 0.02,
- "variacion_7d": 0.21,
- "tendencia": "estable",
- "fuente_altura": "copernicus.com.ar",
+ "altura": 8.07,
+ "variacion_24h": 0.03,
+ "variacion_7d": 0.22,
+ "tendencia": "en ascenso",
+ "fuente_altura": "Prefectura Naval Argentina, vía copernicus.com.ar",
  "medicion": {
   "fecha": "2026-12-29",
-  "hora": null,
+  "hora": "12:00",
   "hora_aprox": false,
-  "valor": 8.06,
-  "fuente": "copernicus.com.ar",
+  "valor": 8.07,
+  "fuente": "copernicus",
   "fuente_txt": "Prefectura Naval Argentina, vía copernicus.com.ar"
  },
  "nivel": 3,
  "estado": "EVACUACIÓN",
  "estado_texto": "Supera el nivel de evacuación (6,50 m)",
- "sobre_evacuacion": 1.56,
- "resumen": "El río sigue alto: el modelo proyecta 8,04 m el 30/12 y el INA 7,85 m el 05/01.",
+ "sobre_evacuacion": 1.57,
+ "resumen": "El río sigue alto: el modelo proyecta 8,05 m el 30/12 y el INA 7,85 m el 05/01.",
  "observado": [
   {
    "fecha": "2026-12-22",
@@ -61,45 +61,45 @@
   },
   {
    "fecha": "2026-12-29",
-   "altura": 8.06,
-   "fuente": "copernicus.com.ar"
+   "altura": 8.07,
+   "fuente": "Prefectura Naval Argentina, vía copernicus.com.ar"
   }
  ],
  "aguas_arriba": [
   {
    "estacion": "Corrientes",
    "rio": "Paraná",
-   "fecha": "2026-12-28",
-   "altura": 8.27,
+   "fecha": "2026-12-29",
+   "altura": 8.31,
    "variacion": 0.04
   },
   {
    "estacion": "Itá Ibaté",
    "rio": "Paraná",
-   "fecha": "2026-12-28",
+   "fecha": "2026-12-29",
    "altura": 7.02,
-   "variacion": -0.08
+   "variacion": 0.0
   },
   {
    "estacion": "Ituzaingó",
    "rio": "Paraná",
-   "fecha": "2026-12-28",
-   "altura": 4.7,
-   "variacion": -0.13
+   "fecha": "2026-12-29",
+   "altura": 4.5,
+   "variacion": -0.2
   },
   {
    "estacion": "Puerto Pilcomayo",
    "rio": "Paraguay",
-   "fecha": "2026-12-28",
-   "altura": 9.57,
-   "variacion": 0.08
+   "fecha": "2026-12-29",
+   "altura": 9.64,
+   "variacion": 0.07
   },
   {
    "estacion": "Formosa",
    "rio": "Paraguay",
-   "fecha": "2026-12-28",
-   "altura": 10.4,
-   "variacion": 0.12
+   "fecha": "2026-12-29",
+   "altura": 10.55,
+   "variacion": 0.15
   }
  ],
  "ina": {
@@ -125,81 +125,81 @@
    {
     "fecha": "2026-12-30",
     "dias": 1,
-    "m5": 8.04,
-    "m5_min": 7.93,
-    "m5_max": 8.16,
-    "ml": 8.06
+    "m5": 8.05,
+    "m5_min": 7.94,
+    "m5_max": 8.17,
+    "ml": 8.09
    },
    {
     "fecha": "2026-12-31",
     "dias": 2,
-    "m5": 8.0,
-    "m5_min": 7.84,
-    "m5_max": 8.17,
+    "m5": 8.01,
+    "m5_min": 7.85,
+    "m5_max": 8.18,
     "ml": 8.04
    },
    {
     "fecha": "2027-01-01",
     "dias": 3,
-    "m5": 7.96,
-    "m5_min": 7.73,
-    "m5_max": 8.21,
-    "ml": 7.96
+    "m5": 7.97,
+    "m5_min": 7.74,
+    "m5_max": 8.22,
+    "ml": 7.97
    },
    {
     "fecha": "2027-01-02",
     "dias": 4,
-    "m5": 7.92,
-    "m5_min": 7.62,
-    "m5_max": 8.26,
-    "ml": 7.9
+    "m5": 7.93,
+    "m5_min": 7.63,
+    "m5_max": 8.27,
+    "ml": 7.91
    },
    {
     "fecha": "2027-01-03",
     "dias": 5,
-    "m5": 7.89,
-    "m5_min": 7.51,
-    "m5_max": 8.32,
-    "ml": 7.92
+    "m5": 7.9,
+    "m5_min": 7.52,
+    "m5_max": 8.34,
+    "ml": 7.91
    },
    {
     "fecha": "2027-01-04",
     "dias": 6,
-    "m5": 7.86,
-    "m5_min": 7.4,
-    "m5_max": 8.39,
-    "ml": 7.88
+    "m5": 7.88,
+    "m5_min": 7.42,
+    "m5_max": 8.41,
+    "ml": 7.91
    },
    {
     "fecha": "2027-01-05",
     "dias": 7,
-    "m5": 7.84,
-    "m5_min": 7.29,
-    "m5_max": 8.47,
-    "ml": 7.94
+    "m5": 7.86,
+    "m5_min": 7.32,
+    "m5_max": 8.49,
+    "ml": 7.99
    },
    {
     "fecha": "2027-01-06",
     "dias": 8,
-    "m5": 7.82,
-    "m5_min": 7.2,
-    "m5_max": 8.55,
+    "m5": 7.85,
+    "m5_min": 7.23,
+    "m5_max": 8.58,
     "ml": null
    },
    {
     "fecha": "2027-01-07",
     "dias": 9,
-    "m5": 7.8,
-    "m5_min": 7.1,
-    "m5_max": 8.62,
+    "m5": 7.84,
+    "m5_min": 7.14,
+    "m5_max": 8.66,
     "ml": null
    },
    {
     "fecha": "2027-01-08",
     "dias": 10,
-    "m5": 7.79,
-    "m5_min": 7.02,
-    "m5_max": 8.7,
+    "m5": 7.83,
+    "m5_min": 7.06,
+    "m5_max": 8.75,
     "ml": null
    }
   ]
@@ -207,10 +207,10 @@
  "pico_modelo": {
   "fecha": "2026-12-30",
   "dias": 1,
-  "m5": 8.04,
-  "m5_min": 7.93,
-  "m5_max": 8.16,
-  "ml": 8.06
+  "m5": 8.05,
+  "m5_min": 7.94,
+  "m5_max": 8.17,
+  "ml": 8.09
  },
  "recomendaciones": [
   [
