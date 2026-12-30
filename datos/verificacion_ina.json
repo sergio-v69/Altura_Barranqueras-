@@ -1,28 +1,28 @@
 {
- "revisado": "2026-12-30T06:13:09",
- "informe_fecha": "2026-12-28",
+ "revisado": "2026-12-30T14:15:18",
+ "informe_fecha": "2026-12-30",
  "informe_nota": "tabla leída con Tesseract",
  "reporte_ok": true,
- "informe_valores": 8,
- "agregados": 0,
+ "informe_valores": 9,
+ "agregados": 2,
  "filas": [
   {
    "var": "H_Barranqueras",
    "tipo": "h",
    "usa": true,
    "base": [
-    "2026-12-29",
-    8.06
+    "2026-12-30",
+    8.1
    ],
    "reporte": [
     "2026-12-29",
     8.06
    ],
    "informe": [
-    "2026-12-28",
-    0.03
+    "2026-12-30",
+    0.04
    ],
-   "accion": "al día, coincide"
+   "accion": "al día, difiere 8.06 m"
   },
   {
    "var": "H_Corrientes",
@@ -37,8 +37,9 @@
     8.31
    ],
    "informe": [
-    "2026-12-28",
-    0.04
+    "2026-12-30",
+    0.05,
+    "dudoso"
    ],
    "accion": "al día, coincide"
   },
@@ -55,8 +56,9 @@
     9.64
    ],
    "informe": [
-    "2026-12-28",
-    0.08
+    "2026-12-30",
+    0.04,
+    "dudoso"
    ],
    "accion": "al día, coincide"
   },
@@ -88,8 +90,9 @@
     2874.0
    ],
    "informe": [
-    "2026-12-28",
-    1371.0
+    "2026-12-30",
+    1041.0,
+    "dudoso"
    ],
    "accion": "al día, coincide"
   },
@@ -106,10 +109,10 @@
     33400.0
    ],
    "informe": [
-    "2026-12-28",
-    34200.0
+    "2026-12-30",
+    32800.0
    ],
-   "accion": "al día, coincide"
+   "accion": "agregado 2026-12-30 desde Informe hidrométrico"
   },
   {
    "var": "Q_Yacyreta_ef",
@@ -123,8 +126,11 @@
     "2026-12-29",
     33400.0
    ],
-   "informe": null,
-   "accion": "al día, coincide"
+   "informe": [
+    "2026-12-30",
+    32800.0
+   ],
+   "accion": "agregado 2026-12-30 desde Informe hidrométrico"
   },
   {
    "var": "Q_Itaipu_INA",
@@ -139,10 +145,10 @@
     24500.0
    ],
    "informe": [
-    "2026-12-28",
-    28700.0
+    "2026-12-30",
+    22600.0
    ],
-   "accion": "al día, coincide",
+   "accion": "guardado 2026-12-30 (solo comparación)",
    "ons": [
     "2026-12-28",
     26435.0
@@ -161,10 +167,10 @@
     21300.0
    ],
    "informe": [
-    "2026-12-28",
-    27100.0
+    "2026-12-30",
+    19800.0
    ],
-   "accion": "al día, coincide"
+   "accion": "guardado 2026-12-30 (solo comparación)"
   },
   {
    "var": "Q_Confluencia",
@@ -179,10 +185,10 @@
     27374.0
    ],
    "informe": [
-    "2026-12-28",
-    30074.0
+    "2026-12-30",
+    23641.0
    ],
-   "accion": "al día, coincide"
+   "accion": "guardado 2026-12-30 (solo comparación)"
   }
  ]
 }
