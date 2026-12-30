@@ -1,10 +1,10 @@
 {
- "revisado": "2026-12-30T14:15:18",
+ "revisado": "2026-12-30T17:51:15",
  "informe_fecha": "2026-12-30",
  "informe_nota": "tabla leída con Tesseract",
  "reporte_ok": true,
  "informe_valores": 9,
- "agregados": 2,
+ "agregados": 0,
  "filas": [
   {
    "var": "H_Barranqueras",
@@ -29,8 +29,8 @@
    "tipo": "h",
    "usa": true,
    "base": [
-    "2026-12-29",
-    8.31
+    "2026-12-30",
+    8.36
    ],
    "reporte": [
     "2026-12-29",
@@ -38,18 +38,17 @@
    ],
    "informe": [
     "2026-12-30",
-    0.05,
-    "dudoso"
+    0.05
    ],
-   "accion": "al día, coincide"
+   "accion": "al día, difiere 8.31 m"
   },
   {
    "var": "H_Pilcomayo",
    "tipo": "h",
    "usa": true,
    "base": [
-    "2026-12-29",
-    9.64
+    "2026-12-30",
+    9.68
    ],
    "reporte": [
     "2026-12-29",
@@ -57,33 +56,32 @@
    ],
    "informe": [
     "2026-12-30",
-    0.04,
-    "dudoso"
+    0.04
    ],
-   "accion": "al día, coincide"
+   "accion": "al día, difiere 9.64 m"
   },
   {
    "var": "H_Formosa",
    "tipo": "h",
    "usa": true,
    "base": [
-    "2026-12-29",
-    10.55
+    "2026-12-30",
+    10.68
    ],
    "reporte": [
     "2026-12-29",
     10.55
    ],
    "informe": null,
-   "accion": "al día, coincide"
+   "accion": "la base tiene un dato más nuevo"
   },
   {
    "var": "Q_Andresito",
    "tipo": "q",
    "usa": true,
    "base": [
-    "2026-12-29",
-    2874.33
+    "2026-12-30",
+    1040.87
    ],
    "reporte": [
     "2026-12-29",
@@ -91,8 +89,7 @@
    ],
    "informe": [
     "2026-12-30",
-    1041.0,
-    "dudoso"
+    1041.0
    ],
    "accion": "al día, coincide"
   },
@@ -101,8 +98,8 @@
    "tipo": "q",
    "usa": true,
    "base": [
-    "2026-12-29",
-    33400.0
+    "2026-12-30",
+    32800.0
    ],
    "reporte": [
     "2026-12-29",
@@ -112,15 +109,15 @@
     "2026-12-30",
     32800.0
    ],
-   "accion": "agregado 2026-12-30 desde Informe hidrométrico"
+   "accion": "al día, coincide"
   },
   {
    "var": "Q_Yacyreta_ef",
    "tipo": "q",
    "usa": true,
    "base": [
-    "2026-12-29",
-    33400.0
+    "2026-12-30",
+    32800.0
    ],
    "reporte": [
     "2026-12-29",
@@ -130,15 +127,15 @@
     "2026-12-30",
     32800.0
    ],
-   "accion": "agregado 2026-12-30 desde Informe hidrométrico"
+   "accion": "al día, coincide"
   },
   {
    "var": "Q_Itaipu_INA",
    "tipo": "q",
    "usa": false,
    "base": [
-    "2026-12-29",
-    24500.0
+    "2026-12-30",
+    22600.0
    ],
    "reporte": [
     "2026-12-29",
@@ -148,10 +145,10 @@
     "2026-12-30",
     22600.0
    ],
-   "accion": "guardado 2026-12-30 (solo comparación)",
+   "accion": "al día, coincide",
    "ons": [
-    "2026-12-28",
-    26435.0
+    "2026-12-29",
+    24901.0
    ]
   },
   {
@@ -159,8 +156,8 @@
    "tipo": "q",
    "usa": false,
    "base": [
-    "2026-12-29",
-    21300.0
+    "2026-12-30",
+    19800.0
    ],
    "reporte": [
     "2026-12-29",
@@ -170,15 +167,15 @@
     "2026-12-30",
     19800.0
    ],
-   "accion": "guardado 2026-12-30 (solo comparación)"
+   "accion": "al día, coincide"
   },
   {
    "var": "Q_Confluencia",
    "tipo": "q",
    "usa": false,
    "base": [
-    "2026-12-29",
-    27374.0
+    "2026-12-30",
+    23641.0
    ],
    "reporte": [
     "2026-12-29",
@@ -188,7 +185,7 @@
     "2026-12-30",
     23641.0
    ],
-   "accion": "guardado 2026-12-30 (solo comparación)"
+   "accion": "al día, coincide"
   }
  ]
 }
