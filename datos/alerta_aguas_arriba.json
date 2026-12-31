@@ -9,9 +9,9 @@
  },
  "peor": {
   "calibracion": "El Niño",
-  "H_equilibrio": 7.36,
-  "Qt_equilibrio": 42106,
-  "itaipu_mas_iguazu": 28293,
+  "H_equilibrio": 7.32,
+  "Qt_equilibrio": 41787,
+  "itaipu_mas_iguazu": 27974,
   "umbral_alerta": 17527,
   "umbral_evacuacion": 21130,
   "dias_alerta": 1,
@@ -39,9 +39,9 @@
  "calibraciones": [
   {
    "calibracion": "El Niño",
-   "H_equilibrio": 7.36,
-   "Qt_equilibrio": 42106,
-   "itaipu_mas_iguazu": 28293,
+   "H_equilibrio": 7.32,
+   "Qt_equilibrio": 41787,
+   "itaipu_mas_iguazu": 27974,
    "umbral_alerta": 17527,
    "umbral_evacuacion": 21130,
    "dias_alerta": 1,
@@ -68,9 +68,9 @@
   },
   {
    "calibracion": "general",
-   "H_equilibrio": 7.36,
-   "Qt_equilibrio": 42028,
-   "itaipu_mas_iguazu": 28215,
+   "H_equilibrio": 7.31,
+   "Qt_equilibrio": 41611,
+   "itaipu_mas_iguazu": 27798,
    "umbral_alerta": 17302,
    "umbral_evacuacion": 20945,
    "dias_alerta": 1,
