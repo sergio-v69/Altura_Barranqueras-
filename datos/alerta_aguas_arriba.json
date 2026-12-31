@@ -9,11 +9,11 @@
  },
  "peor": {
   "calibracion": "El Niño",
-  "H_equilibrio": 7.54,
+  "H_equilibrio": 7.56,
   "Qt_equilibrio": 44393,
   "itaipu_mas_iguazu": 30648,
-  "umbral_alerta": 18004,
-  "umbral_evacuacion": 21654,
+  "umbral_alerta": 17866,
+  "umbral_evacuacion": 21500,
   "dias_alerta": 1,
   "dias_alerta_banda": [
    1,
@@ -24,7 +24,7 @@
    1,
    1
   ],
-  "pico": 8.03,
+  "pico": 8.05,
   "dias_pico": 1,
   "dias_estabiliza": 1,
   "itaipu_mas_iguazu_sin_ajuste": 27201,
@@ -39,11 +39,11 @@
  "calibraciones": [
   {
    "calibracion": "El Niño",
-   "H_equilibrio": 7.54,
+   "H_equilibrio": 7.56,
    "Qt_equilibrio": 44393,
    "itaipu_mas_iguazu": 30648,
-   "umbral_alerta": 18004,
-   "umbral_evacuacion": 21654,
+   "umbral_alerta": 17866,
+   "umbral_evacuacion": 21500,
    "dias_alerta": 1,
    "dias_alerta_banda": [
     1,
@@ -54,7 +54,7 @@
     1,
     1
    ],
-   "pico": 8.03,
+   "pico": 8.05,
    "dias_pico": 1,
    "dias_estabiliza": 1,
    "itaipu_mas_iguazu_sin_ajuste": 27201,
@@ -68,11 +68,11 @@
   },
   {
    "calibracion": "general",
-   "H_equilibrio": 7.5,
+   "H_equilibrio": 7.52,
    "Qt_equilibrio": 44201,
    "itaipu_mas_iguazu": 30456,
-   "umbral_alerta": 17948,
-   "umbral_evacuacion": 21659,
+   "umbral_alerta": 17808,
+   "umbral_evacuacion": 21502,
    "dias_alerta": 1,
    "dias_alerta_banda": [
     1,
@@ -83,7 +83,7 @@
     1,
     1
    ],
-   "pico": 8.01,
+   "pico": 8.03,
    "dias_pico": 1,
    "dias_estabiliza": 1,
    "itaipu_mas_iguazu_sin_ajuste": 26944,
