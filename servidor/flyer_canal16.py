@@ -98,7 +98,7 @@ def flyer(D, destino):
     rio, dfd, pto = D["rio"], D["def"], D["puerto"]
     ur, ud = rio[-1], dfd[-1] if dfd else None
     # ---------- encabezado ----------
-    HH = 590; R = 150
+    HH = 364; R = 150
     d.rectangle((0, 0, W, HH * s), fill=GREEN)
     d.rectangle((0, (HH - R) * s, R * s, HH * s), fill=WHITE); d.pieslice((0, (HH - 2 * R) * s, 2 * R * s, HH * s), 90, 180, fill=GREEN)
     lgp = A("logo_estacion_bombeo.png")                                          # logo de la estación de bombeo, grande
@@ -108,38 +108,40 @@ def flyer(D, destino):
         eb = eb.resize((int(lw_ * s), int(lh_ * s)), Image.LANCZOS); img.paste(eb, (int(lx * s), int(ly * s)), eb)
     T(1080 - P, 112, "ESTADO", F(900, 30), WHITE, "rm"); T(1080 - P, 148, "DEL CIERRE", F(900, 30), WHITE, "rm")
     up = D["puerto"][-1] if D["puerto"] else None
-    # tres indicadores
-    cajas = [("Lado río Paraná", ur[1], ur[0], C_RIO), ("Lado defendido", ud[1] if ud else None, ud[0] if ud else None, C_DEF)]
-    bx, bw, by, bh = P, 300, 354, 200
-    for k, (tit, v, t, col) in enumerate(cajas):
-        x0 = bx + k * (bw + 18)
-        RR((x0, by, x0 + bw, by + bh), 22, fill=WHITE)
-        d.rectangle(((x0) * s, (by + 22) * s, (x0 + 10) * s, (by + bh - 22) * s), fill=col)
-        T(x0 + 26, by + 22, tit, F(800, 24), MUT)
-        T(x0 + 26, by + 54, fmt(v) + " m", F(900, 58), INK)
-        T(x0 + 26, by + 124, "" if v is None else f"{fmt(v + CERO_MOP)} MOP · {fmt(v + CERO_IGN)} IGN", F(800, 21), col)
-        T(x0 + 26, by + 160, "" if t is None else hl(t), F(700, 19), MUT)
-    # desnivel (río − defendido a la hora de la última lectura del lado defendido)
-    x0 = bx + 2 * (bw + 18); w3 = 1080 - P - x0
-    rv = interp(rio, ud[0]) if ud else None; des = None if rv is None else rv - ud[1]
-    RR((x0, by, x0 + w3, by + bh), 22, fill=(0, 95, 40))
-    T(x0 + 24, by + 22, "Desnivel sobre", F(800, 24), WHITE); T(x0 + 24, by + 48, "la defensa", F(800, 24), WHITE)
-    T(x0 + 24, by + 80, fmt(des) + " m", F(900, 58), WHITE)
-    # variación del desnivel en 24 h
-    d24 = None
-    if ud and len(dfd) > 1:
-        prev = min(dfd, key=lambda x: abs((x[0] - (ud[0] - timedelta(hours=24))).total_seconds()))
-        rp = interp(rio, prev[0])
-        if rp is not None and prev[0] < ud[0] and abs((prev[0] - ud[0]).total_seconds()) >= 12 * 3600:
-            d24 = des - (rp - prev[1]); hrs = (ud[0] - prev[0]).total_seconds() / 3600
-    T(x0 + 24, by + 160, "" if d24 is None else f"{'+' if d24 > 0 else '−' if d24 < 0 else '±'}{fmt(abs(d24))} m respecto de hace {hrs:.0f} h", F(800, 18), WHITE)
+    def valores(by, oscuro):
+        # tres indicadores
+        cajas = [("Lado río Paraná", ur[1], ur[0], C_RIO), ("Lado defendido", ud[1] if ud else None, ud[0] if ud else None, C_DEF)]
+        bx, bw, bh = P, 300, 200
+        for k, (tit, v, t, col) in enumerate(cajas):
+            x0 = bx + k * (bw + 18)
+            RR((x0, by, x0 + bw, by + bh), 22, fill=WHITE)
+            d.rectangle(((x0) * s, (by + 22) * s, (x0 + 10) * s, (by + bh - 22) * s), fill=col)
+            T(x0 + 26, by + 22, tit, F(800, 24), MUT)
+            T(x0 + 26, by + 54, fmt(v) + " m", F(900, 58), INK)
+            T(x0 + 26, by + 124, "" if v is None else f"{fmt(v + CERO_MOP)} MOP · {fmt(v + CERO_IGN)} IGN", F(800, 21), col)
+            T(x0 + 26, by + 160, "" if t is None else hl(t), F(700, 19), MUT)
+        # desnivel (río − defendido a la hora de la última lectura del lado defendido)
+        x0 = bx + 2 * (bw + 18); w3 = 1080 - P - x0
+        rv = interp(rio, ud[0]) if ud else None; des = None if rv is None else rv - ud[1]
+        RR((x0, by, x0 + w3, by + bh), 22, fill=oscuro)
+        T(x0 + 24, by + 22, "Desnivel sobre", F(800, 24), WHITE); T(x0 + 24, by + 48, "la defensa", F(800, 24), WHITE)
+        T(x0 + 24, by + 80, fmt(des) + " m", F(900, 58), WHITE)
+        # variación del desnivel en 24 h
+        d24 = None
+        if ud and len(dfd) > 1:
+            prev = min(dfd, key=lambda x: abs((x[0] - (ud[0] - timedelta(hours=24))).total_seconds()))
+            rp = interp(rio, prev[0])
+            if rp is not None and prev[0] < ud[0] and abs((prev[0] - ud[0]).total_seconds()) >= 12 * 3600:
+                d24 = des - (rp - prev[1]); hrs = (ud[0] - prev[0]).total_seconds() / 3600
+        T(x0 + 24, by + 160, "" if d24 is None else f"{'+' if d24 > 0 else '−' if d24 < 0 else '±'}{fmt(abs(d24))} m respecto de hace {hrs:.0f} h", F(800, 18), WHITE)
+        return des
     # puerto
     T(P, 284, ("Puerto Barranqueras: " + fmt(up[1]) + f" m ({fmt(up[1] + CERO_MOP)} MOP · {fmt(up[1] + CERO_IGN)} IGN) · {hl(up[0])}") if up else "", F(800, 22), WHITE)
     T(P, 312, "Alturas en m referidas a la escala del puerto Barranqueras (cero = 41,80 MOP = 41,43 IGN)", F(700, 19), (220, 240, 228))
     # ---------- gráfico ----------
     y = HH + 26
     T(P, y, f"Últimos {DIAS} días", F(900, 34)); T(1080 - P, y + 8, "izq.: escala del puerto Barranqueras (m) · der.: cotas", F(700, 20), MUT, "ra"); y += 60
-    gx0, gx1, gy0, gy1 = P + 50, 1080 - P - 128, y + 10, y + 636
+    gx0, gx1, gy0, gy1 = P + 50, 1080 - P - 128, y + 10, y + 520
     t0, t1 = D["ini"], D["fin"] + timedelta(hours=6)
     vis = lambda ser: [p for p in ser if t0 - timedelta(hours=12) <= p[0] <= t1]
     vals = [v for _, v in vis(rio) + vis(dfd) + vis(pto)]
@@ -213,6 +215,20 @@ def flyer(D, destino):
     ov = Image.new("RGBA", (40 * s, 20 * s), (41, 128, 205, 60)); img.paste(ov, (P * s, (y + 3) * s), ov)
     T(P + 50, y + 12, "Franja celeste: desnivel entre el lado del Paraná y el lado defendido", F(700, 19), INK, "lm"); y += 40
     y += 6
+    # ---------- valores medidos, en un recuadro del color del nivel del Paraná en Barranqueras ----------
+    NA_, RO_, AM_ = (255, 161, 48), (230, 60, 45), (255, 208, 52)
+    hp = up[1] if up else None
+    nv = 0 if hp is None else 3 if hp >= S.LV_EVAC else 2 if hp >= S.LV_ALERTA else 1 if hp >= S.LV_ALERTA - 0.5 else 0
+    colp = {0: GREEN, 1: AM_, 2: NA_, 3: RO_}[nv]; tinta = INK if nv == 1 else WHITE
+    nomn = {0: "NORMAL", 1: "VIGILANCIA", 2: "ALERTA", 3: "EVACUACIÓN"}[nv]
+    rng = {0: f"por debajo de {fmt(S.LV_ALERTA - 0.5)} m", 1: f"{fmt(S.LV_ALERTA - 0.5)}–{fmt(S.LV_ALERTA)} m",
+           2: f"{fmt(S.LV_ALERTA)}–{fmt(S.LV_EVAC)} m", 3: f"supera {fmt(S.LV_EVAC)} m"}[nv]
+    y += 8
+    RR((P - 24, y, 1080 - P + 24, y + 300), 30, fill=colp)
+    T(P, y + 36, f"Río Paraná en Barranqueras: {nomn}", F(900, 28), tinta, "lm")
+    T(1080 - P, y + 36, f"nivel {rng}", F(800, 22), tinta, "rm")
+    des = valores(y + 74, tuple(int(c * .62) for c in colp))
+    y += 326
     T(P, y, "Alturas en m en la escala del puerto Barranqueras (cero 41,80 MOP = 41,43 IGN). Lecturas de escala: Subsecretaría de", F(600, 17), MUT); y += 22
     T(P, y, "Asuntos Hídricos. Puerto: Prefectura Naval / INA. El lado Paraná se interpola a la hora de cada lectura.", F(600, 17), MUT); y += 30
 
