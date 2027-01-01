@@ -139,7 +139,7 @@ def flyer(D, destino):
     # ---------- gráfico ----------
     y = HH + 26
     T(P, y, f"Últimos {DIAS} días", F(900, 34)); T(1080 - P, y + 8, "izq.: escala del puerto Barranqueras (m) · der.: cotas", F(700, 20), MUT, "ra"); y += 60
-    gx0, gx1, gy0, gy1 = P + 50, 1080 - P - 128, y + 10, y + 392
+    gx0, gx1, gy0, gy1 = P + 50, 1080 - P - 128, y + 10, y + 636
     t0, t1 = D["ini"], D["fin"] + timedelta(hours=6)
     vis = lambda ser: [p for p in ser if t0 - timedelta(hours=12) <= p[0] <= t1]
     vals = [v for _, v in vis(rio) + vis(dfd) + vis(pto)]
@@ -161,7 +161,7 @@ def flyer(D, destino):
     # lluvia diaria: barras celestes desde el pie del gráfico, con escala propia (no es altura)
     LLv = [(t, mm) for t, mm in D.get("lluvia", []) if t0 <= t <= t1]
     if LLv:
-        mx = max(30, max(mm for _, mm in LLv)); hb = 120; dpx = (gx1 - gx0) * 86400 / (t1 - t0).total_seconds()
+        mx = max(30, max(mm for _, mm in LLv)); hb = 170; dpx = (gx1 - gx0) * 86400 / (t1 - t0).total_seconds()
         ov = Image.new("RGBA", (W, H), (0, 0, 0, 0)); od = ImageDraw.Draw(ov)
         for t, mm in LLv:
             h = mm / mx * hb; bw2 = max(14, dpx * .5) / 2; x = X(t)
@@ -212,18 +212,6 @@ def flyer(D, destino):
     y += 34
     ov = Image.new("RGBA", (40 * s, 20 * s), (41, 128, 205, 60)); img.paste(ov, (P * s, (y + 3) * s), ov)
     T(P + 50, y + 12, "Franja celeste: desnivel entre el lado del Paraná y el lado defendido", F(700, 19), INK, "lm"); y += 40
-    # ---------- tabla de lecturas ----------
-    T(P, y, "Últimas lecturas del lado defendido", F(900, 28)); y += 44
-    cols = [(P, "Lectura", "la"), (P + 330, "Defendido", "ra"), (P + 530, "Lado Paraná", "ra"), (P + 740, "Puerto", "ra"), (1080 - P, "Desnivel", "ra")]
-    for x, tt, a in cols: T(x, y, tt, F(800, 20), MUT, a)
-    y += 30; d.line((P * s, y * s, (1080 - P) * s, y * s), fill=GRID, width=2 * s); y += 10
-    filas = [p for p in dfd if p[0] >= t0][-4:]
-    for t, v in reversed(filas):
-        r = interp(rio, t); pp_ = interp(pto, t, 8)
-        vals_ = [hl(t), fmt(v), fmt(r), fmt(pp_), fmt(None if r is None else r - v)]
-        for (x, _, a), tt in zip(cols, vals_):
-            T(x, y + 16, tt, F(900 if tt == vals_[-1] else 700, 23), GREEN if tt == vals_[-1] else INK, a.replace("a", "m"))
-        y += 40
     y += 6
     T(P, y, "Alturas en m en la escala del puerto Barranqueras (cero 41,80 MOP = 41,43 IGN). Lecturas de escala: Subsecretaría de", F(600, 17), MUT); y += 22
     T(P, y, "Asuntos Hídricos. Puerto: Prefectura Naval / INA. El lado Paraná se interpola a la hora de cada lectura.", F(600, 17), MUT); y += 30
