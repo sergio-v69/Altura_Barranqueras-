@@ -576,3 +576,7 @@ Horarios: además de las corridas completas de las 11:37 y 18:07 y la revisión 
 - Los tres flyers (parte técnico, simplificado y cierre del Canal 16) llevan en el pie el logo de la Municipalidad y, a su derecha, el de la Subsecretaría de Asuntos Hídricos (`servidor/assets_muni/logo_subsecretaria.png`, función `logos()` de `parte_hidrometrico.py`; sobre fondo verde lleva borde blanco).
 - Cotas en los flyers: todas las alturas son de la escala del puerto Barranqueras (cero 41,80 MOP = 41,43 IGN). El parte técnico y el simplificado muestran la cota MOP e IGN de la altura del día; el del Canal 16 muestra MOP e IGN de cada lado y del puerto, y el gráfico tiene dos columnas de cotas (MOP e IGN) a la derecha.
 - Visor de flyers a pantalla completa: zoom con pellizco (dos dedos), doble toque (2,5×), rueda del mouse o botones − / + / ajustar (también teclas + − 0); con zoom se arrastra para moverse. Máximo 6×.
+
+### 45. Lluvia en el gráfico del Canal 16
+- `datos/lluvia_canal16.csv` (fecha, mm, fuente, nota): lluvia diaria. Carga inicial: 29/12 = 20 mm (promedio en la cuenca, dato de Sergio) y 30/12 = 28,0 mm (planilla horaria de Resistencia Aero, 11 a 16 h).
+- Se dibuja en barras celestes con escala propia (mm, no es altura) en el gráfico del Canal 16 de la app (`META.lluvia_canal16`) y en el flyer del cierre. Subir el CSV dispara el workflow.

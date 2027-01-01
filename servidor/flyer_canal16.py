@@ -52,7 +52,13 @@ def datos(ahora=None):
                                    ((ini - timedelta(days=1)).date().isoformat(),)):
                 puerto.append((_t(fe, "12:00"), v))
     puerto = sorted(dict(puerto).items())
-    return {"ini": ini, "fin": fin, "rio": rio, "def": dfd, "puerto": puerto}
+    lluvia = []
+    fl = BASE / "datos" / "lluvia_canal16.csv"
+    if fl.exists():
+        for r in csv.DictReader(fl.open(encoding="utf-8")):
+            if (r.get("mm") or "").strip():
+                lluvia.append((_t(r["fecha"], "12:00"), float(r["mm"])))
+    return {"ini": ini, "fin": fin, "rio": rio, "def": dfd, "puerto": puerto, "lluvia": lluvia}
 
 
 def interp(serie, t, tol=36):
@@ -148,6 +154,18 @@ def flyer(D, destino):
         d.line((X(dd) * s, gy0 * s, X(dd) * s, gy1 * s), fill=GRID, width=2 * s)
         T(X(dd + timedelta(hours=12)) if dd + timedelta(hours=12) < t1 else X(dd) + 30, gy1 + 28, f"{DIAC[dd.weekday()]} {dd.day}", F(800, 21), MUT, "ms")
         dd += timedelta(days=1)
+    # lluvia diaria: barras celestes desde el pie del gráfico, con escala propia (no es altura)
+    LLv = [(t, mm) for t, mm in D.get("lluvia", []) if t0 <= t <= t1]
+    if LLv:
+        mx = max(30, max(mm for _, mm in LLv)); hb = 150; dpx = (gx1 - gx0) * 86400 / (t1 - t0).total_seconds()
+        ov = Image.new("RGBA", (W, H), (0, 0, 0, 0)); od = ImageDraw.Draw(ov)
+        for t, mm in LLv:
+            h = mm / mx * hb; bw2 = max(14, dpx * .5) / 2; x = X(t)
+            od.rounded_rectangle(((x - bw2) * s, (gy1 - h) * s, (x + bw2) * s, gy1 * s), radius=6 * s, fill=(93, 173, 226, 150))
+        img.paste(ov, (0, 0), ov); d = ImageDraw.Draw(img)
+        L = lambda pts, c, w: d.line([(x * s, y * s) for x, y in pts], fill=c, width=int(w * s), joint="curve")
+        for t, mm in LLv:
+            h = mm / mx * hb; T(X(t), gy1 - h - 8, fmt(mm, 1).replace(",0", "") + " mm", F(900, 20), (31, 97, 141), "ms")
     clip = lambda ser: [(X(max(min(t, t1), t0)), Y(v)) for t, v in ser if t0 - timedelta(hours=12) <= t <= t1]
     # franja del desnivel entre los dos lados
     if len(vis(dfd)) > 1:
@@ -179,12 +197,14 @@ def flyer(D, destino):
     y = gy1 + 52
     # leyenda
     x = P
-    for col, nom, dash in ((C_PTO, "Puerto Barranqueras", True), (C_RIO, "Canal 16, lado río Paraná", False), (C_DEF, "Lado defendido (Urquiza)", False)):
-        if dash:
+    for col, nom, dash in ((C_PTO, "Puerto", True), (C_RIO, "Lado río Paraná", False), (C_DEF, "Lado defendido (Urquiza)", False), ((93, 173, 226), "Lluvia diaria (mm)", None)):
+        if dash is None:
+            RR((x + 8, y + 2, x + 28, y + 22), 4, fill=(93, 173, 226))
+        elif dash:
             for k in range(3): d.line(((x + k * 14) * s, (y + 12) * s, (x + k * 14 + 8) * s, (y + 12) * s), fill=col, width=4 * s)
         else:
             d.line((x * s, (y + 12) * s, (x + 36) * s, (y + 12) * s), fill=col, width=6 * s); d.ellipse(((x + 11) * s, (y + 5) * s, (x + 25) * s, (y + 19) * s), fill=col)
-        T(x + 46, y + 12, nom, F(800, 20), INK, "lm"); x += 46 + tw(nom, F(800, 20)) + 26
+        T(x + 40, y + 12, nom, F(800, 18), INK, "lm"); x += 40 + tw(nom, F(800, 18)) + 18
     y += 34
     ov = Image.new("RGBA", (40 * s, 20 * s), (41, 128, 205, 60)); img.paste(ov, (P * s, (y + 3) * s), ov)
     T(P + 50, y + 12, "Franja celeste: desnivel entre el lado del Paraná y el lado defendido", F(700, 19), INK, "lm"); y += 40

@@ -10,7 +10,7 @@ on:
   workflow_dispatch: {}
   push:
     branches: [main]
-    paths: ['.github/workflows/actualizar.yml', 'servidor/**', 'app_movil/fuente/**', 'datos/canal16_escala.csv', 'datos/canal16_defendido.csv']   # cada lectura de escala regenera datos y flyers
+    paths: ['.github/workflows/actualizar.yml', 'servidor/**', 'app_movil/fuente/**', 'datos/canal16_escala.csv', 'datos/canal16_defendido.csv', 'datos/lluvia_canal16.csv']   # cada lectura de escala regenera datos y flyers
 
 permissions:
   contents: write

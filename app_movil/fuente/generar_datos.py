@@ -44,6 +44,16 @@ def canal16(d):
     return out
 
 
+def lluvia_canal16():
+    """Lluvia diaria para el gráfico del Canal 16 (datos/lluvia_canal16.csv: fecha, mm, fuente, nota)."""
+    import csv
+    f = RAIZ / "datos" / "lluvia_canal16.csv"
+    if not f.exists():
+        return []
+    return [{"f": r["fecha"], "mm": float(r["mm"]), "fuente": r.get("fuente", ""), "nota": r.get("nota", "")}
+            for r in csv.DictReader(f.open(encoding="utf-8")) if (r.get("mm") or "").strip()]
+
+
 def canal16_defendido(d, lado_rio):
     """Escala del lado defendido (Av. Urquiza y Arribalzaga; datos/canal16_defendido.csv, cotas MOP), pasada a la escala
     de Barranqueras, con el nivel del lado del Paraná a esa hora (interpolado entre lecturas, o la más cercana ±24 h)
@@ -85,6 +95,7 @@ def main(destino=None):
     try:
         d["canal16"] = canal16(d)
         d["canal16_def"] = canal16_defendido(d, d["canal16"])
+        d["lluvia_canal16"] = lluvia_canal16()
     except Exception as e:
         print("canal 16: no se pudieron leer las lecturas", e)
     destino = Path(destino) if destino else RAIZ / "docs" / "data.json"
