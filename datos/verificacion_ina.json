@@ -1,5 +1,5 @@
 {
- "revisado": "2027-01-01T09:44:08",
+ "revisado": "2027-01-01T18:11:45",
  "informe_fecha": "2026-12-31",
  "informe_nota": "tabla leída con Tesseract",
  "reporte_ok": true,
@@ -11,8 +11,8 @@
    "tipo": "h",
    "usa": true,
    "base": [
-    "2026-12-31",
-    8.1
+    "2027-01-01",
+    8.06
    ],
    "reporte": [
     "2026-12-30",
@@ -22,7 +22,7 @@
     "2026-12-31",
     -0.04
    ],
-   "accion": "al día, difiere 8.14 m"
+   "accion": "la base tiene un dato más nuevo"
   },
   {
    "var": "H_Corrientes",
