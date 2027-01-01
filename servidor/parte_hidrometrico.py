@@ -13,6 +13,11 @@ sys.path.insert(0, str(AQUI))
 import servidor_barranqueras as S  # noqa: E402
 
 ALERTA, EVAC = S.LV_ALERTA, S.LV_EVAC
+ZMOP, ZIGN = 41.80, 41.43          # cero de la escala del puerto Barranqueras (tabla del hidrómetro)
+
+
+def cotas(h):
+    return f"{fmt(h + ZMOP)} MOP · {fmt(h + ZIGN)} IGN"
 DIAS = ["lunes", "martes", "miércoles", "jueves", "viernes", "sábado", "domingo"]
 DIAC = ["lun", "mar", "mié", "jue", "vie", "sáb", "dom"]
 AGUAS_ARRIBA = [("H_Corrientes", "Corrientes", "Paraná"), ("H_ItaIbate", "Itá Ibaté", "Paraná"),
@@ -171,6 +176,9 @@ def flyer(p, destino):
     d0 = date.fromisoformat(p["fecha"])
     T(P, 140, f"Puerto Barranqueras · río Paraná", F(700, 36), HINK)
     T(P, 180, fmt(p["altura"]) + " m", F(900, 108), HINK); T(P + tw(fmt(p["altura"]) + " m", F(900, 108)) + 4, 196, "*", F(900, 56), HINK)
+    xa = P + tw(fmt(p["altura"]) + " m", F(900, 108)) + 52                     # cotas equivalentes
+    T(xa, 212, "escala del puerto", F(800, 22), HINK); T(xa, 242, f"= {fmt(p['altura'] + ZMOP)} MOP", F(900, 26), HINK)
+    T(xa, 274, f"= {fmt(p['altura'] + ZIGN)} IGN", F(900, 26), HINK)
     l1, l2 = texto_medicion(p); T(P, 330, "* " + l1, F(800, 25), HINK, "ls"); T(P + 22, 360, l2, F(700, 21), HINK, "ls")
     # escala hidrométrica en el encabezado (derecha)
     gx, gy0, gy1 = 900, 44, 360; vmin, vmax = 4.0, max(9.0, p["altura"] + 0.8)
@@ -364,7 +372,8 @@ def flyer_simple(p, destino):
         dn = -1 if v > 0 else 1; tip = ay + dn * 28; bs = tip - dn * 25
         d.polygon([(ax * s, tip * s), ((ax - 18) * s, bs * s), ((ax + 18) * s, bs * s)], fill=WHITE)
         y1, y2 = sorted((bs, ay - dn * 30)); d.rectangle(((ax - 7) * s, y1 * s, (ax + 7) * s, y2 * s), fill=WHITE)
-    T(ax + 30, y + 44, var, fV, WHITE); T(ax + 30, y + 84, "en 24 h", M(600, 26), WHITE); y += 168
+    T(ax + 30, y + 44, var, fV, WHITE); T(ax + 30, y + 84, "en 24 h", M(600, 26), WHITE)
+    T(540, y + 128, "escala del puerto = " + cotas(p["altura"]), M(700, 22), WHITE, "ma"); y += 168
     l1, l2 = texto_medicion(p)                                        # aclaración del asterisco, dentro del recuadro
     T(540, y - 2, "* " + l1, M(700, 22), WHITE, "ma"); T(540, y + 26, l2, M(500, 18), WHITE, "ma"); y += 68
     # banda de estado

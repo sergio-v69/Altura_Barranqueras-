@@ -15,6 +15,7 @@ sys.path.insert(0, str(AQUI))
 import servidor_barranqueras as S  # noqa: E402
 
 CERO_MOP = 41.80          # cero de la escala de Barranqueras
+CERO_IGN = 41.43
 DIAS = 5                  # días que muestra el gráfico
 DIAC = ["lun", "mar", "mié", "jue", "vie", "sáb", "dom"]
 TZ = timezone(timedelta(hours=-3))
@@ -95,7 +96,7 @@ def flyer(D, destino):
     d.rectangle((0, 0, W, HH * s), fill=GREEN)
     d.rectangle((0, (HH - R) * s, R * s, HH * s), fill=WHITE); d.pieslice((0, (HH - 2 * R) * s, 2 * R * s, HH * s), 90, 180, fill=GREEN)
     f = F(900, 40); t = "Estado del cierre · Canal 16"; RR((P, 44, P + tw(t, f) + 60, 44 + 74), 37, fill=WHITE); T(P + 30, 81, t, f, GREEN, "lm")
-    T(P, 140, "Defensa provisoria de Av. Arribálzaga", F(700, 34), WHITE)
+    T(P, 136, "Defensa provisoria de Av. Arribálzaga", F(700, 32), WHITE)
     up = D["puerto"][-1] if D["puerto"] else None
     # tres indicadores
     cajas = [("Lado río Paraná", ur[1], ur[0], C_RIO), ("Lado defendido", ud[1] if ud else None, ud[0] if ud else None, C_DEF)]
@@ -106,7 +107,7 @@ def flyer(D, destino):
         d.rectangle(((x0) * s, (by + 22) * s, (x0 + 10) * s, (by + bh - 22) * s), fill=col)
         T(x0 + 26, by + 22, tit, F(800, 24), MUT)
         T(x0 + 26, by + 54, fmt(v) + " m", F(900, 58), INK)
-        T(x0 + 26, by + 128, "" if v is None else f"{fmt(v + CERO_MOP)} MOP", F(800, 24), col)
+        T(x0 + 26, by + 124, "" if v is None else f"{fmt(v + CERO_MOP)} MOP · {fmt(v + CERO_IGN)} IGN", F(800, 21), col)
         T(x0 + 26, by + 160, "" if t is None else hl(t), F(700, 19), MUT)
     # desnivel (río − defendido a la hora de la última lectura del lado defendido)
     x0 = bx + 2 * (bw + 18); w3 = 1080 - P - x0
@@ -123,11 +124,12 @@ def flyer(D, destino):
             d24 = des - (rp - prev[1]); hrs = (ud[0] - prev[0]).total_seconds() / 3600
     T(x0 + 24, by + 160, "" if d24 is None else f"{'+' if d24 > 0 else '−' if d24 < 0 else '±'}{fmt(abs(d24))} m respecto de hace {hrs:.0f} h", F(800, 18), WHITE)
     # puerto
-    T(P, 190, ("Puerto Barranqueras: " + fmt(up[1]) + f" m · {hl(up[0])}") if up else "", F(800, 26), WHITE)
+    T(P, 178, ("Puerto Barranqueras: " + fmt(up[1]) + f" m ({fmt(up[1] + CERO_MOP)} MOP · {fmt(up[1] + CERO_IGN)} IGN) · {hl(up[0])}") if up else "", F(800, 22), WHITE)
+    T(P, 208, "Alturas en m referidas a la escala del puerto Barranqueras (cero = 41,80 MOP = 41,43 IGN)", F(700, 19), (220, 240, 228))
     # ---------- gráfico ----------
     y = HH + 26
-    T(P, y, f"Últimos {DIAS} días", F(900, 34)); T(1080 - P, y + 8, "altura en la escala del puerto Barranqueras (m)", F(700, 20), MUT, "ra"); y += 60
-    gx0, gx1, gy0, gy1 = P + 50, 1080 - P - 70, y + 10, y + 496
+    T(P, y, f"Últimos {DIAS} días", F(900, 34)); T(1080 - P, y + 8, "izq.: escala del puerto Barranqueras (m) · der.: cotas", F(700, 20), MUT, "ra"); y += 60
+    gx0, gx1, gy0, gy1 = P + 50, 1080 - P - 128, y + 10, y + 496
     t0, t1 = D["ini"], D["fin"] + timedelta(hours=6)
     vis = lambda ser: [p for p in ser if t0 - timedelta(hours=12) <= p[0] <= t1]
     vals = [v for _, v in vis(rio) + vis(dfd) + vis(pto)]
@@ -138,9 +140,9 @@ def flyer(D, destino):
     v = vmin
     while v <= vmax + 1e-9:
         d.line((gx0 * s, Y(v) * s, gx1 * s, Y(v) * s), fill=GRID, width=2 * s)
-        T(gx0 - 10, Y(v), fmt(v), F(700, 19), MUT, "rm"); T(gx1 + 10, Y(v), fmt(v + CERO_MOP), F(700, 17), MUT, "lm")
+        T(gx0 - 10, Y(v), fmt(v), F(700, 19), MUT, "rm"); T(gx1 + 10, Y(v), fmt(v + CERO_MOP), F(700, 16), MUT, "lm"); T(gx1 + 72, Y(v), fmt(v + CERO_IGN), F(700, 16), MUT, "lm")
         v += paso
-    T(gx1 + 10, gy0 - 26, "MOP", F(800, 17), MUT, "lm")
+    T(gx1 + 10, gy0 - 26, "MOP", F(800, 16), MUT, "lm"); T(gx1 + 72, gy0 - 26, "IGN", F(800, 16), MUT, "lm")
     dd = t0.replace(hour=0, minute=0) + timedelta(days=1)
     while dd < t1:
         d.line((X(dd) * s, gy0 * s, X(dd) * s, gy1 * s), fill=GRID, width=2 * s)
