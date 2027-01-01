@@ -98,15 +98,19 @@ def flyer(D, destino):
     rio, dfd, pto = D["rio"], D["def"], D["puerto"]
     ur, ud = rio[-1], dfd[-1] if dfd else None
     # ---------- encabezado ----------
-    HH = 364; R = 150
+    HH = 360; R = 150
     d.rectangle((0, 0, W, HH * s), fill=GREEN)
     d.rectangle((0, (HH - R) * s, R * s, HH * s), fill=WHITE); d.pieslice((0, (HH - 2 * R) * s, 2 * R * s, HH * s), 90, 180, fill=GREEN)
-    lgp = A("logo_estacion_bombeo.png")                                          # logo de la estación de bombeo, grande
-    if Path(lgp).exists():
-        eb = Image.open(lgp).convert("RGBA"); lw_ = 700; lh_ = lw_ * eb.height / eb.width; lx, ly = P, 40
-        e = 5; d.rounded_rectangle(((lx - e) * s, (ly - e) * s, (lx + lw_ + e) * s, (ly + lh_ + e) * s), radius=(lh_ / 2 + e) * s, fill=WHITE)
-        eb = eb.resize((int(lw_ * s), int(lh_ * s)), Image.LANCZOS); img.paste(eb, (int(lx * s), int(ly * s)), eb)
-    T(1080 - P, 112, "ESTADO", F(900, 30), WHITE, "rm"); T(1080 - P, 148, "DEL CIERRE", F(900, 30), WHITE, "rm")
+    # títulos al estilo de los flyers municipales (Montserrat blanca, línea chica arriba y título grande)
+    def M(w, z):
+        f = ImageFont.truetype(A("fonts", "Montserrat-VF.ttf"), int(z * s)); f.set_variation_by_axes([w]); return f
+    T(P, 70, "ESTADO DEL CIERRE", M(600, 34), WHITE, "ls")
+    T(P, 162, "CANAL 16", M(800, 96), WHITE, "ls")
+    T(P, 232, "AV. ARRIBÁLZAGA", M(800, 60), WHITE, "ls")
+    emb = A("emblema_estacion_bombeo.png")                                       # ilustración: la estación de bombeo
+    if Path(emb).exists():
+        eb = Image.open(emb).convert("RGBA"); lw_ = 250; lx, ly = 1080 - P - lw_ + 10, 20
+        eb = eb.resize((int(lw_ * s), int(lw_ * s)), Image.LANCZOS); img.paste(eb, (int(lx * s), int(ly * s)), eb)
     up = D["puerto"][-1] if D["puerto"] else None
     def valores(by, oscuro):
         # tres indicadores
@@ -136,8 +140,8 @@ def flyer(D, destino):
         T(x0 + 24, by + 160, "" if d24 is None else f"{'+' if d24 > 0 else '−' if d24 < 0 else '±'}{fmt(abs(d24))} m respecto de hace {hrs:.0f} h", F(800, 18), WHITE)
         return des
     # puerto
-    T(P, 284, ("Puerto Barranqueras: " + fmt(up[1]) + f" m ({fmt(up[1] + CERO_MOP)} MOP · {fmt(up[1] + CERO_IGN)} IGN) · {hl(up[0])}") if up else "", F(800, 22), WHITE)
-    T(P, 312, "Alturas en m referidas a la escala del puerto Barranqueras (cero = 41,80 MOP = 41,43 IGN)", F(700, 19), (220, 240, 228))
+    T(P, 290, ("Puerto Barranqueras: " + fmt(up[1]) + f" m ({fmt(up[1] + CERO_MOP)} MOP · {fmt(up[1] + CERO_IGN)} IGN) · {hl(up[0])}") if up else "", F(800, 22), WHITE)
+    T(P, 318, "Alturas en m referidas a la escala del puerto Barranqueras (cero = 41,80 MOP = 41,43 IGN)", F(700, 19), (220, 240, 228))
     # ---------- gráfico ----------
     y = HH + 26
     T(P, y, f"Últimos {DIAS} días", F(900, 34)); T(1080 - P, y + 8, "izq.: escala del puerto Barranqueras (m) · der.: cotas", F(700, 20), MUT, "ra"); y += 60

@@ -18,11 +18,12 @@ W, H = 2640, 880
 CX, CY, RD = 440, 440, 322            # disco blanco del emblema (mismas medidas que el logo de la Subsecretaría)
 
 
-def emblema(ctx):
+def emblema(ctx, pildora=True):
     # píldora
     ctx.set_source_rgb(*VERDE)
-    ctx.new_path(); ctx.arc(H / 2, H / 2, H / 2, math.pi / 2, 3 * math.pi / 2); ctx.arc(W - H / 2, H / 2, H / 2, -math.pi / 2, math.pi / 2)
-    ctx.close_path(); ctx.fill()
+    if pildora:
+        ctx.new_path(); ctx.arc(H / 2, H / 2, H / 2, math.pi / 2, 3 * math.pi / 2); ctx.arc(W - H / 2, H / 2, H / 2, -math.pi / 2, math.pi / 2)
+        ctx.close_path(); ctx.fill()
     # anillo abierto en dos arcos (izquierda y derecha) y disco blanco
     ctx.set_source_rgb(1, 1, 1); ctx.set_line_width(15); ctx.set_line_cap(cairo.LINE_CAP_BUTT)
     g = math.radians(28)
@@ -98,6 +99,12 @@ def logo(destino, lineas=("ESTACIÓN DE BOMBEO", "CANAL 16", "Defensa Av. Arrib�
     img.save(destino)
 
 
+def solo_emblema(destino):
+    """Emblema solo (anillo blanco y disco con el dibujo), fondo transparente, 880×880: para encabezados verdes."""
+    sup = cairo.ImageSurface(cairo.FORMAT_ARGB32, H, H); ctx = cairo.Context(sup); ctx.set_antialias(cairo.ANTIALIAS_BEST)
+    emblema(ctx, pildora=False); sup.write_to_png(str(destino))
+
+
 if __name__ == "__main__":
     dst = Path(sys.argv[1] if len(sys.argv) > 1 else AQUI / "assets_muni" / "logo_estacion_bombeo.png")
-    logo(dst); print("logo →", dst)
+    logo(dst); solo_emblema(dst.with_name("emblema_estacion_bombeo.png")); print("logo →", dst)
