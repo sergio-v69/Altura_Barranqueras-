@@ -1,4 +1,4 @@
-"""Flyer «Estado del cierre del Canal 16» (defensa provisoria de Av. Arribálzaga), en el estilo de los partes de la
+"""Flyer «Estado del cierre del Canal 16» (defensa provisoria de Av. Lynch Arribálzaga), en el estilo de los partes de la
 Municipalidad de Resistencia: niveles medidos del lado del río Paraná y del lado defendido, y la altura del puerto
 Barranqueras de los últimos días. Todas las alturas van referidas a la escala del puerto Barranqueras
 (cero 41,80 MOP = 41,43 IGN); a la derecha del gráfico, la cota MOP.
@@ -106,7 +106,7 @@ def flyer(D, destino):
         f = ImageFont.truetype(A("fonts", "Montserrat-VF.ttf"), int(z * s)); f.set_variation_by_axes([w]); return f
     T(P, 70, "ESTADO DEL CIERRE", M(600, 34), WHITE, "ls")
     T(P, 162, "CANAL 16", M(800, 96), WHITE, "ls")
-    T(P, 232, "AV. ARRIBÁLZAGA", M(800, 60), WHITE, "ls")
+    T(P, 228, "AV. LYNCH ARRIBÁLZAGA", M(800, 50), WHITE, "ls")
     emb = A("emblema_estacion_bombeo.png")                                       # ilustración: la estación de bombeo
     if Path(emb).exists():
         eb = Image.open(emb).convert("RGBA"); lw_ = 250; lx, ly = 1080 - P - lw_ + 10, 20

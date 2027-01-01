@@ -32,7 +32,7 @@ def emblema(ctx, pildora=True):
     ctx.new_path(); ctx.arc(CX, CY, RD, 0, 2 * math.pi); ctx.fill()
     # dibujo interior, recortado al disco
     ctx.save(); ctx.new_path(); ctx.arc(CX, CY, RD - 4, 0, 2 * math.pi); ctx.clip()
-    ctx.translate(CX + 44, CY + 36); ctx.scale(0.94, 0.94)
+    ctx.translate(CX + 58, CY + 24); ctx.scale(0.86, 0.86)
     ctx.set_line_join(cairo.LINE_JOIN_ROUND); ctx.set_line_cap(cairo.LINE_CAP_ROUND)
 
     def linea(pts, col=VERDE, w=13, cerrar=False, relleno=None):
@@ -50,40 +50,40 @@ def emblema(ctx, pildora=True):
             (ctx.move_to if k == 0 else ctx.line_to)(x, yy)
         ctx.set_source_rgb(*col); ctx.set_line_width(w); ctx.stroke()
 
-    # ciudad del lado defendido (silueta de trazo, como en el logo de la Subsecretaría)
-    linea([(-330, 30), (-290, 30), (-290, -70), (-235, -70), (-235, -20), (-200, -20), (-200, -118), (-140, -118),
-           (-140, -40), (-112, -40), (-112, 30)], w=12)
-    for x, y0, y1 in ((-262, -48, -22), (-170, -96, -70), (-170, -52, -30)):
-        linea([(x, y0), (x, y1)], w=9)
-    # terreno y canal del lado defendido (agua más baja)
-    linea([(-340, 30), (-112, 30)], w=12)
-    linea([(-318, 30), (-282, 196), (-160, 196), (-126, 128)], w=12)         # sección del canal
-    ola(-300, -150, 96); ola(-290, -160, 134, amp=7); ola(-280, -172, 170, amp=6)
-    # terraplén de la defensa (trapecio) y río Paraná del otro lado (agua más alta)
-    linea([(-126, 128), (-20, -6), (92, -6), (210, 150), (340, 150)], w=13)
-    ola(150, 330, 56); ola(178, 330, 96, amp=7); ola(205, 330, 132, amp=6)
-    # bomba axial inclinada: columna desde el canal, por encima del terraplén
-    ang = math.atan2(-178, 240)                                                 # de (-205,130) a (35,-48)
-    ux, uy = math.cos(ang), math.sin(ang); px, py = -uy, ux; r = 24
-    a, b = (-238, 176), (30, -44)
+    CEL = (133 / 255, 203 / 255, 240 / 255); ROJO = (214 / 255, 40 / 255, 40 / 255); ROJO_O = (150 / 255, 22 / 255, 22 / 255)
+    # agua celeste: canal del lado defendido (más baja) y río Paraná (más alta)
+    linea([(-242, 88), (-226, 196), (-160, 196), (-126, 128), (-94, 88)], col=CEL, w=1, cerrar=True, relleno=CEL)
+    linea([(131, 46), (210, 150), (380, 150), (380, 46)], col=CEL, w=1, cerrar=True, relleno=CEL)
+    # casa simple a un costado del canal
+    linea([(-372, 30), (-372, -42), (-320, -96), (-268, -42), (-268, 30)], w=12)
+    linea([(-332, 30), (-332, -10), (-308, -10), (-308, 30)], w=10)
+    # terreno y canal del lado defendido
+    linea([(-400, 30), (-250, 30)], w=12)
+    linea([(-250, 30), (-226, 196), (-160, 196), (-126, 128)], w=12)
+    ola(-236, -108, 96); ola(-228, -130, 134, amp=7); ola(-220, -150, 170, amp=6)
+    # terraplén de la defensa y río Paraná del otro lado
+    linea([(-126, 128), (-20, -6), (92, -6), (210, 150), (380, 150)], w=13)
+    ola(150, 340, 56); ola(178, 340, 96, amp=7); ola(205, 340, 132, amp=6)
+    # bomba axial inclinada (roja): columna desde el canal, por encima del terraplén
+    ang = math.atan2(-44 - 178, 30 + 196)
+    ux, uy = math.cos(ang), math.sin(ang); px, py = -uy, ux; r = 19
+    a, b = (-196, 178), (30, -44)
     linea([(a[0] + px * r, a[1] + py * r), (b[0] + px * r, b[1] + py * r), (b[0] - px * r, b[1] - py * r), (a[0] - px * r, a[1] - py * r)],
-          w=11, cerrar=True, relleno=(1, 1, 1))
+          col=ROJO_O, w=9, cerrar=True, relleno=ROJO)
     for t in (0.33, 0.66):                                                      # juntas de la columna
         cx_, cy_ = a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t
-        linea([(cx_ + px * r, cy_ + py * r), (cx_ - px * r, cy_ - py * r)], w=8)
-    # cabezal, motor y descarga hacia el río
-    linea([(14, -92), (70, -92), (70, -30), (14, -30)], w=11, cerrar=True, relleno=(1, 1, 1))           # cabezal
-    linea([(18, -160), (66, -160), (66, -100), (18, -100)], w=11, cerrar=True, relleno=AZUL)           # motor
-    linea([(42, -160), (42, -178)], w=10)
-    linea([(70, -76), (150, -76), (176, -50), (176, 8)], w=12)                  # caño de descarga (borde superior)
-    linea([(70, -46), (138, -46), (148, -36), (148, 8)], w=12)                  # (borde inferior)
-    # chorro que cae al río
-    for dx in (150, 162, 174):
-        linea([(dx, 24), (dx, 40)], col=AZUL, w=8)
+        linea([(cx_ + px * (r - 6), cy_ + py * (r - 6)), (cx_ - px * (r - 6), cy_ - py * (r - 6))], col=(1, 1, 1), w=7)
+    # cabezal, motor y descarga hacia el río (rojos)
+    linea([(14, -92), (70, -92), (70, -30), (14, -30)], col=ROJO_O, w=9, cerrar=True, relleno=ROJO)
+    linea([(18, -160), (66, -160), (66, -100), (18, -100)], col=ROJO_O, w=9, cerrar=True, relleno=ROJO_O)
+    linea([(42, -160), (42, -178)], col=ROJO_O, w=10)
+    linea([(70, -76), (150, -76), (176, -50), (176, 8), (148, 8), (148, -36), (138, -46), (70, -46)], col=ROJO_O, w=9, cerrar=True, relleno=ROJO)
+    for dx in (150, 162, 174):                                                  # chorro que cae al río
+        linea([(dx, 22), (dx, 38)], col=AZUL, w=8)
     ctx.restore()
 
 
-def logo(destino, lineas=("ESTACIÓN DE BOMBEO", "CANAL 16", "Defensa Av. Arribálzaga")):
+def logo(destino, lineas=("ESTACIÓN DE BOMBEO", "CANAL 16", "Defensa Av. Lynch Arribálzaga")):
     sup = cairo.ImageSurface(cairo.FORMAT_ARGB32, W, H); ctx = cairo.Context(sup)
     ctx.set_antialias(cairo.ANTIALIAS_BEST); emblema(ctx)
     sup.write_to_png(str(destino))
