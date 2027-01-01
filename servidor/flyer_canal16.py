@@ -218,8 +218,8 @@ def flyer(D, destino):
     pegar("whatsapp.png", bx + 12, cy + 124, 44); T(bx + 70, cy + 132, "362 516 2913", F(900, 26), GREEN, "lm"); T(bx + 70, cy + 160, "362 529 9957", F(900, 26), GREEN, "lm")
     TOP = 1686
     d.rounded_rectangle((0, TOP * s, W, (1920 + 60) * s), radius=60 * s, fill=GREY)
-    lg = Image.open(A("logo_municipalidad.png")).convert("RGBA"); lh = 182; lw = lg.width * lh / lg.height
-    lg = lg.resize((int(lw * s), int(lh * s)), Image.LANCZOS); img.paste(lg, (int((540 - lw / 2) * s), int((TOP + 8) * s)), lg)
+    from parte_hidrometrico import logos
+    logos(img, A, s, TOP + 8)
     img.resize((1080, 1920), Image.LANCZOS).save(destino)
     return {"rio": ur[1], "rio_t": ur[0].isoformat(), "defendido": ud[1] if ud else None, "defendido_t": ud[0].isoformat() if ud else None,
             "desnivel": None if des is None else round(des, 2), "puerto": up[1] if up else None, "fin_contenido": y}

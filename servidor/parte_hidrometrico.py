@@ -58,6 +58,26 @@ def texto_medicion(p, corto=False):
     return dia, "Fuente: " + (m.get("fuente_txt") or "Prefectura Naval Argentina, vía INA")
 
 
+
+def logos(img, A, s, y0, blanco=False, lh=182, sh=118, gap=44):
+    """Pie con el logo de la Municipalidad (alto lh, opcionalmente en blanco) y, a su derecha, el de la Subsecretaría
+    de Asuntos Hídricos (alto sh), centrados juntos en 1080 px y alineados al centro vertical."""
+    from PIL import Image
+    lg = Image.open(A("logo_municipalidad.png")).convert("RGBA")
+    if blanco:
+        b = Image.new("RGBA", lg.size, (255, 255, 255, 255)); b.putalpha(lg.getchannel("A")); lg = b
+    lw = lg.width * lh / lg.height
+    sub = Image.open(A("logo_subsecretaria.png")).convert("RGBA"); sw = sub.width * sh / sub.height
+    x0 = 540 - (lw + gap + sw) / 2
+    lg = lg.resize((int(lw * s), int(lh * s)), Image.LANCZOS); img.paste(lg, (int(x0 * s), int(y0 * s)), lg)
+    sub = sub.resize((int(sw * s), int(sh * s)), Image.LANCZOS)
+    if blanco:                                             # sobre fondo verde: borde blanco para que la píldora se distinga
+        from PIL import ImageDraw
+        xs, ys, e = (x0 + lw + gap) * s, (y0 + (lh - sh) / 2) * s, 4 * s
+        ImageDraw.Draw(img).rounded_rectangle((xs - e, ys - e, xs + sw * s + e, ys + sh * s + e), radius=(sh / 2) * s + e, fill=(255, 255, 255))
+    img.paste(sub, (int((x0 + lw + gap) * s), int((y0 + (lh - sh) / 2) * s)), sub)
+
+
 def construir(api=None):
     api = api or S.datos_api()
     c = _con(); t0 = api["t0"]
@@ -256,8 +276,7 @@ def flyer(p, destino):
     # ---------- pie gris ----------
     TOP = 1686
     d.rounded_rectangle((0, TOP * s, W, (1920 + 60) * s), radius=60 * s, fill=GREY)
-    lg = Image.open(A("logo_municipalidad.png")).convert("RGBA"); lh = 182; lw = lg.width * lh / lg.height
-    lg = lg.resize((int(lw * s), int(lh * s)), Image.LANCZOS); img.paste(lg, (int((540 - lw / 2) * s), int((TOP + 8) * s)), lg)
+    logos(img, A, s, TOP + 8)
     img.resize((1080, 1920), Image.LANCZOS).save(destino)
     return y
 
@@ -424,10 +443,7 @@ def flyer_simple(p, destino):
     T(bx + 74, by + 74, "DIRECCIÓN GENERAL DE", M(600, 16), GRIS, "lm"); T(bx + 74, by + 96, "DEFENSA CIVIL", M(800, 24), GRIS, "lm")
     pegar("whatsapp.png", bx + 12, by + 124, 44); T(bx + 70, by + 132, "362 516 2913", M(800, 26), GT, "lm"); T(bx + 70, by + 160, "362 529 9957", M(800, 26), GT, "lm")
     # ---------- logo blanco ----------
-    lg = Image.open(A("logo_municipalidad.png")).convert("RGBA"); a = lg.getchannel("A")
-    blanco = Image.new("RGBA", lg.size, (255, 255, 255, 255)); blanco.putalpha(a)
-    lh = 182; lw = lg.width * lh / lg.height; blanco = blanco.resize((int(lw * s), int(lh * s)), Image.LANCZOS)
-    ly = by + 212; img.paste(blanco, (int((540 - lw / 2) * s), int(ly * s)), blanco)
+    logos(img, A, s, by + 212, blanco=True)
     img.resize((1080, 1920), Image.LANCZOS).save(destino)
     return y
 
