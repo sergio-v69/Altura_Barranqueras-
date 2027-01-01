@@ -101,8 +101,13 @@ def flyer(D, destino):
     HH = 480; R = 150
     d.rectangle((0, 0, W, HH * s), fill=GREEN)
     d.rectangle((0, (HH - R) * s, R * s, HH * s), fill=WHITE); d.pieslice((0, (HH - 2 * R) * s, 2 * R * s, HH * s), 90, 180, fill=GREEN)
-    f = F(900, 40); t = "Estado del cierre · Canal 16"; RR((P, 44, P + tw(t, f) + 60, 44 + 74), 37, fill=WHITE); T(P + 30, 81, t, f, GREEN, "lm")
+    f = F(900, 38); t = "Estado del cierre · Canal 16"; RR((P, 44, P + tw(t, f) + 60, 44 + 74), 37, fill=WHITE); T(P + 30, 81, t, f, GREEN, "lm")
     T(P, 136, "Defensa provisoria de Av. Arribálzaga", F(700, 32), WHITE)
+    lgp = A("logo_estacion_bombeo.png")                                          # logo de la estación de bombeo
+    if Path(lgp).exists():
+        eb = Image.open(lgp).convert("RGBA"); lw_ = 1080 - P - 676; lh_ = lw_ * eb.height / eb.width; lx, ly = 676, 40
+        e = 4; d.rounded_rectangle(((lx - e) * s, (ly - e) * s, (lx + lw_ + e) * s, (ly + lh_ + e) * s), radius=(lh_ / 2 + e) * s, fill=WHITE)
+        eb = eb.resize((int(lw_ * s), int(lh_ * s)), Image.LANCZOS); img.paste(eb, (int(lx * s), int(ly * s)), eb)
     up = D["puerto"][-1] if D["puerto"] else None
     # tres indicadores
     cajas = [("Lado río Paraná", ur[1], ur[0], C_RIO), ("Lado defendido", ud[1] if ud else None, ud[0] if ud else None, C_DEF)]
