@@ -10,7 +10,7 @@ on:
   workflow_dispatch: {}
   push:
     branches: [main]
-    paths: ['.github/workflows/actualizar.yml', 'servidor/**', 'app_movil/fuente/**']
+    paths: ['.github/workflows/actualizar.yml', 'servidor/**', 'app_movil/fuente/**', 'datos/canal16_escala.csv', 'datos/canal16_defendido.csv']   # cada lectura de escala regenera datos y flyers
 
 permissions:
   contents: write
@@ -48,6 +48,9 @@ jobs:
       - name: Parte hidrométrico y flyer
         if: steps.rev.outputs.correr == 'true'
         run: python servidor/parte_hidrometrico.py docs/parte.png || echo "No se pudo generar el flyer"
+      - name: Flyer del estado del cierre del Canal 16
+        if: steps.rev.outputs.correr == 'true'
+        run: python servidor/flyer_canal16.py docs/canal16.png || echo "No se pudo generar el flyer del Canal 16"
       - name: Excel de pronósticos para descargar desde la app
         if: steps.rev.outputs.correr == 'true'
         run: cp pronosticos/Pronosticos_Barranqueras.xlsx docs/ 2>/dev/null || echo "Sin Excel"

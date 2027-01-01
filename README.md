@@ -568,3 +568,8 @@ Horarios: además de las corridas completas de las 11:37 y 18:07 y la revisión 
 - `datos/canal16_defendido.csv` (fecha, hora, cota_mop, cero_escala_mop, lectura_escala, nota): escala de 2 tramos de 1 m con cero en 46,34 MOP; se carga el pelo de agua en cota MOP.
 - `generar_datos.canal16_defendido` la pasa a la escala de Barranqueras (MOP − 41,80), interpola el nivel del lado del Paraná a la hora de la lectura (o el más cercano ±24 h) y agrega la altura del puerto → `canal16_def` en data.json.
 - App: línea azul en el gráfico del Canal 16 y tabla «Lado defendido» con el desnivel respecto del lado Paraná y del puerto.
+
+### 44. Flyer «Estado del cierre del Canal 16»
+- `servidor/flyer_canal16.py docs/canal16.png` (paso del workflow después del parte): flyer 1080×1920 en el estilo municipal con los niveles del lado del río Paraná y del lado defendido, el desnivel sobre la defensa (lado Paraná interpolado a la hora de la lectura del lado defendido) y su cambio, el gráfico de los últimos 5 días con el puerto Barranqueras (lecturas con hora; descarta las de hora futura), eje derecho en MOP, tabla de las últimas 4 lecturas y el bloque de teléfonos y logo. Escribe también `docs/canal16.json`.
+- App, pestaña Parte: tarjeta «Estado del cierre del Canal 16» con pantalla completa, compartir y descargar.
+- El workflow ahora también corre al subir `datos/canal16_escala.csv` o `datos/canal16_defendido.csv`, así cada lectura cargada regenera datos, gráficos y flyers.
