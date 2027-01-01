@@ -1,5 +1,5 @@
 {
- "revisado": "2027-01-01T18:11:45",
+ "revisado": "2027-01-01T18:22:42",
  "informe_fecha": "2026-12-31",
  "informe_nota": "tabla leída con Tesseract",
  "reporte_ok": true,
@@ -12,7 +12,7 @@
    "usa": true,
    "base": [
     "2027-01-01",
-    8.06
+    8.01
    ],
    "reporte": [
     "2026-12-30",
