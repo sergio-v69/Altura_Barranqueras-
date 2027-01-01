@@ -128,7 +128,10 @@ input[type=range].it{accent-color:var(--itaipu)} input[type=range].ig{accent-col
 .ib{appearance:none;border:0;width:40px;height:40px;border-radius:50%;background:rgba(0,0,0,.55);color:#fff;display:grid;place-items:center;cursor:pointer}
 #visor{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.92);display:flex;flex-direction:column}#visor[hidden]{display:none}
 #visor .vbar{display:flex;justify-content:flex-end;gap:8px;padding:10px 12px calc(10px + env(safe-area-inset-top)) 12px}
-#visor .vimg{flex:1;min-height:0;overflow:auto;display:grid;place-items:center;padding:0 8px 12px}#visor img{max-width:100%;max-height:100%;object-fit:contain;touch-action:pinch-zoom}
+#visor .vimg{position:relative;flex:1;min-height:0;overflow:hidden;display:grid;place-items:center;padding:0 8px 12px;touch-action:none;cursor:zoom-in}#visor .vimg.zoom{cursor:grab}#visor .vimg.zoom:active{cursor:grabbing}
+#visor img{max-width:100%;max-height:100%;object-fit:contain;transform-origin:0 0;will-change:transform;user-select:none;-webkit-user-drag:none}
+#visor .vzoom{margin-right:auto;display:flex;gap:6px;align-items:center}#visor .vzoom span{color:#fff;font-size:13px;min-width:44px;text-align:center;opacity:.85}
+#visor .vhint{position:absolute;left:0;right:0;bottom:calc(14px + env(safe-area-inset-bottom));text-align:center;color:#fff;font-size:12px;opacity:.7;pointer-events:none;transition:opacity .6s}
 #v-parte .flys{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}#v-parte figure{margin:0}#v-parte figcaption{text-align:center;font-size:13px;color:var(--ink2);margin-top:6px}
 #v-parte .acc{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;justify-content:center}
 #v-parte .tel{font-size:14px;line-height:1.6}#v-parte .tel a{color:var(--accent);font-weight:700}
@@ -442,8 +445,9 @@ nav.tabs button[aria-selected="true"]{color:var(--accent);font-weight:700}
   </section>
 
   <div id="visor" hidden role="dialog" aria-modal="true" aria-label="Flyer en pantalla completa">
-    <div class="vbar"><button class="ib" type="button" id="vShare" aria-label="Compartir" title="Compartir"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="M8.2 10.8l7.6-4.4M8.2 13.2l7.6 4.4"/></svg></button><button class="ib" type="button" id="vBajar" aria-label="Descargar" title="Descargar"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></button><button class="ib" type="button" id="vCerrar" aria-label="Cerrar" title="Cerrar"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
-    <div class="vimg"><img id="vImg" alt=""></div>
+    <div class="vbar"><div class="vzoom"><button class="ib" type="button" id="vZmenos" aria-label="Alejar" title="Alejar"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.3-4.3M8 11h6"/></svg></button><span id="vZpct">100 %</span><button class="ib" type="button" id="vZmas" aria-label="Acercar" title="Acercar"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.3-4.3M8 11h6M11 8v6"/></svg></button><button class="ib" type="button" id="vZ1" aria-label="Ajustar a la pantalla" title="Ajustar a la pantalla"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button></div><button class="ib" type="button" id="vShare" aria-label="Compartir" title="Compartir"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="M8.2 10.8l7.6-4.4M8.2 13.2l7.6 4.4"/></svg></button><button class="ib" type="button" id="vBajar" aria-label="Descargar" title="Descargar"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></button><button class="ib" type="button" id="vCerrar" aria-label="Cerrar" title="Cerrar"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <div class="vimg" id="vArea"><img id="vImg" alt="" draggable="false"></div>
+    <div class="vhint" id="vHint">Pellizcá o tocá dos veces para hacer zoom · arrastrá para moverte</div>
   </div>
   <section class="view info" id="v-info" aria-label="Información" hidden>
     <div class="card" id="cInstall">
@@ -915,8 +919,40 @@ async function compartir(ks){
 document.querySelectorAll('[data-fly]').forEach(b=>b.addEventListener('click',()=>compartir([b.dataset.fly])));
 document.querySelectorAll('[data-baj]').forEach(b=>b.addEventListener('click',async()=>{try{const f=await flyerFile(b.dataset.baj);bajarBlob(f,f.name)}catch(e){aviso(e.message,true)}}));
 $('pShareAmbos').addEventListener('click',()=>compartir(['s','t']));
+
+// ---- zoom del visor: pellizco, doble toque, rueda del mouse, arrastre y botones ----
+const VZ={k:1,x:0,y:0,pts:new Map(),ini:null,tap:0};
+function vzAplicar(){const a=$('vArea'),im=$('vImg');const W=a.clientWidth,H=a.clientHeight,bx=im.offsetLeft,by=im.offsetTop,w=im.offsetWidth*VZ.k,h=im.offsetHeight*VZ.k;
+  if(VZ.k<=1.001){VZ.k=1;VZ.x=0;VZ.y=0}
+  else{const lim=(v,t,tam,b)=>tam<=t?(t-tam)/2-b:Math.min(-b,Math.max(t-tam-b,v));VZ.x=lim(VZ.x,W,w,bx);VZ.y=lim(VZ.y,H,h,by)}
+  im.style.transform=VZ.k===1?'':`translate(${VZ.x}px,${VZ.y}px) scale(${VZ.k})`;
+  a.classList.toggle('zoom',VZ.k>1);$('vZpct').textContent=Math.round(VZ.k*100)+' %'}
+function vzEn(k,cx,cy){const a=$('vArea'),im=$('vImg'),r=a.getBoundingClientRect();k=Math.min(6,Math.max(1,k));
+  if(cx==null){cx=r.left+r.width/2;cy=r.top+r.height/2}
+  const px=cx-r.left-im.offsetLeft,py=cy-r.top-im.offsetTop;          // punto de la pantalla que queda fijo
+  const ox=(px-VZ.x)/VZ.k,oy=(py-VZ.y)/VZ.k;
+  if(VZ.k===1){VZ.x=0;VZ.y=0}
+  VZ.x=px-ox*k;VZ.y=py-oy*k;VZ.k=k;vzAplicar()}
+function vzReset(){VZ.k=1;VZ.x=0;VZ.y=0;VZ.pts.clear();VZ.ini=null;vzAplicar()}
+(()=>{const a=$('vArea');
+  a.addEventListener('wheel',e=>{e.preventDefault();vzEn(VZ.k*Math.exp(-e.deltaY*0.0015),e.clientX,e.clientY)},{passive:false});
+  a.addEventListener('pointerdown',e=>{a.setPointerCapture(e.pointerId);VZ.pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
+    if(VZ.pts.size===1){const t=Date.now();if(t-VZ.tap<300){vzEn(VZ.k>1.2?1:2.5,e.clientX,e.clientY);VZ.tap=0}else VZ.tap=t}
+    VZ.ini=null;$('vHint').style.opacity=0});
+  a.addEventListener('pointermove',e=>{if(!VZ.pts.has(e.pointerId))return;const prev=VZ.pts.get(e.pointerId);VZ.pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
+    if(VZ.pts.size===2){const [p1,p2]=[...VZ.pts.values()];const d=Math.hypot(p1.x-p2.x,p1.y-p2.y),cx=(p1.x+p2.x)/2,cy=(p1.y+p2.y)/2;
+      if(!VZ.ini) VZ.ini={d,k:VZ.k,cx,cy};
+      else{vzEn(VZ.ini.k*d/VZ.ini.d,cx,cy);VZ.x+=cx-VZ.ini.cx;VZ.y+=cy-VZ.ini.cy;VZ.ini.cx=cx;VZ.ini.cy=cy;vzAplicar()}}
+    else if(VZ.pts.size===1&&VZ.k>1){VZ.x+=e.clientX-prev.x;VZ.y+=e.clientY-prev.y;vzAplicar()}});
+  const fin=e=>{VZ.pts.delete(e.pointerId);VZ.ini=null};
+  a.addEventListener('pointerup',fin);a.addEventListener('pointercancel',fin);
+  $('vZmas').addEventListener('click',()=>vzEn(VZ.k*1.5));$('vZmenos').addEventListener('click',()=>vzEn(VZ.k/1.5));$('vZ1').addEventListener('click',vzReset);
+  addEventListener('keydown',e=>{if($('visor').hidden)return;if(e.key==='+'||e.key==='=')vzEn(VZ.k*1.5);else if(e.key==='-')vzEn(VZ.k/1.5);else if(e.key==='0')vzReset()});
+  addEventListener('resize',()=>{if(!$('visor').hidden)vzAplicar()});
+  $('vImg').addEventListener('load',vzReset);
+})();
 let visorK=null;
-function abrirVisor(k){visorK=k;const [id]=FLY[k];$('vImg').src=$(id).dataset.u||$(id).src;$('vImg').alt=$(id).alt;$('visor').hidden=false;
+function abrirVisor(k){visorK=k;const [id]=FLY[k];$('vImg').src=$(id).dataset.u||$(id).src;$('vImg').alt=$(id).alt;$('visor').hidden=false;vzReset();$('vHint').style.opacity=.7;
   const v=$('visor');try{if(v.requestFullscreen) v.requestFullscreen().catch(()=>{}); else if(v.webkitRequestFullscreen) v.webkitRequestFullscreen()}catch(e){}
   $('vCerrar').focus()}
 function cerrarVisor(){$('visor').hidden=true;try{if(document.fullscreenElement) document.exitFullscreen()}catch(e){}}
