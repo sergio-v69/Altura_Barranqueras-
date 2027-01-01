@@ -98,20 +98,19 @@ def flyer(D, destino):
     rio, dfd, pto = D["rio"], D["def"], D["puerto"]
     ur, ud = rio[-1], dfd[-1] if dfd else None
     # ---------- encabezado ----------
-    HH = 480; R = 150
+    HH = 590; R = 150
     d.rectangle((0, 0, W, HH * s), fill=GREEN)
     d.rectangle((0, (HH - R) * s, R * s, HH * s), fill=WHITE); d.pieslice((0, (HH - 2 * R) * s, 2 * R * s, HH * s), 90, 180, fill=GREEN)
-    f = F(900, 38); t = "Estado del cierre · Canal 16"; RR((P, 44, P + tw(t, f) + 60, 44 + 74), 37, fill=WHITE); T(P + 30, 81, t, f, GREEN, "lm")
-    T(P, 136, "Defensa provisoria de Av. Arribálzaga", F(700, 32), WHITE)
-    lgp = A("logo_estacion_bombeo.png")                                          # logo de la estación de bombeo
+    lgp = A("logo_estacion_bombeo.png")                                          # logo de la estación de bombeo, grande
     if Path(lgp).exists():
-        eb = Image.open(lgp).convert("RGBA"); lw_ = 1080 - P - 676; lh_ = lw_ * eb.height / eb.width; lx, ly = 676, 40
-        e = 4; d.rounded_rectangle(((lx - e) * s, (ly - e) * s, (lx + lw_ + e) * s, (ly + lh_ + e) * s), radius=(lh_ / 2 + e) * s, fill=WHITE)
+        eb = Image.open(lgp).convert("RGBA"); lw_ = 700; lh_ = lw_ * eb.height / eb.width; lx, ly = P, 40
+        e = 5; d.rounded_rectangle(((lx - e) * s, (ly - e) * s, (lx + lw_ + e) * s, (ly + lh_ + e) * s), radius=(lh_ / 2 + e) * s, fill=WHITE)
         eb = eb.resize((int(lw_ * s), int(lh_ * s)), Image.LANCZOS); img.paste(eb, (int(lx * s), int(ly * s)), eb)
+    T(1080 - P, 112, "ESTADO", F(900, 30), WHITE, "rm"); T(1080 - P, 148, "DEL CIERRE", F(900, 30), WHITE, "rm")
     up = D["puerto"][-1] if D["puerto"] else None
     # tres indicadores
     cajas = [("Lado río Paraná", ur[1], ur[0], C_RIO), ("Lado defendido", ud[1] if ud else None, ud[0] if ud else None, C_DEF)]
-    bx, bw, by, bh = P, 300, 240, 200
+    bx, bw, by, bh = P, 300, 354, 200
     for k, (tit, v, t, col) in enumerate(cajas):
         x0 = bx + k * (bw + 18)
         RR((x0, by, x0 + bw, by + bh), 22, fill=WHITE)
@@ -135,12 +134,12 @@ def flyer(D, destino):
             d24 = des - (rp - prev[1]); hrs = (ud[0] - prev[0]).total_seconds() / 3600
     T(x0 + 24, by + 160, "" if d24 is None else f"{'+' if d24 > 0 else '−' if d24 < 0 else '±'}{fmt(abs(d24))} m respecto de hace {hrs:.0f} h", F(800, 18), WHITE)
     # puerto
-    T(P, 178, ("Puerto Barranqueras: " + fmt(up[1]) + f" m ({fmt(up[1] + CERO_MOP)} MOP · {fmt(up[1] + CERO_IGN)} IGN) · {hl(up[0])}") if up else "", F(800, 22), WHITE)
-    T(P, 208, "Alturas en m referidas a la escala del puerto Barranqueras (cero = 41,80 MOP = 41,43 IGN)", F(700, 19), (220, 240, 228))
+    T(P, 284, ("Puerto Barranqueras: " + fmt(up[1]) + f" m ({fmt(up[1] + CERO_MOP)} MOP · {fmt(up[1] + CERO_IGN)} IGN) · {hl(up[0])}") if up else "", F(800, 22), WHITE)
+    T(P, 312, "Alturas en m referidas a la escala del puerto Barranqueras (cero = 41,80 MOP = 41,43 IGN)", F(700, 19), (220, 240, 228))
     # ---------- gráfico ----------
     y = HH + 26
     T(P, y, f"Últimos {DIAS} días", F(900, 34)); T(1080 - P, y + 8, "izq.: escala del puerto Barranqueras (m) · der.: cotas", F(700, 20), MUT, "ra"); y += 60
-    gx0, gx1, gy0, gy1 = P + 50, 1080 - P - 128, y + 10, y + 496
+    gx0, gx1, gy0, gy1 = P + 50, 1080 - P - 128, y + 10, y + 392
     t0, t1 = D["ini"], D["fin"] + timedelta(hours=6)
     vis = lambda ser: [p for p in ser if t0 - timedelta(hours=12) <= p[0] <= t1]
     vals = [v for _, v in vis(rio) + vis(dfd) + vis(pto)]
@@ -162,7 +161,7 @@ def flyer(D, destino):
     # lluvia diaria: barras celestes desde el pie del gráfico, con escala propia (no es altura)
     LLv = [(t, mm) for t, mm in D.get("lluvia", []) if t0 <= t <= t1]
     if LLv:
-        mx = max(30, max(mm for _, mm in LLv)); hb = 150; dpx = (gx1 - gx0) * 86400 / (t1 - t0).total_seconds()
+        mx = max(30, max(mm for _, mm in LLv)); hb = 120; dpx = (gx1 - gx0) * 86400 / (t1 - t0).total_seconds()
         ov = Image.new("RGBA", (W, H), (0, 0, 0, 0)); od = ImageDraw.Draw(ov)
         for t, mm in LLv:
             h = mm / mx * hb; bw2 = max(14, dpx * .5) / 2; x = X(t)
