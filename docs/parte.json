@@ -3,32 +3,27 @@
  "rio": "Paraná",
  "alerta": 6.0,
  "evacuacion": 6.5,
- "generado": "2026-12-31T22:53-03:00",
- "fecha": "2026-12-31",
- "altura": 8.1,
- "variacion_24h": 0.0,
- "variacion_7d": 0.19,
- "tendencia": "estable",
- "fuente_altura": "Prefectura Naval Argentina, vía INA",
+ "generado": "2027-01-01T06:45-03:00",
+ "fecha": "2027-01-01",
+ "altura": 8.06,
+ "variacion_24h": -0.04,
+ "variacion_7d": 0.14,
+ "tendencia": "en descenso",
+ "fuente_altura": "Prefectura Naval Argentina, vía copernicus.com.ar",
  "medicion": {
-  "fecha": "2026-12-31",
-  "hora": "00:04",
+  "fecha": "2027-01-01",
+  "hora": "04:00",
   "hora_aprox": false,
-  "valor": 8.1,
-  "fuente": "INA",
-  "fuente_txt": "Prefectura Naval Argentina, vía INA"
+  "valor": 8.06,
+  "fuente": "copernicus",
+  "fuente_txt": "Prefectura Naval Argentina, vía copernicus.com.ar"
  },
  "nivel": 3,
  "estado": "EVACUACIÓN",
  "estado_texto": "Supera el nivel de evacuación (6,50 m)",
- "sobre_evacuacion": 1.6,
- "resumen": "El río sigue alto: el modelo proyecta 8,05 m el 01/01 y el INA 7,16 m el 12/01.",
+ "sobre_evacuacion": 1.56,
+ "resumen": "El río sigue alto: el modelo proyecta 7,99 m el 02/01 y el INA 7,16 m el 12/01.",
  "observado": [
-  {
-   "fecha": "2026-12-24",
-   "altura": 7.91,
-   "fuente": "copernicus.com.ar"
-  },
   {
    "fecha": "2026-12-25",
    "altura": 7.92,
@@ -62,7 +57,12 @@
   {
    "fecha": "2026-12-31",
    "altura": 8.1,
-   "fuente": "Prefectura Naval Argentina, vía INA"
+   "fuente": "copernicus.com.ar"
+  },
+  {
+   "fecha": "2027-01-01",
+   "altura": 8.06,
+   "fuente": "Prefectura Naval Argentina, vía copernicus.com.ar"
   }
  ],
  "aguas_arriba": [
@@ -123,94 +123,94 @@
   "nombre": "M5 · calibración El Niño",
   "dias": [
    {
-    "fecha": "2027-01-01",
-    "dias": 1,
-    "m5": 8.05,
-    "m5_min": 7.94,
-    "m5_max": 8.17,
-    "ml": 8.09
-   },
-   {
     "fecha": "2027-01-02",
-    "dias": 2,
-    "m5": 7.98,
-    "m5_min": 7.82,
-    "m5_max": 8.16,
-    "ml": 8.02
+    "dias": 1,
+    "m5": 7.99,
+    "m5_min": 7.88,
+    "m5_max": 8.11,
+    "ml": 8.03
    },
    {
     "fecha": "2027-01-03",
-    "dias": 3,
-    "m5": 7.9,
-    "m5_min": 7.67,
-    "m5_max": 8.15,
-    "ml": 7.96
+    "dias": 2,
+    "m5": 7.91,
+    "m5_min": 7.74,
+    "m5_max": 8.08,
+    "ml": 8.0
    },
    {
     "fecha": "2027-01-04",
-    "dias": 4,
-    "m5": 7.81,
-    "m5_min": 7.51,
-    "m5_max": 8.15,
-    "ml": 7.79
+    "dias": 3,
+    "m5": 7.82,
+    "m5_min": 7.59,
+    "m5_max": 8.07,
+    "ml": 7.92
    },
    {
     "fecha": "2027-01-05",
-    "dias": 5,
-    "m5": 7.73,
-    "m5_min": 7.35,
-    "m5_max": 8.17,
-    "ml": 7.7
+    "dias": 4,
+    "m5": 7.74,
+    "m5_min": 7.44,
+    "m5_max": 8.08,
+    "ml": 7.82
    },
    {
     "fecha": "2027-01-06",
-    "dias": 6,
-    "m5": 7.66,
-    "m5_min": 7.2,
-    "m5_max": 8.2,
-    "ml": 7.64
+    "dias": 5,
+    "m5": 7.67,
+    "m5_min": 7.29,
+    "m5_max": 8.11,
+    "ml": 7.75
    },
    {
     "fecha": "2027-01-07",
-    "dias": 7,
-    "m5": 7.6,
-    "m5_min": 7.06,
-    "m5_max": 8.24,
-    "ml": 7.65
+    "dias": 6,
+    "m5": 7.61,
+    "m5_min": 7.15,
+    "m5_max": 8.15,
+    "ml": 7.66
    },
    {
     "fecha": "2027-01-08",
-    "dias": 8,
-    "m5": 7.55,
-    "m5_min": 6.93,
-    "m5_max": 8.28,
-    "ml": null
+    "dias": 7,
+    "m5": 7.56,
+    "m5_min": 7.02,
+    "m5_max": 8.2,
+    "ml": 7.59
    },
    {
     "fecha": "2027-01-09",
-    "dias": 9,
-    "m5": 7.51,
-    "m5_min": 6.82,
-    "m5_max": 8.34,
+    "dias": 8,
+    "m5": 7.52,
+    "m5_min": 6.9,
+    "m5_max": 8.25,
     "ml": null
    },
    {
     "fecha": "2027-01-10",
+    "dias": 9,
+    "m5": 7.49,
+    "m5_min": 6.79,
+    "m5_max": 8.31,
+    "ml": null
+   },
+   {
+    "fecha": "2027-01-11",
     "dias": 10,
-    "m5": 7.48,
-    "m5_min": 6.71,
-    "m5_max": 8.39,
+    "m5": 7.46,
+    "m5_min": 6.69,
+    "m5_max": 8.38,
     "ml": null
    }
   ]
  },
  "pico_modelo": {
-  "fecha": "2027-01-01",
+  "fecha": "2027-01-02",
   "dias": 1,
-  "m5": 8.05,
-  "m5_min": 7.94,
-  "m5_max": 8.17,
-  "ml": 8.09
+  "m5": 7.99,
+  "m5_min": 7.88,
+  "m5_max": 8.11,
+  "ml": 8.03
  },
  "recomendaciones": [
   [
