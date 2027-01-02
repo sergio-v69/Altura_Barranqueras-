@@ -1,0 +1,610 @@
+{
+ "metodo": "SVR, GPR, CatBoost, Híbrido física + red, ANFIS",
+ "horizontes": {
+  "1": {
+   "gpr_kernel": "0.794**2 * RBF(length_scale=[2.03, 1.96, 2.2, 1.13, 100, 0.414, 0.931, 0.75, 1.58, 1.4, 1.29, 1.12, 0.992]) + WhiteKernel(noise_level=0.548)",
+   "gpr_factor_banda": 1.127,
+   "gpr_kernel_params": {
+    "k1__k1__constant_value": 0.6298514792631723,
+    "k1__k2__length_scale": [
+     2.0270207008656436,
+     1.9578306449887108,
+     2.200747429848925,
+     1.1302019269675145,
+     100.00000000000004,
+     0.4135974401130591,
+     0.9306836748015003,
+     0.7495936921103132,
+     1.5779928661380924,
+     1.3996000135959097,
+     1.289703006207752,
+     1.1187388851261753,
+     0.9922237326228383
+    ],
+    "k2__noise_level": 0.547861618878421
+   },
+   "errores": {
+    "LightGBM": [
+     -0.117,
+     0.1102
+    ],
+    "Neural": [
+     -0.1228,
+     0.1044
+    ],
+    "Arboles": [
+     -0.1175,
+     0.1197
+    ],
+    "SVR": [
+     -0.1424,
+     0.1283
+    ],
+    "GPR": [
+     -0.1375,
+     0.1382
+    ],
+    "CatBoost": [
+     -0.1179,
+     0.1068
+    ],
+    "Hibrido": [
+     -0.1245,
+     0.1077
+    ],
+    "ANFIS": [
+     -0.1299,
+     0.1551
+    ],
+    "Promedio": [
+     -0.1162,
+     0.107
+    ]
+   }
+  },
+  "2": {
+   "gpr_kernel": "1.19**2 * RBF(length_scale=[2.87, 5.33, 31.7, 5.61, 4.08, 5.84, 1.09, 1.8, 2.67, 3.16, 4.84, 8.07, 1.9]) + WhiteKernel(noise_level=0.65)",
+   "gpr_factor_banda": 1.118,
+   "gpr_kernel_params": {
+    "k1__k1__constant_value": 1.4211600334491503,
+    "k1__k2__length_scale": [
+     2.8718982726132194,
+     5.32905954673487,
+     31.732320287440402,
+     5.605342270105038,
+     4.078175425742804,
+     5.836470054863489,
+     1.087668499155011,
+     1.7957678576194005,
+     2.674904825283941,
+     3.1592038266022553,
+     4.840785036738269,
+     8.073951507883848,
+     1.8985624182864511
+    ],
+    "k2__noise_level": 0.6504477232872402
+   },
+   "errores": {
+    "LightGBM": [
+     -0.1598,
+     0.1421
+    ],
+    "Neural": [
+     -0.1585,
+     0.1331
+    ],
+    "Arboles": [
+     -0.1645,
+     0.1508
+    ],
+    "SVR": [
+     -0.194,
+     0.1783
+    ],
+    "GPR": [
+     -0.1907,
+     0.1839
+    ],
+    "CatBoost": [
+     -0.1534,
+     0.1394
+    ],
+    "Hibrido": [
+     -0.1597,
+     0.1363
+    ],
+    "ANFIS": [
+     -0.204,
+     0.2302
+    ],
+    "Promedio": [
+     -0.1509,
+     0.1425
+    ]
+   }
+  },
+  "3": {
+   "gpr_kernel": "1.13**2 * RBF(length_scale=[0.593, 6.25, 2.69, 2.15, 1.95, 2.06, 0.892, 1.62, 6.61, 2.08, 5.85, 2.69, 1.26]) + WhiteKernel(noise_level=0.39)",
+   "gpr_factor_banda": 1.085,
+   "gpr_kernel_params": {
+    "k1__k1__constant_value": 1.2766940920880023,
+    "k1__k2__length_scale": [
+     0.5926567583431263,
+     6.254957521854692,
+     2.6941755441084974,
+     2.146375312649165,
+     1.9458068530070631,
+     2.0588674719622664,
+     0.8919217342714415,
+     1.6192068173638368,
+     6.611178228857879,
+     2.0822580544583054,
+     5.851671580244574,
+     2.685207898835556,
+     1.26103158192584
+    ],
+    "k2__noise_level": 0.38962937302596573
+   },
+   "errores": {
+    "LightGBM": [
+     -0.1922,
+     0.1728
+    ],
+    "Neural": [
+     -0.2057,
+     0.1776
+    ],
+    "Arboles": [
+     -0.195,
+     0.1831
+    ],
+    "SVR": [
+     -0.2386,
+     0.2293
+    ],
+    "GPR": [
+     -0.2312,
+     0.2208
+    ],
+    "CatBoost": [
+     -0.1876,
+     0.176
+    ],
+    "Hibrido": [
+     -0.1947,
+     0.1723
+    ],
+    "ANFIS": [
+     -0.2381,
+     0.2421
+    ],
+    "Promedio": [
+     -0.1806,
+     0.1654
+    ]
+   }
+  },
+  "4": {
+   "gpr_kernel": "1.12**2 * RBF(length_scale=[0.529, 4.68, 3.25, 1.81, 1.76, 2.35, 0.88, 2.11, 6.7, 2.32, 4.64, 2.39, 1.3]) + WhiteKernel(noise_level=0.386)",
+   "gpr_factor_banda": 1.251,
+   "gpr_kernel_params": {
+    "k1__k1__constant_value": 1.2605627696593422,
+    "k1__k2__length_scale": [
+     0.5289654172801388,
+     4.675233176672661,
+     3.2504867094067897,
+     1.8127349127235244,
+     1.7616858888923081,
+     2.34818020919729,
+     0.8801925106269136,
+     2.1082282971353448,
+     6.701222324174731,
+     2.3170799001263624,
+     4.6436270028271975,
+     2.3940880410205065,
+     1.302581526856101
+    ],
+    "k2__noise_level": 0.38574502555779433
+   },
+   "errores": {
+    "LightGBM": [
+     -0.291,
+     0.2602
+    ],
+    "Neural": [
+     -0.2996,
+     0.2628
+    ],
+    "Arboles": [
+     -0.2999,
+     0.2778
+    ],
+    "SVR": [
+     -0.3536,
+     0.3328
+    ],
+    "GPR": [
+     -0.3266,
+     0.3167
+    ],
+    "CatBoost": [
+     -0.2923,
+     0.2654
+    ],
+    "Hibrido": [
+     -0.2881,
+     0.2673
+    ],
+    "ANFIS": [
+     -0.3178,
+     0.3172
+    ],
+    "Promedio": [
+     -0.2808,
+     0.2542
+    ]
+   }
+  },
+  "5": {
+   "gpr_kernel": "1**2 * RBF(length_scale=[0.412, 17.2, 1.63, 1.83, 1.62, 2.6, 0.728, 2.3, 6.65, 1.83, 4.01, 2.76, 1.33]) + WhiteKernel(noise_level=0.415)",
+   "gpr_factor_banda": 1.306,
+   "gpr_kernel_params": {
+    "k1__k1__constant_value": 1.001441605983719,
+    "k1__k2__length_scale": [
+     0.4124587090993281,
+     17.231392651922796,
+     1.6320901201211604,
+     1.8320918872474383,
+     1.622909880049271,
+     2.604423161633184,
+     0.7281022837190236,
+     2.2996575653150706,
+     6.652152767399065,
+     1.8312533481343531,
+     4.007560196760385,
+     2.758984843224462,
+     1.3310100105506686
+    ],
+    "k2__noise_level": 0.4150145231810624
+   },
+   "errores": {
+    "LightGBM": [
+     -0.3842,
+     0.3645
+    ],
+    "Neural": [
+     -0.4042,
+     0.3726
+    ],
+    "Arboles": [
+     -0.4085,
+     0.3777
+    ],
+    "SVR": [
+     -0.4605,
+     0.4524
+    ],
+    "GPR": [
+     -0.4344,
+     0.4351
+    ],
+    "CatBoost": [
+     -0.3853,
+     0.369
+    ],
+    "Hibrido": [
+     -0.4055,
+     0.3717
+    ],
+    "ANFIS": [
+     -0.456,
+     0.4165
+    ],
+    "Promedio": [
+     -0.3861,
+     0.357
+    ]
+   }
+  },
+  "6": {
+   "gpr_kernel": "0.942**2 * RBF(length_scale=[0.3, 100, 1.45, 1.48, 1.67, 1.48, 0.622, 2.25, 6.01, 1.3, 4.29, 1.87, 1.46]) + WhiteKernel(noise_level=0.362)",
+   "gpr_factor_banda": 1.31,
+   "gpr_kernel_params": {
+    "k1__k1__constant_value": 0.8871360206139068,
+    "k1__k2__length_scale": [
+     0.3,
+     100.00000000000004,
+     1.44818146006387,
+     1.4791048048318693,
+     1.6713157092971007,
+     1.4759704135385776,
+     0.6220872088250871,
+     2.252453115479147,
+     6.014663011442529,
+     1.3023103559664466,
+     4.2882988409978005,
+     1.871085108665184,
+     1.4632372263590663
+    ],
+    "k2__noise_level": 0.3622629653533237
+   },
+   "errores": {
+    "LightGBM": [
+     -0.5018,
+     0.4528
+    ],
+    "Neural": [
+     -0.5228,
+     0.463
+    ],
+    "Arboles": [
+     -0.5159,
+     0.4623
+    ],
+    "SVR": [
+     -0.5571,
+     0.5565
+    ],
+    "GPR": [
+     -0.5508,
+     0.5642
+    ],
+    "CatBoost": [
+     -0.4995,
+     0.4743
+    ],
+    "Hibrido": [
+     -0.5244,
+     0.4649
+    ],
+    "ANFIS": [
+     -0.5605,
+     0.501
+    ],
+    "Promedio": [
+     -0.5006,
+     0.4431
+    ]
+   }
+  },
+  "7": {
+   "gpr_kernel": "0.934**2 * RBF(length_scale=[0.3, 100, 1.8, 1.58, 1.74, 1.45, 0.614, 1.83, 8.92, 1.26, 3.94, 2.21, 1.61]) + WhiteKernel(noise_level=0.375)",
+   "gpr_factor_banda": 1.296,
+   "gpr_kernel_params": {
+    "k1__k1__constant_value": 0.8722116813947955,
+    "k1__k2__length_scale": [
+     0.3,
+     100.00000000000004,
+     1.8008789013165938,
+     1.5754565700918595,
+     1.736961163003758,
+     1.4540509250088225,
+     0.6143910699407049,
+     1.8333757133626283,
+     8.92064019429952,
+     1.2614047427897084,
+     3.9377722389333756,
+     2.209436912914751,
+     1.6056501338013935
+    ],
+    "k2__noise_level": 0.37547048914350495
+   },
+   "errores": {
+    "LightGBM": [
+     -0.5964,
+     0.5331
+    ],
+    "Neural": [
+     -0.6219,
+     0.5293
+    ],
+    "Arboles": [
+     -0.5982,
+     0.5447
+    ],
+    "SVR": [
+     -0.6468,
+     0.6615
+    ],
+    "GPR": [
+     -0.6559,
+     0.655
+    ],
+    "CatBoost": [
+     -0.5728,
+     0.5472
+    ],
+    "Hibrido": [
+     -0.6143,
+     0.552
+    ],
+    "ANFIS": [
+     -0.66,
+     0.5644
+    ],
+    "Promedio": [
+     -0.5734,
+     0.5156
+    ]
+   }
+  }
+ },
+ "segundos": 831,
+ "tabla": [
+  {
+   "horizonte_dias": 1,
+   "n": 2808,
+   "RMSE_LightGBM": 0.0733,
+   "RMSE_Neural": 0.0737,
+   "RMSE_Arboles": 0.0778,
+   "RMSE_SVR": 0.0852,
+   "RMSE_GPR": 0.0885,
+   "RMSE_CatBoost": 0.0733,
+   "RMSE_Hibrido": 0.0765,
+   "RMSE_ANFIS": 0.093,
+   "RMSE_Promedio": 0.0717,
+   "RMSE_Persistencia": 0.1476,
+   "RMSE_LightGBM_sobre_6m": 0.0474,
+   "RMSE_Neural_sobre_6m": 0.0814,
+   "RMSE_Arboles_sobre_6m": 0.0373,
+   "RMSE_SVR_sobre_6m": 0.1026,
+   "RMSE_GPR_sobre_6m": 0.0998,
+   "RMSE_CatBoost_sobre_6m": 0.0363,
+   "RMSE_Hibrido_sobre_6m": 0.0622,
+   "RMSE_ANFIS_sobre_6m": 0.0922,
+   "RMSE_Promedio_sobre_6m": 0.0424,
+   "factor_banda_GPR": 1.127,
+   "cobertura90_GPR_nativa": 0.868
+  },
+  {
+   "horizonte_dias": 2,
+   "n": 2805,
+   "RMSE_LightGBM": 0.0964,
+   "RMSE_Neural": 0.096,
+   "RMSE_Arboles": 0.101,
+   "RMSE_SVR": 0.1192,
+   "RMSE_GPR": 0.1209,
+   "RMSE_CatBoost": 0.0962,
+   "RMSE_Hibrido": 0.0996,
+   "RMSE_ANFIS": 0.1357,
+   "RMSE_Promedio": 0.0932,
+   "RMSE_Persistencia": 0.2547,
+   "RMSE_LightGBM_sobre_6m": 0.0722,
+   "RMSE_Neural_sobre_6m": 0.1098,
+   "RMSE_Arboles_sobre_6m": 0.0781,
+   "RMSE_SVR_sobre_6m": 0.1868,
+   "RMSE_GPR_sobre_6m": 0.1752,
+   "RMSE_CatBoost_sobre_6m": 0.0628,
+   "RMSE_Hibrido_sobre_6m": 0.0886,
+   "RMSE_ANFIS_sobre_6m": 0.2748,
+   "RMSE_Promedio_sobre_6m": 0.0762,
+   "factor_banda_GPR": 1.118,
+   "cobertura90_GPR_nativa": 0.873
+  },
+  {
+   "horizonte_dias": 3,
+   "n": 2804,
+   "RMSE_LightGBM": 0.1179,
+   "RMSE_Neural": 0.1278,
+   "RMSE_Arboles": 0.1233,
+   "RMSE_SVR": 0.1534,
+   "RMSE_GPR": 0.1483,
+   "RMSE_CatBoost": 0.1176,
+   "RMSE_Hibrido": 0.1229,
+   "RMSE_ANFIS": 0.1513,
+   "RMSE_Promedio": 0.114,
+   "RMSE_Persistencia": 0.3338,
+   "RMSE_LightGBM_sobre_6m": 0.0997,
+   "RMSE_Neural_sobre_6m": 0.1149,
+   "RMSE_Arboles_sobre_6m": 0.1114,
+   "RMSE_SVR_sobre_6m": 0.2645,
+   "RMSE_GPR_sobre_6m": 0.3396,
+   "RMSE_CatBoost_sobre_6m": 0.09,
+   "RMSE_Hibrido_sobre_6m": 0.1532,
+   "RMSE_ANFIS_sobre_6m": 0.4203,
+   "RMSE_Promedio_sobre_6m": 0.1239,
+   "factor_banda_GPR": 1.085,
+   "cobertura90_GPR_nativa": 0.874
+  },
+  {
+   "horizonte_dias": 4,
+   "n": 2803,
+   "RMSE_LightGBM": 0.1744,
+   "RMSE_Neural": 0.1787,
+   "RMSE_Arboles": 0.1789,
+   "RMSE_SVR": 0.216,
+   "RMSE_GPR": 0.2026,
+   "RMSE_CatBoost": 0.1734,
+   "RMSE_Hibrido": 0.1757,
+   "RMSE_ANFIS": 0.201,
+   "RMSE_Promedio": 0.1676,
+   "RMSE_Persistencia": 0.3875,
+   "RMSE_LightGBM_sobre_6m": 0.161,
+   "RMSE_Neural_sobre_6m": 0.1473,
+   "RMSE_Arboles_sobre_6m": 0.1646,
+   "RMSE_SVR_sobre_6m": 0.3707,
+   "RMSE_GPR_sobre_6m": 0.3848,
+   "RMSE_CatBoost_sobre_6m": 0.1346,
+   "RMSE_Hibrido_sobre_6m": 0.2321,
+   "RMSE_ANFIS_sobre_6m": 0.3942,
+   "RMSE_Promedio_sobre_6m": 0.1636,
+   "factor_banda_GPR": 1.251,
+   "cobertura90_GPR_nativa": 0.832
+  },
+  {
+   "horizonte_dias": 5,
+   "n": 2802,
+   "RMSE_LightGBM": 0.2383,
+   "RMSE_Neural": 0.2452,
+   "RMSE_Arboles": 0.2457,
+   "RMSE_SVR": 0.2902,
+   "RMSE_GPR": 0.2747,
+   "RMSE_CatBoost": 0.2399,
+   "RMSE_Hibrido": 0.2475,
+   "RMSE_ANFIS": 0.2709,
+   "RMSE_Promedio": 0.2335,
+   "RMSE_Persistencia": 0.4225,
+   "RMSE_LightGBM_sobre_6m": 0.2265,
+   "RMSE_Neural_sobre_6m": 0.2525,
+   "RMSE_Arboles_sobre_6m": 0.2484,
+   "RMSE_SVR_sobre_6m": 0.4861,
+   "RMSE_GPR_sobre_6m": 0.376,
+   "RMSE_CatBoost_sobre_6m": 0.2021,
+   "RMSE_Hibrido_sobre_6m": 0.2984,
+   "RMSE_ANFIS_sobre_6m": 0.3544,
+   "RMSE_Promedio_sobre_6m": 0.2375,
+   "factor_banda_GPR": 1.306,
+   "cobertura90_GPR_nativa": 0.806
+  },
+  {
+   "horizonte_dias": 6,
+   "n": 2801,
+   "RMSE_LightGBM": 0.2971,
+   "RMSE_Neural": 0.3082,
+   "RMSE_Arboles": 0.304,
+   "RMSE_SVR": 0.3568,
+   "RMSE_GPR": 0.3412,
+   "RMSE_CatBoost": 0.3047,
+   "RMSE_Hibrido": 0.3092,
+   "RMSE_ANFIS": 0.3316,
+   "RMSE_Promedio": 0.2934,
+   "RMSE_Persistencia": 0.4507,
+   "RMSE_LightGBM_sobre_6m": 0.3118,
+   "RMSE_Neural_sobre_6m": 0.3969,
+   "RMSE_Arboles_sobre_6m": 0.3323,
+   "RMSE_SVR_sobre_6m": 0.5865,
+   "RMSE_GPR_sobre_6m": 0.3786,
+   "RMSE_CatBoost_sobre_6m": 0.3077,
+   "RMSE_Hibrido_sobre_6m": 0.4172,
+   "RMSE_ANFIS_sobre_6m": 0.3717,
+   "RMSE_Promedio_sobre_6m": 0.3323,
+   "factor_banda_GPR": 1.31,
+   "cobertura90_GPR_nativa": 0.802
+  },
+  {
+   "horizonte_dias": 7,
+   "n": 2800,
+   "RMSE_LightGBM": 0.3518,
+   "RMSE_Neural": 0.3598,
+   "RMSE_Arboles": 0.355,
+   "RMSE_SVR": 0.4183,
+   "RMSE_GPR": 0.3977,
+   "RMSE_CatBoost": 0.3618,
+   "RMSE_Hibrido": 0.3692,
+   "RMSE_ANFIS": 0.3769,
+   "RMSE_Promedio": 0.3466,
+   "RMSE_Persistencia": 0.4845,
+   "RMSE_LightGBM_sobre_6m": 0.3961,
+   "RMSE_Neural_sobre_6m": 0.4204,
+   "RMSE_Arboles_sobre_6m": 0.4262,
+   "RMSE_SVR_sobre_6m": 0.6841,
+   "RMSE_GPR_sobre_6m": 0.412,
+   "RMSE_CatBoost_sobre_6m": 0.4057,
+   "RMSE_Hibrido_sobre_6m": 0.4396,
+   "RMSE_ANFIS_sobre_6m": 0.4275,
+   "RMSE_Promedio_sobre_6m": 0.4078,
+   "factor_banda_GPR": 1.296,
+   "cobertura90_GPR_nativa": 0.806
+  }
+ ]
+}

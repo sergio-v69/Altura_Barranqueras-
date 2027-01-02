@@ -17,7 +17,7 @@
   --bg:#f2f4f1; --panel:#ffffff; --ink:#14211e; --ink2:#55605c; --line:#d9ded9; --grid:#e6e9e5;
   --accent:#16507a; --itaipu:#2a78d6; --iguazu:#eb6834; --paraguay:#1baf7a;
   --warn:#c98500; --crit:#d23c3b; --low:#7a8b86; --ok:#1d7a4e;
-  --band:rgba(42,120,214,.16); --sim:#16507a; --base:#9aa6a2; --m1:#4a3aa7; --mc:#b8336a; --mcband:rgba(184,51,106,.13); --ml:#0a7f3f; --mlband:rgba(10,127,63,.14); --nn:#8e44ad; --arb:#a0522d; --ina:#eb6834; --yac:#4a3aa7; --yband:rgba(74,58,167,.14);
+  --band:rgba(42,120,214,.16); --sim:#16507a; --base:#9aa6a2; --m1:#4a3aa7; --mc:#b8336a; --mcband:rgba(184,51,106,.13); --ml:#0a7f3f; --mlband:rgba(10,127,63,.14); --nn:#8e44ad; --arb:#a0522d; --svr:#00838f; --gpr:#1565c0; --gprband:rgba(21,101,192,.13); --cat:#c2185b; --hib:#6d4c41; --anf:#f39c12; --prom:#111111; --ina:#eb6834; --yac:#4a3aa7; --yband:rgba(74,58,167,.14);
   --f-body:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
   --f-mono:ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace;
   --tab-h:62px;
@@ -26,12 +26,12 @@
   --bg:#111816; --panel:#18211e; --ink:#e8eeeb; --ink2:#a5b1ac; --line:#2c3833; --grid:#24302b;
   --accent:#7cb6e6; --itaipu:#3987e5; --iguazu:#d95926; --paraguay:#199e70;
   --warn:#e0a128; --crit:#e66767; --low:#8fa09a; --ok:#4cc38a;
-  --band:rgba(57,135,229,.22); --sim:#7cb6e6; --base:#5d6b66; --m1:#9085e9; --mc:#e87ba4; --mcband:rgba(232,123,164,.17); --ml:#3fbf6f; --mlband:rgba(63,191,111,.18); --nn:#c39bd3; --arb:#e0a070; --ina:#f08a4b; --yac:#9085e9; --yband:rgba(144,133,233,.2); color-scheme:dark}}
+  --band:rgba(57,135,229,.22); --sim:#7cb6e6; --base:#5d6b66; --m1:#9085e9; --mc:#e87ba4; --mcband:rgba(232,123,164,.17); --ml:#3fbf6f; --mlband:rgba(63,191,111,.18); --nn:#c39bd3; --arb:#e0a070; --svr:#4dd0e1; --gpr:#64b5f6; --gprband:rgba(100,181,246,.17); --cat:#f48fb1; --hib:#bcaaa4; --anf:#ffcc80; --prom:#ffffff; --ina:#f08a4b; --yac:#9085e9; --yband:rgba(144,133,233,.2); color-scheme:dark}}
 :root[data-theme="dark"]{
   --bg:#111816; --panel:#18211e; --ink:#e8eeeb; --ink2:#a5b1ac; --line:#2c3833; --grid:#24302b;
   --accent:#7cb6e6; --itaipu:#3987e5; --iguazu:#d95926; --paraguay:#199e70;
   --warn:#e0a128; --crit:#e66767; --low:#8fa09a; --ok:#4cc38a;
-  --band:rgba(57,135,229,.22); --sim:#7cb6e6; --base:#5d6b66; --m1:#9085e9; --mc:#e87ba4; --mcband:rgba(232,123,164,.17); --ml:#3fbf6f; --mlband:rgba(63,191,111,.18); --nn:#c39bd3; --arb:#e0a070; --ina:#f08a4b; --yac:#9085e9; --yband:rgba(144,133,233,.2); color-scheme:dark}
+  --band:rgba(57,135,229,.22); --sim:#7cb6e6; --base:#5d6b66; --m1:#9085e9; --mc:#e87ba4; --mcband:rgba(232,123,164,.17); --ml:#3fbf6f; --mlband:rgba(63,191,111,.18); --nn:#c39bd3; --arb:#e0a070; --svr:#4dd0e1; --gpr:#64b5f6; --gprband:rgba(100,181,246,.17); --cat:#f48fb1; --hib:#bcaaa4; --anf:#ffcc80; --prom:#ffffff; --ina:#f08a4b; --yac:#9085e9; --yband:rgba(144,133,233,.2); color-scheme:dark}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.4}
 body{padding-bottom:calc(var(--tab-h) + env(safe-area-inset-bottom))}
@@ -289,9 +289,28 @@ nav.tabs button[aria-selected="true"]{color:var(--accent);font-weight:700}
       </div>
     </div>
 
+
+    <div class="card" id="cModelos" hidden>
+      <h2>Comparación de modelos de aprendizaje automático</h2>
+      <p class="meta" style="display:block;margin:-2px 0 6px">Pronóstico de la altura en Barranqueras con 8 modelos de distintas familias. La línea gruesa es el <b>promedio de todos</b>; la franja azul es la incertidumbre propia del proceso gaussiano (GPR). Tocá un nombre de la leyenda para mostrarlo u ocultarlo.</p>
+      <svg class="ch" id="chModelos" viewBox="0 0 360 250" role="img" aria-label="Pronósticos de los modelos de aprendizaje automático y su promedio"></svg>
+      <div class="tip" id="tipModelos"></div>
+      <div class="leg" id="legModelos" style="flex-wrap:wrap"></div>
+      <div style="overflow-x:auto;margin-top:8px"><table class="dias" id="tModelos"></table></div>
+      <details style="margin-top:8px"><summary style="cursor:pointer;font-size:13px;font-weight:700">Qué es cada modelo</summary>
+        <ul style="font-size:12.5px;line-height:1.45;padding-left:18px;margin:6px 0 0">
+          <li><b>LightGBM</b> y <b>CatBoost</b>: impulso de gradiente; árboles en serie donde cada uno corrige el error del anterior. CatBoost usa además la estación del año como variable categórica.</li>
+          <li><b>Árboles</b>: bosque de árboles independientes promediados (Random Forest + Extra Trees).</li>
+          <li><b>Neural</b>: ensamble de 5 redes neuronales (perceptrón multicapa).</li>
+          <li><b>SVR</b>: regresión de vectores de soporte con kernel radial (RBF); curvas suaves, generaliza bien.</li>
+          <li><b>GPR</b>: proceso gaussiano (kriging temporal); da la media y su banda de incertidumbre de forma nativa.</li>
+          <li><b>Híbrido</b>: la ecuación física (tránsito de caudales + curva altura–caudal, que conserva la masa) y una red neuronal que corrige solo su error.</li>
+          <li><b>ANFIS</b>: sistema neuro-difuso con 10 reglas del tipo «si Corrientes sube y Yacyretá aumenta, entonces…».</li>
+        </ul></details>
+    </div>
     <div class="card" id="cMetodos" hidden>
       <h2>Métodos de aprendizaje automático</h2>
-      <p class="meta" style="display:block;margin:-2px 0 8px">Tres modelos aprenden de 20 años de datos el cambio de altura en Barranqueras a 1–7 días, con las mismas variables (alturas aguas arriba, caudales de Itaipú, Iguazú, Yacyretá y del Paraguay, y la ecuación física M5/M1b): <b>ML</b> = LightGBM (árboles en serie, boosting); <b>Neural</b> = red neuronal (ensamble de 5 perceptrones multicapa); <b>Árboles</b> = bosque de árboles de decisión (Random Forest + Extra Trees). Error medio (RMSE, cm) en la validación 2019–2026, reentrenando cada año solo con datos anteriores:</p>
+      <p class="meta" style="display:block;margin:-2px 0 8px">Los modelos aprenden de 20 años de datos el cambio de altura en Barranqueras a 1–7 días, con las mismas variables (alturas aguas arriba, caudales de Itaipú, Iguazú, Yacyretá y del Paraguay, y la ecuación física M5/M1b): <b>ML</b> = LightGBM (árboles en serie, boosting); <b>Neural</b> = red neuronal (ensamble de 5 perceptrones multicapa); <b>Árboles</b> = bosque de árboles de decisión (Random Forest + Extra Trees). Error medio (RMSE, cm) en la validación 2019–2026, reentrenando cada año solo con datos anteriores:</p>
       <div style="overflow-x:auto"><table class="dias" id="tMet"></table></div>
       <p class="meta" style="display:block;margin:8px 0 0">Más allá de 4–5 días el error crece en todos porque depende de la lluvia que todavía no cayó. La banda de cada método sale de sus errores de validación (90 %).</p>
     </div>
@@ -805,11 +824,33 @@ function drawRed(){
     filas+=`<tr${b?' style="background:color-mix(in srgb,var(--accent) 8%,transparent)"':''}><td>${b?'<b>'+e.n+'</b>':e.n}${e.rio==='Iguazú'?'<small>Iguazú</small>':''}</td><td class="num">${fmt(e.h)}<small>${dd(e.f)}</small></td><td class="num">${sg(e.d1)}<small style="white-space:nowrap">3 d: ${sg(e.d3)}</small></td><td style="color:${c};font-weight:600;font-size:12.5px">${ico[e.estado]||''} ${e.estado}</td><td class="num">${fmt(e.pico.h)}<small>${dd(e.pico.f)}${e.pico.dias?' (−'+e.pico.dias+' d)':' (hoy)'}</small></td></tr>`});
   $('tblRed').innerHTML='<tr><th>Escala</th><th>Altura</th><th>24 h</th><th>Estado</th><th>Pico</th></tr>'+filas;
 }
+const MODS=[['LightGBM','--ml','2 3'],['Neural','--nn',''],['Arboles','--arb','5 3'],['SVR','--svr',''],['GPR','--gpr','4 2'],['CatBoost','--cat','1 2'],['Hibrido','--hib','6 2 1 2'],['ANFIS','--anf','3 3']];
+const MODN={LightGBM:'LightGBM',Neural:'Neural',Arboles:'Árboles',SVR:'SVR',GPR:'GPR',CatBoost:'CatBoost',Hibrido:'Híbrido',ANFIS:'ANFIS',Promedio:'Promedio'};
+let modOcultos=new Set();
+function drawModelos(){const c=$('cModelos');if(!c)return;const F=(META&&META.FAM)||{};const PR=(META&&META.PROM)||[];
+  if(!PR.length){c.hidden=true;return}c.hidden=false;const f=D.fechas[t0],fut=7;
+  const ser=MODS.filter(([k])=>F[k]&&F[k].length&&!modOcultos.has(k)).flatMap(([k,col,da])=>serieDe(F[k].filter(p=>p.f>f),f,fut,{c:col,w:1.3,dash:da,n:MODN[k]}));
+  const prom=PR.filter(p=>p.f>f); const sp=serieDe(prom,f,fut,{c:'--prom',w:3.4,n:'Promedio',pico:1});
+  const g=(F.GPR||[]).filter(p=>p.f>f);
+  grafico($('chModelos'),$('tipModelos'),{past:Math.min(14,rngPast('main')),fut,bandas:(g.length&&!modOcultos.has('GPR'))?[{lo:g.map(p=>p.lo),hi:g.map(p=>p.hi),c:'--gprband'}]:[],
+    series:ser.concat(sp),puntos:[]});
+  $('legModelos').innerHTML=`<span style="font-weight:800"><i style="border-color:var(--prom);border-top-width:4px"></i>Promedio de todos</span>`+
+    MODS.filter(([k])=>F[k]&&F[k].length).map(([k,col,da])=>`<span data-m="${k}" style="cursor:pointer;${modOcultos.has(k)?'opacity:.35;text-decoration:line-through':''}"><i style="border-color:var(${col});border-top-width:2px;${da?'border-top-style:dashed':''}"></i>${MODN[k]}</span>`).join('');
+  $('legModelos').querySelectorAll('[data-m]').forEach(e=>e.onclick=()=>{const k=e.dataset.m;modOcultos.has(k)?modOcultos.delete(k):modOcultos.add(k);drawModelos()});
+  // tabla por día
+  const ks=MODS.map(m=>m[0]).filter(k=>F[k]&&F[k].length);
+  let tr='<tr><th>Día</th><th style="color:var(--prom)">Promedio</th>'+ks.map(k=>`<th>${MODN[k]}</th>`).join('')+'</tr>';
+  prom.forEach(p=>{tr+=`<tr><td>${dname(p.f)} ${dl(p.f)}</td><td class="num"><b>${fmt(p.m)}</b><small>${fmt(p.lo)}–${fmt(p.hi)}</small></td>`+ks.map(k=>{const q=F[k].find(x=>x.f===p.f);return `<td class="num">${q?fmt(q.m):'–'}</td>`}).join('')+'</tr>'});
+  $('tModelos').innerHTML=tr}
 function drawMetodos(){const M=(META&&META.ml_metodos)||[];const c=$('cMetodos');if(!c)return;if(!M.length){c.hidden=true;return}c.hidden=false;
   const cm=v=>v==null?'–':Math.round(v*100);const best=r=>Math.min(r.RMSE_Neural,r.RMSE_Arboles,r.RMSE_LightGBM);
   const td=(r,k)=>{const v=r['RMSE_'+k];return `<td class="num"${v===best(r)?' style="font-weight:800;color:var(--ok)"':''}>${cm(v)}</td>`};
-  $('tMet').innerHTML='<tr><th>Días</th><th>ML</th><th>Neural</th><th>Árboles</th><th>Promedio de los 3</th><th>Persistencia</th></tr>'+
-    M.map(r=>`<tr><td>${r.horizonte_dias}</td>${td(r,'LightGBM')}${td(r,'Neural')}${td(r,'Arboles')}<td class="num">${cm(r['RMSE_Ensamble 3'])}</td><td class="num">${cm(r.RMSE_Persistencia)}</td></tr>`).join('')}
+  const ks=['LightGBM','Neural','Arboles','SVR','GPR','CatBoost','Hibrido','ANFIS'].filter(k=>M[0]['RMSE_'+k]!=null);
+  const best2=r=>Math.min(...ks.map(k=>r['RMSE_'+k]),r.RMSE_Promedio??9);
+  const td2=(r,k)=>{const v=r['RMSE_'+k];return `<td class="num"${v===best2(r)?' style="font-weight:800;color:var(--ok)"':''}>${cm(v)}</td>`};
+  const pk=M[0].RMSE_Promedio!=null?'Promedio':'Ensamble 3';
+  $('tMet').innerHTML='<tr><th>Días</th>'+ks.map(k=>`<th>${MODN[k]}</th>`).join('')+`<th>Promedio${pk==='Promedio'?' de todos':' de los 3'}</th><th>Persistencia</th></tr>`+
+    M.map(r=>`<tr><td>${r.horizonte_dias}</td>${ks.map(k=>td2(r,k)).join('')}${td2(r,pk)}<td class="num">${cm(r.RMSE_Persistencia)}</td></tr>`).join('')}
 function serieDe(A,f,fut,o){const v=[...Array(fut)].map((_,k)=>{const p=A.find(q=>q.f===addDays(f,k+1));return p?p.m:null});const n=v.findIndex(x=>x==null),L=n<0?fut:n;return L?[{...o,v:v.slice(0,L)}]:[]}
 function renderHoy(){
   rngUI();
@@ -820,6 +861,7 @@ function renderHoy(){
   try{drawC16()}catch(e){console.error(e)}
   try{drawRed()}catch(e){console.error(e)}
   try{drawMetodos()}catch(e){console.error(e)}
+  try{drawModelos()}catch(e){console.error(e)}
   $('hH').innerHTML=`${fmt(h)}<span>m</span>`;
   $('hFecha').textContent=`${dname(f)} ${dl(f)}/${f.slice(0,4)}`+(META.directo===f?' · lectura directa INA':'');
   const [t,c]=estado(h); const pl=$('hPill'); pl.textContent=t; pl.className='pill '+c;

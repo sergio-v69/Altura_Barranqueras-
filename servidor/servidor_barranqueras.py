@@ -61,6 +61,8 @@ ML_SCRIPT = BASE / "ml" / "pronostico_operativo.py"
 ML_JSON = BASE / "ml" / "resultados" / "pronostico_operativo.json"
 ML2_SCRIPT = BASE / "ml" / "modelos_neural_arboles.py"                  # métodos Neural y Árboles
 ML2_JSON = BASE / "ml" / "resultados" / "pronostico_neural_arboles.json"
+ML3_SCRIPT = BASE / "ml" / "modelos_familias.py"                        # SVR, GPR, CatBoost, Híbrido, ANFIS
+ML3_JSON = BASE / "ml" / "resultados" / "pronostico_familias.json"
 PARAM = BASE / "resultados" / "parametros.json"
 INDEX = next((p for p in (BASE / "servidor" / "index.html", AQUI / "index.html") if p.exists()), BASE / "servidor" / "index.html")
 DIAS_API = 400   # 1 año de datos previos para los gráficos + 35 días de arranque
@@ -590,6 +592,15 @@ def correr_ml():
         p2.wait()
         if p2.returncode != 0:
             log("   métodos neural y árboles: terminó con error (se sigue con LightGBM)")
+    if ML3_SCRIPT.exists() and (BASE / "ml" / "resultados" / "D_familias_resumen.json").exists():
+        p3 = subprocess.Popen([sys.executable, str(ML3_SCRIPT), "--operativo"], cwd=str(BASE / "ml"), stdout=subprocess.PIPE, env=env,
+                              stderr=subprocess.STDOUT, text=True, encoding="utf-8", errors="replace")
+        for linea in p3.stdout:
+            if linea.strip():
+                log("   ML3 " + linea.rstrip())
+        p3.wait()
+        if p3.returncode != 0:
+            log("   familias SVR/GPR/CatBoost/Híbrido/ANFIS: terminó con error")
     return "ok"
 
 
@@ -1304,11 +1315,30 @@ def datos_api(hasta=None):
                        for p in j["pronostico"]]
         except Exception:
             pass
+    fam, prom = {}, []
+    if ML3_JSON.exists():
+        try:
+            j = json.load(open(ML3_JSON, encoding="utf-8"))
+            if j.get("emision") == t0:
+                fam = {k: [{"f": p["fecha"], "m": round(p["m"], 2), "lo": round(p["lo"], 2), "hi": round(p["hi"], 2)} for p in v]
+                       for k, v in j["modelos"].items() if v}
+                todos = dict(fam); todos.update({"LightGBM": ml, "Neural": nn, "Arboles": arb})
+                todos = {k: v for k, v in todos.items() if v}
+                fam.update({"LightGBM": ml, "Neural": nn, "Arboles": arb})
+                eq = j.get("errores_promedio", {})
+                for h, fch in enumerate(sorted({p["f"] for v in todos.values() for p in v}), start=1):
+                    vals = [p["m"] for v in todos.values() for p in v if p["f"] == fch]
+                    if len(vals) >= 3:
+                        mp = sum(vals) / len(vals); q = eq.get(str(h), [-0.1, 0.1])
+                        prom.append({"f": fch, "m": round(mp, 2), "lo": round(mp + min(q[0], -0.02), 2), "hi": round(mp + max(q[1], 0.02), 2),
+                                     "n": len(vals)})
+        except Exception as e:
+            log(f"   familias ML: {e}")
     out = {
         "ok": True, "t0": t0, "D": {"fechas": dias[-n:], "QI": r(QI[-n:], 0), "QG": r(QG[-n:], 0), "QP": r(QP[-n:], 0), "H": r(H[-n:], 2), "QY": r(QY[-n:], 0),
               **{k: r(col(c)[-n:], 0) for k, c in AGUAS_ARRIBA.items()}, "QMAX": qmax},
         "senales": senales, "red": red,
-        "obs_hasta": obs, "ML": ml, "ml_emision": ml_emi, "NN": nn, "ARB": arb, "ml_disponible": ML_SCRIPT.exists(),
+        "obs_hasta": obs, "ML": ml, "ml_emision": ml_emi, "NN": nn, "ARB": arb, "FAM": fam, "PROM": prom, "ml_disponible": ML_SCRIPT.exists(),
         "INA": [{"f": x["fecha"], "m": x["medio"], "lo": x["inferior"] if x["inferior"] is not None else x["medio"],
                  "hi": x["superior"] if x["superior"] is not None else x["medio"]} for x in ina if x["medio"] is not None],
         "ina_emision": ina_emi, "actualizado": act["fin"] if act else None, "actualizado_ok": bool(act["ok"]) if act else None,

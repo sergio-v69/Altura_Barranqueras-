@@ -1,0 +1,304 @@
+{
+ "emision": "2027-01-02",
+ "altura_inicial_m": 8.1,
+ "segundos": 91.4,
+ "modelos": {
+  "SVR": [
+   {
+    "fecha": "2027-01-03",
+    "h": 1,
+    "m": 8.157,
+    "lo": 8.015,
+    "hi": 8.286
+   },
+   {
+    "fecha": "2027-01-04",
+    "h": 2,
+    "m": 8.113,
+    "lo": 7.919,
+    "hi": 8.292
+   },
+   {
+    "fecha": "2027-01-05",
+    "h": 3,
+    "m": 8.087,
+    "lo": 7.848,
+    "hi": 8.316
+   },
+   {
+    "fecha": "2027-01-06",
+    "h": 4,
+    "m": 8.068,
+    "lo": 7.714,
+    "hi": 8.4
+   },
+   {
+    "fecha": "2027-01-07",
+    "h": 5,
+    "m": 8.036,
+    "lo": 7.575,
+    "hi": 8.488
+   },
+   {
+    "fecha": "2027-01-08",
+    "h": 6,
+    "m": 8.051,
+    "lo": 7.493,
+    "hi": 8.607
+   },
+   {
+    "fecha": "2027-01-09",
+    "h": 7,
+    "m": 8.115,
+    "lo": 7.468,
+    "hi": 8.776
+   }
+  ],
+  "GPR": [
+   {
+    "fecha": "2027-01-03",
+    "h": 1,
+    "m": 8.103,
+    "lo": 7.945,
+    "hi": 8.26
+   },
+   {
+    "fecha": "2027-01-04",
+    "h": 2,
+    "m": 8.025,
+    "lo": 7.816,
+    "hi": 8.234
+   },
+   {
+    "fecha": "2027-01-05",
+    "h": 3,
+    "m": 7.981,
+    "lo": 7.684,
+    "hi": 8.278
+   },
+   {
+    "fecha": "2027-01-06",
+    "h": 4,
+    "m": 7.842,
+    "lo": 7.385,
+    "hi": 8.298
+   },
+   {
+    "fecha": "2027-01-07",
+    "h": 5,
+    "m": 7.736,
+    "lo": 7.12,
+    "hi": 8.351
+   },
+   {
+    "fecha": "2027-01-08",
+    "h": 6,
+    "m": 7.503,
+    "lo": 6.754,
+    "hi": 8.251
+   },
+   {
+    "fecha": "2027-01-09",
+    "h": 7,
+    "m": 7.462,
+    "lo": 6.607,
+    "hi": 8.318
+   }
+  ],
+  "CatBoost": [
+   {
+    "fecha": "2027-01-03",
+    "h": 1,
+    "m": 8.08,
+    "lo": 7.962,
+    "hi": 8.187
+   },
+   {
+    "fecha": "2027-01-04",
+    "h": 2,
+    "m": 8.057,
+    "lo": 7.904,
+    "hi": 8.197
+   },
+   {
+    "fecha": "2027-01-05",
+    "h": 3,
+    "m": 7.973,
+    "lo": 7.785,
+    "hi": 8.149
+   },
+   {
+    "fecha": "2027-01-06",
+    "h": 4,
+    "m": 7.877,
+    "lo": 7.584,
+    "hi": 8.142
+   },
+   {
+    "fecha": "2027-01-07",
+    "h": 5,
+    "m": 7.75,
+    "lo": 7.364,
+    "hi": 8.119
+   },
+   {
+    "fecha": "2027-01-08",
+    "h": 6,
+    "m": 7.642,
+    "lo": 7.143,
+    "hi": 8.116
+   },
+   {
+    "fecha": "2027-01-09",
+    "h": 7,
+    "m": 7.558,
+    "lo": 6.985,
+    "hi": 8.105
+   }
+  ],
+  "Hibrido": [
+   {
+    "fecha": "2027-01-03",
+    "h": 1,
+    "m": 8.146,
+    "lo": 8.022,
+    "hi": 8.254
+   },
+   {
+    "fecha": "2027-01-04",
+    "h": 2,
+    "m": 8.12,
+    "lo": 7.96,
+    "hi": 8.256
+   },
+   {
+    "fecha": "2027-01-05",
+    "h": 3,
+    "m": 8.063,
+    "lo": 7.868,
+    "hi": 8.235
+   },
+   {
+    "fecha": "2027-01-06",
+    "h": 4,
+    "m": 7.894,
+    "lo": 7.606,
+    "hi": 8.161
+   },
+   {
+    "fecha": "2027-01-07",
+    "h": 5,
+    "m": 7.841,
+    "lo": 7.436,
+    "hi": 8.213
+   },
+   {
+    "fecha": "2027-01-08",
+    "h": 6,
+    "m": 7.903,
+    "lo": 7.379,
+    "hi": 8.368
+   },
+   {
+    "fecha": "2027-01-09",
+    "h": 7,
+    "m": 7.987,
+    "lo": 7.373,
+    "hi": 8.539
+   }
+  ],
+  "ANFIS": [
+   {
+    "fecha": "2027-01-03",
+    "h": 1,
+    "m": 8.05,
+    "lo": 7.921,
+    "hi": 8.206
+   },
+   {
+    "fecha": "2027-01-04",
+    "h": 2,
+    "m": 7.954,
+    "lo": 7.75,
+    "hi": 8.185
+   },
+   {
+    "fecha": "2027-01-05",
+    "h": 3,
+    "m": 7.85,
+    "lo": 7.611,
+    "hi": 8.092
+   },
+   {
+    "fecha": "2027-01-06",
+    "h": 4,
+    "m": 7.786,
+    "lo": 7.468,
+    "hi": 8.103
+   },
+   {
+    "fecha": "2027-01-07",
+    "h": 5,
+    "m": 7.726,
+    "lo": 7.27,
+    "hi": 8.142
+   },
+   {
+    "fecha": "2027-01-08",
+    "h": 6,
+    "m": 7.668,
+    "lo": 7.108,
+    "hi": 8.169
+   },
+   {
+    "fecha": "2027-01-09",
+    "h": 7,
+    "m": 7.628,
+    "lo": 6.968,
+    "hi": 8.192
+   }
+  ]
+ },
+ "reglas_ANFIS_h1": [
+  "dH_1 medio y dH_3 bajo y dM1b alto y Ita_tend7 medio y gap_Ita alto y dQYaf_3 alto y dH_Corrientes_1 medio y dQ_Yacyreta_ef_3 alto",
+  "dH_1 medio y dH_3 medio y dM1b medio y Ita_tend7 bajo y gap_Ita muy bajo y dQYaf_3 medio y dH_Corrientes_1 medio y dQ_Yacyreta_ef_3 medio",
+  "dH_1 alto y dH_3 alto y dM1b bajo y Ita_tend7 medio y gap_Ita bajo y dQYaf_3 muy bajo y dH_Corrientes_1 alto y dQ_Yacyreta_ef_3 muy bajo",
+  "dH_1 bajo y dH_3 muy bajo y dM1b muy bajo y Ita_tend7 muy bajo y gap_Ita muy bajo y dQYaf_3 bajo y dH_Corrientes_1 muy bajo y dQ_Yacyreta_ef_3 bajo",
+  "dH_1 muy alto y dH_3 muy alto y dM1b alto y Ita_tend7 muy alto y gap_Ita alto y dQYaf_3 medio y dH_Corrientes_1 muy alto y dQ_Yacyreta_ef_3 bajo",
+  "dH_1 alto y dH_3 alto y dM1b alto y Ita_tend7 alto y gap_Ita alto y dQYaf_3 medio y dH_Corrientes_1 alto y dQ_Yacyreta_ef_3 medio",
+  "dH_1 medio y dH_3 medio y dM1b bajo y Ita_tend7 medio y gap_Ita alto y dQYaf_3 medio y dH_Corrientes_1 medio y dQ_Yacyreta_ef_3 medio",
+  "dH_1 muy alto y dH_3 muy alto y dM1b muy alto y Ita_tend7 muy alto y gap_Ita muy alto y dQYaf_3 muy alto y dH_Corrientes_1 muy alto y dQ_Yacyreta_ef_3 muy alto",
+  "dH_1 muy bajo y dH_3 muy bajo y dM1b bajo y Ita_tend7 bajo y gap_Ita medio y dQYaf_3 medio y dH_Corrientes_1 muy bajo y dQ_Yacyreta_ef_3 alto",
+  "dH_1 muy alto y dH_3 alto y dM1b muy alto y Ita_tend7 muy alto y gap_Ita alto y dQYaf_3 muy alto y dH_Corrientes_1 muy alto y dQ_Yacyreta_ef_3 muy alto"
+ ],
+ "errores_promedio": {
+  "1": [
+   -0.1162,
+   0.107
+  ],
+  "2": [
+   -0.1509,
+   0.1425
+  ],
+  "3": [
+   -0.1806,
+   0.1654
+  ],
+  "4": [
+   -0.2808,
+   0.2542
+  ],
+  "5": [
+   -0.3861,
+   0.357
+  ],
+  "6": [
+   -0.5006,
+   0.4431
+  ],
+  "7": [
+   -0.5734,
+   0.5156
+  ]
+ }
+}

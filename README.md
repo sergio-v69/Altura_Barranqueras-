@@ -605,3 +605,27 @@ Horarios: además de las corridas completas de las 11:37 y 18:07 y la revisión 
   Los tres rinden parecido; el promedio de los tres es el mejor en todos los horizontes (1–2 cm menos). Por encima de 6 m: a 1 día Árboles 4 cm, LightGBM 5 cm, Neural 8 cm.
 - Operativo: `python ml/modelos_neural_arboles.py --operativo` (≈1–3 min) después de `pronostico_operativo.py`, dentro de `correr_ml()` del servidor (también en GitHub Actions). Escribe `ml/resultados/pronostico_neural_arboles.json`; `datos_api` lo publica como `NN` y `ARB` si se emitió con la última altura. Para revalidar: `--validar` (≈20 min).
 - App: curvas «Neural» y «Árboles» en el gráfico «Próximos días», columnas en la tabla de días y tarjeta «Métodos de aprendizaje automático» con la tabla de errores.
+
+### 47. Otras familias de aprendizaje automático, híbrido físico y promedio de todos (ene-2027)
+- `ml/modelos_familias.py` agrega cinco modelos con las mismas variables y la misma validación walk-forward 2019–2026:
+  - **SVR**: vectores de soporte con kernel radial (RBF), entradas estandarizadas.
+  - **GPR**: proceso gaussiano (kriging temporal) con media lineal y kernel RBF anisótropo + ruido sobre 13 variables clave; últimos 3.000 días; kernel ajustado con 2006–2018. Banda nativa ±1,645 σ con factor de calibración de la validación (1,09–1,31; sin calibrar cubría 80–87 %).
+  - **CatBoost**: boosting con la estación del año como variable categórica.
+  - **Híbrido física + red**: incremento de la ecuación física M1b con los caudales medidos (Muskingum + curva H–Q, conserva la masa) + red neuronal sobre el residuo. No es una PINN de Saint-Venant: la física entra como modelo base, no en la función de pérdida.
+  - **ANFIS**: Takagi-Sugeno de primer orden, 10 reglas (k-means, pertenencias gaussianas) sobre 8 variables, consecuentes lineales por mínimos cuadrados. Las reglas en texto van en `pronostico_familias.json` (`reglas_ANFIS_h1`).
+- **Promedio de todos** (LightGBM, Neural, Árboles, SVR, GPR, CatBoost, Híbrido, ANFIS): banda del 90 % con los cuantiles 5–95 % de su error de validación.
+- RMSE walk-forward 2019–2026 en cm (`ml/resultados/D_familias_RMSE.csv`):
+
+| Días | LightGBM | Neural | Árboles | SVR | GPR | CatBoost | Híbrido | ANFIS | **Promedio** | Persistencia |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 1 | 7 | 7 | 8 | 9 | 9 | 7 | 8 | 9 | **7** | 15 |
+| 2 | 10 | 10 | 10 | 12 | 12 | 10 | 10 | 14 | **9** | 26 |
+| 3 | 12 | 13 | 12 | 15 | 15 | 12 | 12 | 15 | **11** | 33 |
+| 4 | 17 | 18 | 18 | 22 | 20 | 17 | 18 | 20 | **17** | 39 |
+| 5 | 24 | 25 | 25 | 29 | 27 | 24 | 25 | 27 | **23** | 42 |
+| 6 | 30 | 31 | 30 | 36 | 34 | 31 | 31 | 33 | **29** | 45 |
+| 7 | 35 | 36 | 36 | 42 | 40 | 36 | 37 | 38 | **35** | 48 |
+
+  El promedio es el mejor o empata en todos los horizontes. Por encima de 6 m rinden mejor los de boosting (CatBoost 4–20 cm a 1–5 días) y Árboles a 1 día (4 cm); SVR y GPR son los más débiles en aguas altas.
+- Operativo: `--operativo` (≈1,5 min) en `correr_ml()` después de LightGBM y Neural/Árboles. `datos_api` publica `FAM` (cada modelo) y `PROM` (promedio, con n modelos). `catboost` se agregó a `servidor/requirements.txt`.
+- App: tarjeta «Comparación de modelos de aprendizaje automático» (gráfico con los 8 modelos, el promedio en línea gruesa, banda del GPR, leyenda que oculta o muestra cada modelo, tabla por día y explicación de cada modelo) y la tabla de errores con todos.

@@ -5,6 +5,7 @@ numpy>=1.23
 scipy>=1.9
 scikit-learn>=1.2
 lightgbm>=3.3
+catboost>=1.2   # modelo CatBoost (ml/modelos_familias.py)
 certifi
 openpyxl>=3.0   # Excel de pronósticos (pronosticos/Pronosticos_Barranqueras.xlsx)
 pillow     # lectura del TabProno del INA (servidor/ina_tabprono.py)

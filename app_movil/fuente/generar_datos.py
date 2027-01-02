@@ -100,10 +100,12 @@ def main(destino=None):
         print("canal 16: no se pudieron leer las lecturas", e)
     try:                                                         # validación de los métodos Neural y Árboles
         import csv as _csv
-        fm = RAIZ / "ml" / "resultados" / "C_neural_arboles_RMSE.csv"
+        fm = RAIZ / "ml" / "resultados" / "D_familias_RMSE.csv"
+        if not fm.exists():
+            fm = RAIZ / "ml" / "resultados" / "C_neural_arboles_RMSE.csv"
         if fm.exists():
             d["ml_metodos"] = [{k: (float(v) if k != "horizonte_dias" else int(v)) for k, v in r.items()
-                                if k == "horizonte_dias" or k.startswith("RMSE_")} for r in _csv.DictReader(fm.open(encoding="utf-8"))]
+                                if k == "horizonte_dias" or (k.startswith("RMSE_") and not k.endswith("_sobre_6m"))} for r in _csv.DictReader(fm.open(encoding="utf-8"))]
     except Exception as e:
         print("métodos neural y árboles: no se pudo leer la validación", e)
     destino = Path(destino) if destino else RAIZ / "docs" / "data.json"
