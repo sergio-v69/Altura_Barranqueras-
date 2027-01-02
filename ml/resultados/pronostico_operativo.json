@@ -1,70 +1,70 @@
 {
- "emision": "2027-01-01",
- "altura_inicial_m": 8.0,
+ "emision": "2027-01-02",
+ "altura_inicial_m": 8.1,
  "segundos": 35.5,
  "pronostico": [
   {
-   "fecha": "2027-01-02",
-   "horizonte_dias": 1,
-   "H_pronostico_m": 7.979,
-   "H_LGBM_m": 7.983,
-   "H_ecuacion_Lasso_m": 7.974,
-   "banda90_inf_m": 7.889,
-   "banda90_sup_m": 8.072
-  },
-  {
    "fecha": "2027-01-03",
-   "horizonte_dias": 2,
-   "H_pronostico_m": 7.932,
-   "H_LGBM_m": 7.947,
-   "H_ecuacion_Lasso_m": 7.911,
-   "banda90_inf_m": 7.762,
-   "banda90_sup_m": 8.093
+   "horizonte_dias": 1,
+   "H_pronostico_m": 8.077,
+   "H_LGBM_m": 8.062,
+   "H_ecuacion_Lasso_m": 8.095,
+   "banda90_inf_m": 7.975,
+   "banda90_sup_m": 8.19
   },
   {
    "fecha": "2027-01-04",
-   "horizonte_dias": 3,
-   "H_pronostico_m": 7.86,
-   "H_LGBM_m": 7.898,
-   "H_ecuacion_Lasso_m": 7.802,
-   "banda90_inf_m": 7.618,
-   "banda90_sup_m": 7.992
+   "horizonte_dias": 2,
+   "H_pronostico_m": 8.035,
+   "H_LGBM_m": 8.036,
+   "H_ecuacion_Lasso_m": 8.032,
+   "banda90_inf_m": 7.858,
+   "banda90_sup_m": 8.122
   },
   {
    "fecha": "2027-01-05",
-   "horizonte_dias": 4,
-   "H_pronostico_m": 7.726,
-   "H_LGBM_m": 7.74,
-   "H_ecuacion_Lasso_m": 7.709,
-   "banda90_inf_m": 7.457,
-   "banda90_sup_m": 8.016
+   "horizonte_dias": 3,
+   "H_pronostico_m": 7.942,
+   "H_LGBM_m": 7.953,
+   "H_ecuacion_Lasso_m": 7.924,
+   "banda90_inf_m": 7.766,
+   "banda90_sup_m": 7.989
   },
   {
    "fecha": "2027-01-06",
-   "horizonte_dias": 5,
-   "H_pronostico_m": 7.625,
-   "H_LGBM_m": 7.651,
-   "H_ecuacion_Lasso_m": 7.599,
-   "banda90_inf_m": 7.358,
-   "banda90_sup_m": 7.948
+   "horizonte_dias": 4,
+   "H_pronostico_m": 7.818,
+   "H_LGBM_m": 7.83,
+   "H_ecuacion_Lasso_m": 7.804,
+   "banda90_inf_m": 7.626,
+   "banda90_sup_m": 7.998
   },
   {
    "fecha": "2027-01-07",
-   "horizonte_dias": 6,
-   "H_pronostico_m": 7.544,
-   "H_LGBM_m": 7.558,
-   "H_ecuacion_Lasso_m": 7.53,
-   "banda90_inf_m": 7.274,
-   "banda90_sup_m": 7.99
+   "horizonte_dias": 5,
+   "H_pronostico_m": 7.691,
+   "H_LGBM_m": 7.691,
+   "H_ecuacion_Lasso_m": 7.691,
+   "banda90_inf_m": 7.505,
+   "banda90_sup_m": 7.927
   },
   {
    "fecha": "2027-01-08",
+   "horizonte_dias": 6,
+   "H_pronostico_m": 7.588,
+   "H_LGBM_m": 7.556,
+   "H_ecuacion_Lasso_m": 7.62,
+   "banda90_inf_m": 7.493,
+   "banda90_sup_m": 7.972
+  },
+  {
+   "fecha": "2027-01-09",
    "horizonte_dias": 7,
-   "H_pronostico_m": 7.442,
-   "H_LGBM_m": 7.424,
-   "H_ecuacion_Lasso_m": 7.46,
-   "banda90_inf_m": 7.066,
-   "banda90_sup_m": 7.997
+   "H_pronostico_m": 7.534,
+   "H_LGBM_m": 7.484,
+   "H_ecuacion_Lasso_m": 7.586,
+   "banda90_inf_m": 7.228,
+   "banda90_sup_m": 8.041
   }
  ]
 }
