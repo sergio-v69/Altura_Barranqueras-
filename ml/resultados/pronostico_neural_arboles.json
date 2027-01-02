@@ -1,77 +1,77 @@
 {
  "emision": "2027-01-02",
  "altura_inicial_m": 8.1,
- "segundos": 83.7,
+ "segundos": 165.3,
  "pronostico": [
   {
    "fecha": "2027-01-03",
    "horizonte_dias": 1,
-   "H_neural_m": 8.117,
-   "neural_inf_m": 7.994,
-   "neural_sup_m": 8.221,
-   "H_arboles_m": 8.075,
-   "arboles_inf_m": 7.958,
-   "arboles_sup_m": 8.195
+   "H_neural_m": 8.118,
+   "neural_inf_m": 7.996,
+   "neural_sup_m": 8.223,
+   "H_arboles_m": 8.077,
+   "arboles_inf_m": 7.959,
+   "arboles_sup_m": 8.196
   },
   {
    "fecha": "2027-01-04",
    "horizonte_dias": 2,
-   "H_neural_m": 8.094,
-   "neural_inf_m": 7.935,
-   "neural_sup_m": 8.227,
-   "H_arboles_m": 8.026,
-   "arboles_inf_m": 7.861,
-   "arboles_sup_m": 8.177
+   "H_neural_m": 8.107,
+   "neural_inf_m": 7.948,
+   "neural_sup_m": 8.24,
+   "H_arboles_m": 8.023,
+   "arboles_inf_m": 7.859,
+   "arboles_sup_m": 8.174
   },
   {
    "fecha": "2027-01-05",
    "horizonte_dias": 3,
-   "H_neural_m": 7.988,
-   "neural_inf_m": 7.783,
-   "neural_sup_m": 8.166,
-   "H_arboles_m": 7.947,
-   "arboles_inf_m": 7.752,
-   "arboles_sup_m": 8.131
+   "H_neural_m": 8.004,
+   "neural_inf_m": 7.798,
+   "neural_sup_m": 8.181,
+   "H_arboles_m": 7.94,
+   "arboles_inf_m": 7.745,
+   "arboles_sup_m": 8.123
   },
   {
    "fecha": "2027-01-06",
    "horizonte_dias": 4,
-   "H_neural_m": 7.958,
-   "neural_inf_m": 7.659,
-   "neural_sup_m": 8.221,
-   "H_arboles_m": 7.789,
-   "arboles_inf_m": 7.489,
-   "arboles_sup_m": 8.067
+   "H_neural_m": 7.939,
+   "neural_inf_m": 7.639,
+   "neural_sup_m": 8.201,
+   "H_arboles_m": 7.772,
+   "arboles_inf_m": 7.473,
+   "arboles_sup_m": 8.05
   },
   {
    "fecha": "2027-01-07",
    "horizonte_dias": 5,
-   "H_neural_m": 7.967,
-   "neural_inf_m": 7.562,
-   "neural_sup_m": 8.339,
-   "H_arboles_m": 7.662,
-   "arboles_inf_m": 7.253,
-   "arboles_sup_m": 8.04
+   "H_neural_m": 7.907,
+   "neural_inf_m": 7.503,
+   "neural_sup_m": 8.28,
+   "H_arboles_m": 7.619,
+   "arboles_inf_m": 7.211,
+   "arboles_sup_m": 7.997
   },
   {
    "fecha": "2027-01-08",
    "horizonte_dias": 6,
-   "H_neural_m": 7.995,
-   "neural_inf_m": 7.472,
-   "neural_sup_m": 8.458,
-   "H_arboles_m": 7.57,
-   "arboles_inf_m": 7.054,
-   "arboles_sup_m": 8.032
+   "H_neural_m": 8.055,
+   "neural_inf_m": 7.532,
+   "neural_sup_m": 8.518,
+   "H_arboles_m": 7.536,
+   "arboles_inf_m": 7.02,
+   "arboles_sup_m": 7.998
   },
   {
    "fecha": "2027-01-09",
    "horizonte_dias": 7,
-   "H_neural_m": 8.04,
-   "neural_inf_m": 7.418,
-   "neural_sup_m": 8.569,
-   "H_arboles_m": 7.504,
-   "arboles_inf_m": 6.906,
-   "arboles_sup_m": 8.048
+   "H_neural_m": 8.028,
+   "neural_inf_m": 7.406,
+   "neural_sup_m": 8.557,
+   "H_arboles_m": 7.487,
+   "arboles_inf_m": 6.889,
+   "arboles_sup_m": 8.032
   }
  ]
 }
