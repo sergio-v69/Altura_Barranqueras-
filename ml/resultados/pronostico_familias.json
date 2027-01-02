@@ -1,7 +1,7 @@
 {
  "emision": "2027-01-02",
  "altura_inicial_m": 8.1,
- "segundos": 132.7,
+ "segundos": 91.4,
  "modelos": {
   "SVR": [
    {
