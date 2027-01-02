@@ -98,6 +98,14 @@ def main(destino=None):
         d["lluvia_canal16"] = lluvia_canal16()
     except Exception as e:
         print("canal 16: no se pudieron leer las lecturas", e)
+    try:                                                         # validación de los métodos Neural y Árboles
+        import csv as _csv
+        fm = RAIZ / "ml" / "resultados" / "C_neural_arboles_RMSE.csv"
+        if fm.exists():
+            d["ml_metodos"] = [{k: (float(v) if k != "horizonte_dias" else int(v)) for k, v in r.items()
+                                if k == "horizonte_dias" or k.startswith("RMSE_")} for r in _csv.DictReader(fm.open(encoding="utf-8"))]
+    except Exception as e:
+        print("métodos neural y árboles: no se pudo leer la validación", e)
     destino = Path(destino) if destino else RAIZ / "docs" / "data.json"
     destino.parent.mkdir(parents=True, exist_ok=True)
     destino.write_text(json.dumps(d, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")

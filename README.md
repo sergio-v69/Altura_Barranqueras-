@@ -584,3 +584,24 @@ Horarios: además de las corridas completas de las 11:37 y 18:07 y la revisión 
 - Flyer del cierre: los valores medidos (lado Paraná, lado defendido y desnivel) van debajo del gráfico, en un recuadro del color del nivel del Paraná en el puerto Barranqueras: verde normal (< 5,50 m), amarillo vigilancia (5,50–6,00), naranja alerta (6,00–6,50), rojo evacuación (≥ 6,50), con el nombre del nivel.
 - Encabezado del flyer del cierre al estilo de los flyers municipales de recomendaciones: banda verde con esquina inferior redondeada, línea chica «ESTADO DEL CIERRE», título grande «CANAL 16 / AV. ARRIBÁLZAGA» en Montserrat blanca y, a la derecha, la ilustración de la estación de bombeo (`assets_muni/emblema_estacion_bombeo.png`, que genera `logo_estacion_bombeo.py`).
 - Emblema de la estación (dic-2026, a pedido): casa simple al costado del canal, agua celeste en el canal y en el río, bomba (columna, cabezal, motor y descarga) en rojo. Textos: «Av. Lynch Arribálzaga».
+
+### 46. Dos métodos más de aprendizaje automático: Neural y Árboles (ene-2027)
+- `ml/modelos_neural_arboles.py`: pronóstico de la altura en Barranqueras a 1–7 días con las mismas variables que LightGBM (`ml_iter2.features2`: alturas aguas arriba, caudales y sus variaciones, incremento de la ecuación física con caudales medidos). Aprenden el cambio de altura a h días.
+  - **Neural**: ensamble de 5 redes neuronales (perceptrón multicapa de scikit-learn, entradas estandarizadas, parada temprana).
+  - **Árboles**: bosque de árboles de decisión, promedio de Random Forest y Extra Trees (árboles independientes promediados; distinto del boosting de LightGBM).
+  - Hiperparámetros elegidos solo con 2016–2018 (entrenando 2006–2015). Bandas del 90 %: cuantiles 5 y 95 % del error de validación por horizonte.
+- Validación walk-forward 2019–2026 (RMSE en cm; `ml/resultados/C_neural_arboles_RMSE.csv`):
+
+| Días | LightGBM | Neural | Árboles | Promedio de los 3 | Persistencia |
+|---|---|---|---|---|---|
+| 1 | 7 | 7 | 8 | 7 | 15 |
+| 2 | 10 | 10 | 10 | 9 | 26 |
+| 3 | 12 | 13 | 12 | 11 | 33 |
+| 4 | 17 | 18 | 18 | 17 | 39 |
+| 5 | 24 | 25 | 25 | 23 | 42 |
+| 6 | 30 | 31 | 30 | 29 | 45 |
+| 7 | 35 | 36 | 36 | 34 | 48 |
+
+  Los tres rinden parecido; el promedio de los tres es el mejor en todos los horizontes (1–2 cm menos). Por encima de 6 m: a 1 día Árboles 4 cm, LightGBM 5 cm, Neural 8 cm.
+- Operativo: `python ml/modelos_neural_arboles.py --operativo` (≈1–3 min) después de `pronostico_operativo.py`, dentro de `correr_ml()` del servidor (también en GitHub Actions). Escribe `ml/resultados/pronostico_neural_arboles.json`; `datos_api` lo publica como `NN` y `ARB` si se emitió con la última altura. Para revalidar: `--validar` (≈20 min).
+- App: curvas «Neural» y «Árboles» en el gráfico «Próximos días», columnas en la tabla de días y tarjeta «Métodos de aprendizaje automático» con la tabla de errores.

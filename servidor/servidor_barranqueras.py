@@ -59,6 +59,8 @@ CSV_SERIE = DAT / "serie_integrada_diaria_2000_2026.csv"
 DB = DAT / "barranqueras.db"
 ML_SCRIPT = BASE / "ml" / "pronostico_operativo.py"
 ML_JSON = BASE / "ml" / "resultados" / "pronostico_operativo.json"
+ML2_SCRIPT = BASE / "ml" / "modelos_neural_arboles.py"                  # métodos Neural y Árboles
+ML2_JSON = BASE / "ml" / "resultados" / "pronostico_neural_arboles.json"
 PARAM = BASE / "resultados" / "parametros.json"
 INDEX = next((p for p in (BASE / "servidor" / "index.html", AQUI / "index.html") if p.exists()), BASE / "servidor" / "index.html")
 DIAS_API = 400   # 1 año de datos previos para los gráficos + 35 días de arranque
@@ -579,6 +581,15 @@ def correr_ml():
     p.wait()
     if p.returncode != 0:
         log("   machine learning: terminó con error (ver líneas anteriores)"); return "error"
+    if ML2_SCRIPT.exists() and (BASE / "ml" / "resultados" / "C_neural_arboles_resumen.json").exists():
+        p2 = subprocess.Popen([sys.executable, str(ML2_SCRIPT), "--operativo"], cwd=str(BASE / "ml"), stdout=subprocess.PIPE, env=env,
+                              stderr=subprocess.STDOUT, text=True, encoding="utf-8", errors="replace")
+        for linea in p2.stdout:
+            if linea.strip():
+                log("   ML2 " + linea.rstrip())
+        p2.wait()
+        if p2.returncode != 0:
+            log("   métodos neural y árboles: terminó con error (se sigue con LightGBM)")
     return "ok"
 
 
@@ -1282,11 +1293,22 @@ def datos_api(hasta=None):
                        "hi": round(p["banda90_sup_m"], 2)} for p in j["pronostico"]]
         except Exception:
             pass
+    nn, arb = [], []
+    if ML2_JSON.exists():
+        try:
+            j = json.load(open(ML2_JSON, encoding="utf-8"))
+            if j.get("emision") == t0:
+                nn = [{"f": p["fecha"], "m": round(p["H_neural_m"], 2), "lo": round(p["neural_inf_m"], 2), "hi": round(p["neural_sup_m"], 2)}
+                      for p in j["pronostico"]]
+                arb = [{"f": p["fecha"], "m": round(p["H_arboles_m"], 2), "lo": round(p["arboles_inf_m"], 2), "hi": round(p["arboles_sup_m"], 2)}
+                       for p in j["pronostico"]]
+        except Exception:
+            pass
     out = {
         "ok": True, "t0": t0, "D": {"fechas": dias[-n:], "QI": r(QI[-n:], 0), "QG": r(QG[-n:], 0), "QP": r(QP[-n:], 0), "H": r(H[-n:], 2), "QY": r(QY[-n:], 0),
               **{k: r(col(c)[-n:], 0) for k, c in AGUAS_ARRIBA.items()}, "QMAX": qmax},
         "senales": senales, "red": red,
-        "obs_hasta": obs, "ML": ml, "ml_emision": ml_emi, "ml_disponible": ML_SCRIPT.exists(),
+        "obs_hasta": obs, "ML": ml, "ml_emision": ml_emi, "NN": nn, "ARB": arb, "ml_disponible": ML_SCRIPT.exists(),
         "INA": [{"f": x["fecha"], "m": x["medio"], "lo": x["inferior"] if x["inferior"] is not None else x["medio"],
                  "hi": x["superior"] if x["superior"] is not None else x["medio"]} for x in ina if x["medio"] is not None],
         "ina_emision": ina_emi, "actualizado": act["fin"] if act else None, "actualizado_ok": bool(act["ok"]) if act else None,

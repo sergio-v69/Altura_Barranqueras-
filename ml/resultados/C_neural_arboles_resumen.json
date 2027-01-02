@@ -1,0 +1,284 @@
+{
+ "metodo": "Dos métodos más de aprendizaje automático para pronosticar la altura en Barranqueras a 1–7 días:",
+ "horizontes": {
+  "1": {
+   "neural": {
+    "hp": {
+     "hidden_layer_sizes": [
+      32
+     ],
+     "alpha": 0.01
+    },
+    "rmse_2016_2018": 0.0897,
+    "error_p05": -0.1227,
+    "error_p95": 0.1044
+   },
+   "arboles": {
+    "hp": {
+     "min_samples_leaf": 15,
+     "max_features": 0.4
+    },
+    "rmse_2016_2018": 0.0713,
+    "error_p05": -0.1174,
+    "error_p95": 0.1197
+   }
+  },
+  "2": {
+   "neural": {
+    "hp": {
+     "hidden_layer_sizes": [
+      32
+     ],
+     "alpha": 0.01
+    },
+    "rmse_2016_2018": 0.1309,
+    "error_p05": -0.1584,
+    "error_p95": 0.1331
+   },
+   "arboles": {
+    "hp": {
+     "min_samples_leaf": 3,
+     "max_features": 0.7
+    },
+    "rmse_2016_2018": 0.102,
+    "error_p05": -0.1645,
+    "error_p95": 0.1508
+   }
+  },
+  "3": {
+   "neural": {
+    "hp": {
+     "hidden_layer_sizes": [
+      64,
+      32
+     ],
+     "alpha": 0.001
+    },
+    "rmse_2016_2018": 0.1498,
+    "error_p05": -0.2057,
+    "error_p95": 0.1775
+   },
+   "arboles": {
+    "hp": {
+     "min_samples_leaf": 3,
+     "max_features": 0.7
+    },
+    "rmse_2016_2018": 0.1208,
+    "error_p05": -0.195,
+    "error_p95": 0.1831
+   }
+  },
+  "4": {
+   "neural": {
+    "hp": {
+     "hidden_layer_sizes": [
+      64,
+      32
+     ],
+     "alpha": 0.001
+    },
+    "rmse_2016_2018": 0.2072,
+    "error_p05": -0.2996,
+    "error_p95": 0.2628
+   },
+   "arboles": {
+    "hp": {
+     "min_samples_leaf": 3,
+     "max_features": 0.7
+    },
+    "rmse_2016_2018": 0.156,
+    "error_p05": -0.2999,
+    "error_p95": 0.2778
+   }
+  },
+  "5": {
+   "neural": {
+    "hp": {
+     "hidden_layer_sizes": [
+      64,
+      32
+     ],
+     "alpha": 0.001
+    },
+    "rmse_2016_2018": 0.2404,
+    "error_p05": -0.4042,
+    "error_p95": 0.3726
+   },
+   "arboles": {
+    "hp": {
+     "min_samples_leaf": 3,
+     "max_features": 0.7
+    },
+    "rmse_2016_2018": 0.1959,
+    "error_p05": -0.4085,
+    "error_p95": 0.3778
+   }
+  },
+  "6": {
+   "neural": {
+    "hp": {
+     "hidden_layer_sizes": [
+      32
+     ],
+     "alpha": 0.01
+    },
+    "rmse_2016_2018": 0.2927,
+    "error_p05": -0.5228,
+    "error_p95": 0.463
+   },
+   "arboles": {
+    "hp": {
+     "min_samples_leaf": 3,
+     "max_features": 0.7
+    },
+    "rmse_2016_2018": 0.2364,
+    "error_p05": -0.5159,
+    "error_p95": 0.4623
+   }
+  },
+  "7": {
+   "neural": {
+    "hp": {
+     "hidden_layer_sizes": [
+      32
+     ],
+     "alpha": 0.01
+    },
+    "rmse_2016_2018": 0.3302,
+    "error_p05": -0.622,
+    "error_p95": 0.5293
+   },
+   "arboles": {
+    "hp": {
+     "min_samples_leaf": 5,
+     "max_features": 0.5
+    },
+    "rmse_2016_2018": 0.2752,
+    "error_p05": -0.5982,
+    "error_p95": 0.5447
+   }
+  }
+ },
+ "segundos": 1032,
+ "tabla": [
+  {
+   "horizonte_dias": 1,
+   "n": 2808,
+   "RMSE_Neural": 0.0737,
+   "MAE_Neural": 0.052,
+   "RMSE_Arboles": 0.0778,
+   "MAE_Arboles": 0.0544,
+   "RMSE_LightGBM": 0.0733,
+   "MAE_LightGBM": 0.0522,
+   "RMSE_Persistencia": 0.1476,
+   "MAE_Persistencia": 0.1095,
+   "RMSE_Ensamble 3": 0.0711,
+   "MAE_Ensamble 3": 0.0496,
+   "RMSE_Neural_sobre_6m": 0.0814,
+   "RMSE_Arboles_sobre_6m": 0.0373,
+   "RMSE_LightGBM_sobre_6m": 0.0474
+  },
+  {
+   "horizonte_dias": 2,
+   "n": 2805,
+   "RMSE_Neural": 0.096,
+   "MAE_Neural": 0.0678,
+   "RMSE_Arboles": 0.101,
+   "MAE_Arboles": 0.072,
+   "RMSE_LightGBM": 0.0964,
+   "MAE_LightGBM": 0.0691,
+   "RMSE_Persistencia": 0.2547,
+   "MAE_Persistencia": 0.1943,
+   "RMSE_Ensamble 3": 0.0918,
+   "MAE_Ensamble 3": 0.0647,
+   "RMSE_Neural_sobre_6m": 0.1098,
+   "RMSE_Arboles_sobre_6m": 0.0781,
+   "RMSE_LightGBM_sobre_6m": 0.0722
+  },
+  {
+   "horizonte_dias": 3,
+   "n": 2804,
+   "RMSE_Neural": 0.1278,
+   "MAE_Neural": 0.0895,
+   "RMSE_Arboles": 0.1233,
+   "MAE_Arboles": 0.0886,
+   "RMSE_LightGBM": 0.1179,
+   "MAE_LightGBM": 0.0851,
+   "RMSE_Persistencia": 0.3338,
+   "MAE_Persistencia": 0.2557,
+   "RMSE_Ensamble 3": 0.1145,
+   "MAE_Ensamble 3": 0.0817,
+   "RMSE_Neural_sobre_6m": 0.1149,
+   "RMSE_Arboles_sobre_6m": 0.1114,
+   "RMSE_LightGBM_sobre_6m": 0.0997
+  },
+  {
+   "horizonte_dias": 4,
+   "n": 2803,
+   "RMSE_Neural": 0.1787,
+   "MAE_Neural": 0.1335,
+   "RMSE_Arboles": 0.1789,
+   "MAE_Arboles": 0.1335,
+   "RMSE_LightGBM": 0.1744,
+   "MAE_LightGBM": 0.1309,
+   "RMSE_Persistencia": 0.3875,
+   "MAE_Persistencia": 0.2958,
+   "RMSE_Ensamble 3": 0.1681,
+   "MAE_Ensamble 3": 0.1255,
+   "RMSE_Neural_sobre_6m": 0.1472,
+   "RMSE_Arboles_sobre_6m": 0.1646,
+   "RMSE_LightGBM_sobre_6m": 0.161
+  },
+  {
+   "horizonte_dias": 5,
+   "n": 2802,
+   "RMSE_Neural": 0.2452,
+   "MAE_Neural": 0.1883,
+   "RMSE_Arboles": 0.2457,
+   "MAE_Arboles": 0.1861,
+   "RMSE_LightGBM": 0.2383,
+   "MAE_LightGBM": 0.1804,
+   "RMSE_Persistencia": 0.4225,
+   "MAE_Persistencia": 0.3191,
+   "RMSE_Ensamble 3": 0.2324,
+   "MAE_Ensamble 3": 0.1764,
+   "RMSE_Neural_sobre_6m": 0.2525,
+   "RMSE_Arboles_sobre_6m": 0.2483,
+   "RMSE_LightGBM_sobre_6m": 0.2265
+  },
+  {
+   "horizonte_dias": 6,
+   "n": 2801,
+   "RMSE_Neural": 0.3082,
+   "MAE_Neural": 0.2355,
+   "RMSE_Arboles": 0.304,
+   "MAE_Arboles": 0.2323,
+   "RMSE_LightGBM": 0.2971,
+   "MAE_LightGBM": 0.2263,
+   "RMSE_Persistencia": 0.4507,
+   "MAE_Persistencia": 0.3338,
+   "RMSE_Ensamble 3": 0.2913,
+   "MAE_Ensamble 3": 0.2235,
+   "RMSE_Neural_sobre_6m": 0.3969,
+   "RMSE_Arboles_sobre_6m": 0.3323,
+   "RMSE_LightGBM_sobre_6m": 0.3118
+  },
+  {
+   "horizonte_dias": 7,
+   "n": 2800,
+   "RMSE_Neural": 0.3598,
+   "MAE_Neural": 0.2756,
+   "RMSE_Arboles": 0.355,
+   "MAE_Arboles": 0.2708,
+   "RMSE_LightGBM": 0.3518,
+   "MAE_LightGBM": 0.2697,
+   "RMSE_Persistencia": 0.4845,
+   "MAE_Persistencia": 0.3569,
+   "RMSE_Ensamble 3": 0.3438,
+   "MAE_Ensamble 3": 0.2632,
+   "RMSE_Neural_sobre_6m": 0.4203,
+   "RMSE_Arboles_sobre_6m": 0.4262,
+   "RMSE_LightGBM_sobre_6m": 0.3961
+  }
+ ]
+}

@@ -17,7 +17,7 @@
   --bg:#f2f4f1; --panel:#ffffff; --ink:#14211e; --ink2:#55605c; --line:#d9ded9; --grid:#e6e9e5;
   --accent:#16507a; --itaipu:#2a78d6; --iguazu:#eb6834; --paraguay:#1baf7a;
   --warn:#c98500; --crit:#d23c3b; --low:#7a8b86; --ok:#1d7a4e;
-  --band:rgba(42,120,214,.16); --sim:#16507a; --base:#9aa6a2; --m1:#4a3aa7; --mc:#b8336a; --mcband:rgba(184,51,106,.13); --ml:#0a7f3f; --mlband:rgba(10,127,63,.14); --ina:#eb6834; --yac:#4a3aa7; --yband:rgba(74,58,167,.14);
+  --band:rgba(42,120,214,.16); --sim:#16507a; --base:#9aa6a2; --m1:#4a3aa7; --mc:#b8336a; --mcband:rgba(184,51,106,.13); --ml:#0a7f3f; --mlband:rgba(10,127,63,.14); --nn:#8e44ad; --arb:#a0522d; --ina:#eb6834; --yac:#4a3aa7; --yband:rgba(74,58,167,.14);
   --f-body:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
   --f-mono:ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace;
   --tab-h:62px;
@@ -26,12 +26,12 @@
   --bg:#111816; --panel:#18211e; --ink:#e8eeeb; --ink2:#a5b1ac; --line:#2c3833; --grid:#24302b;
   --accent:#7cb6e6; --itaipu:#3987e5; --iguazu:#d95926; --paraguay:#199e70;
   --warn:#e0a128; --crit:#e66767; --low:#8fa09a; --ok:#4cc38a;
-  --band:rgba(57,135,229,.22); --sim:#7cb6e6; --base:#5d6b66; --m1:#9085e9; --mc:#e87ba4; --mcband:rgba(232,123,164,.17); --ml:#3fbf6f; --mlband:rgba(63,191,111,.18); --ina:#f08a4b; --yac:#9085e9; --yband:rgba(144,133,233,.2); color-scheme:dark}}
+  --band:rgba(57,135,229,.22); --sim:#7cb6e6; --base:#5d6b66; --m1:#9085e9; --mc:#e87ba4; --mcband:rgba(232,123,164,.17); --ml:#3fbf6f; --mlband:rgba(63,191,111,.18); --nn:#c39bd3; --arb:#e0a070; --ina:#f08a4b; --yac:#9085e9; --yband:rgba(144,133,233,.2); color-scheme:dark}}
 :root[data-theme="dark"]{
   --bg:#111816; --panel:#18211e; --ink:#e8eeeb; --ink2:#a5b1ac; --line:#2c3833; --grid:#24302b;
   --accent:#7cb6e6; --itaipu:#3987e5; --iguazu:#d95926; --paraguay:#199e70;
   --warn:#e0a128; --crit:#e66767; --low:#8fa09a; --ok:#4cc38a;
-  --band:rgba(57,135,229,.22); --sim:#7cb6e6; --base:#5d6b66; --m1:#9085e9; --mc:#e87ba4; --mcband:rgba(232,123,164,.17); --ml:#3fbf6f; --mlband:rgba(63,191,111,.18); --ina:#f08a4b; --yac:#9085e9; --yband:rgba(144,133,233,.2); color-scheme:dark}
+  --band:rgba(57,135,229,.22); --sim:#7cb6e6; --base:#5d6b66; --m1:#9085e9; --mc:#e87ba4; --mcband:rgba(232,123,164,.17); --ml:#3fbf6f; --mlband:rgba(63,191,111,.18); --nn:#c39bd3; --arb:#e0a070; --ina:#f08a4b; --yac:#9085e9; --yband:rgba(144,133,233,.2); color-scheme:dark}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.4}
 body{padding-bottom:calc(var(--tab-h) + env(safe-area-inset-bottom))}
@@ -281,10 +281,19 @@ nav.tabs button[aria-selected="true"]{color:var(--accent);font-weight:700}
       <div class="tip" id="tipHoy"></div>
       <div class="leg">
         <span><i style="border-color:var(--ink)"></i>Observada</span>
-        <span><i style="border-color:var(--ml);border-top-style:dotted"></i>Machine learning</span>
+        <span><i style="border-color:var(--ml);border-top-style:dotted"></i>ML (LightGBM)</span>
+        <span><i style="border-color:var(--nn);border-top-width:2px"></i>Neural</span>
+        <span><i style="border-color:var(--arb);border-top-width:2px;border-top-style:dashed"></i>Árboles</span>
         <span><i style="border-color:var(--sim);border-top-style:dashed"></i>M5 sin cambios</span>
         <span><i style="border:0;width:9px;height:9px;background:var(--ina);transform:rotate(45deg)"></i>INA oficial</span>
       </div>
+    </div>
+
+    <div class="card" id="cMetodos" hidden>
+      <h2>Métodos de aprendizaje automático</h2>
+      <p class="meta" style="display:block;margin:-2px 0 8px">Tres modelos aprenden de 20 años de datos el cambio de altura en Barranqueras a 1–7 días, con las mismas variables (alturas aguas arriba, caudales de Itaipú, Iguazú, Yacyretá y del Paraguay, y la ecuación física M5/M1b): <b>ML</b> = LightGBM (árboles en serie, boosting); <b>Neural</b> = red neuronal (ensamble de 5 perceptrones multicapa); <b>Árboles</b> = bosque de árboles de decisión (Random Forest + Extra Trees). Error medio (RMSE, cm) en la validación 2019–2026, reentrenando cada año solo con datos anteriores:</p>
+      <div style="overflow-x:auto"><table class="dias" id="tMet"></table></div>
+      <p class="meta" style="display:block;margin:8px 0 0">Más allá de 4–5 días el error crece en todos porque depende de la lluvia que todavía no cayó. La banda de cada método sale de sus errores de validación (90 %).</p>
     </div>
 
     <div class="card">
@@ -499,7 +508,7 @@ H   = 1,371 + 4,516·ln(Q_t/10.000)
 /* ===================== constantes del modelo (generadas desde el simulador) ===================== */
 /*@@CONST@@*/
 const HZ = 30;
-let D, N, t0, cur, ML = [], INA = [], META = {}, PARTE = null;
+let D, N, t0, cur, ML = [], NN = [], ARB = [], INA = [], META = {}, PARTE = null;
 /* ===================== motor de cálculo (idéntico al simulador de escritorio) ===================== */
 /*@@MOTOR@@*/
 
@@ -522,7 +531,7 @@ function aplicar(api){
   N = D.fechas.length; t0 = N-1;
   const iq = api.obs_hasta && api.obs_hasta.QI ? D.fechas.indexOf(api.obs_hasta.QI) : t0;
   cur = {it:D.QI[iq>=0?iq:t0], ig:D.QG[t0], py:D.QP[t0]};
-  ML = (api.ML||[]).filter(p=>p.f>D.fechas[t0]);
+  ML = (api.ML||[]).filter(p=>p.f>D.fechas[t0]); NN = (api.NN||[]).filter(p=>p.f>D.fechas[t0]); ARB = (api.ARB||[]).filter(p=>p.f>D.fechas[t0]);
   INA = (api.INA||[]).filter(p=>p.f>D.fechas[t0]);
   PARTE = api.parte||null;
   META = api;
@@ -796,6 +805,12 @@ function drawRed(){
     filas+=`<tr${b?' style="background:color-mix(in srgb,var(--accent) 8%,transparent)"':''}><td>${b?'<b>'+e.n+'</b>':e.n}${e.rio==='Iguazú'?'<small>Iguazú</small>':''}</td><td class="num">${fmt(e.h)}<small>${dd(e.f)}</small></td><td class="num">${sg(e.d1)}<small style="white-space:nowrap">3 d: ${sg(e.d3)}</small></td><td style="color:${c};font-weight:600;font-size:12.5px">${ico[e.estado]||''} ${e.estado}</td><td class="num">${fmt(e.pico.h)}<small>${dd(e.pico.f)}${e.pico.dias?' (−'+e.pico.dias+' d)':' (hoy)'}</small></td></tr>`});
   $('tblRed').innerHTML='<tr><th>Escala</th><th>Altura</th><th>24 h</th><th>Estado</th><th>Pico</th></tr>'+filas;
 }
+function drawMetodos(){const M=(META&&META.ml_metodos)||[];const c=$('cMetodos');if(!c)return;if(!M.length){c.hidden=true;return}c.hidden=false;
+  const cm=v=>v==null?'–':Math.round(v*100);const best=r=>Math.min(r.RMSE_Neural,r.RMSE_Arboles,r.RMSE_LightGBM);
+  const td=(r,k)=>{const v=r['RMSE_'+k];return `<td class="num"${v===best(r)?' style="font-weight:800;color:var(--ok)"':''}>${cm(v)}</td>`};
+  $('tMet').innerHTML='<tr><th>Días</th><th>ML</th><th>Neural</th><th>Árboles</th><th>Promedio de los 3</th><th>Persistencia</th></tr>'+
+    M.map(r=>`<tr><td>${r.horizonte_dias}</td>${td(r,'LightGBM')}${td(r,'Neural')}${td(r,'Arboles')}<td class="num">${cm(r['RMSE_Ensamble 3'])}</td><td class="num">${cm(r.RMSE_Persistencia)}</td></tr>`).join('')}
+function serieDe(A,f,fut,o){const v=[...Array(fut)].map((_,k)=>{const p=A.find(q=>q.f===addDays(f,k+1));return p?p.m:null});const n=v.findIndex(x=>x==null),L=n<0?fut:n;return L?[{...o,v:v.slice(0,L)}]:[]}
 function renderHoy(){
   rngUI();
   const h=D.H[t0], f=D.fechas[t0];
@@ -804,6 +819,7 @@ function renderHoy(){
   try{drawCanal('chCanal','tblCanal',360)}catch(e){console.error(e)}
   try{drawC16()}catch(e){console.error(e)}
   try{drawRed()}catch(e){console.error(e)}
+  try{drawMetodos()}catch(e){console.error(e)}
   $('hH').innerHTML=`${fmt(h)}<span>m</span>`;
   $('hFecha').textContent=`${dname(f)} ${dl(f)}/${f.slice(0,4)}`+(META.directo===f?' · lectura directa INA':'');
   const [t,c]=estado(h); const pl=$('hPill'); pl.textContent=t; pl.className='pill '+c;
@@ -817,7 +833,8 @@ function renderHoy(){
   const nML=mlv.findIndex(v=>v==null); const mlL=nML<0?fut:nML;
   grafico($('chHoy'),$('tipHoy'),{past:rngPast('main'),fut,
     bandas:[{lo:base.lo,hi:base.hi,c:'--band'}].concat(mlL?[{lo:ML.slice(0,mlL).map(p=>p.lo),hi:ML.slice(0,mlL).map(p=>p.hi),c:'--mlband'}]:[]),
-    series:[{v:base.Hs,c:'--sim',w:1.8,dash:'6 4',n:'M5',pico:1}].concat(mlL?[{v:mlv.slice(0,mlL),c:'--ml',w:2.4,dash:'2 3',n:'ML'}]:[]),
+    series:[{v:base.Hs,c:'--sim',w:1.8,dash:'6 4',n:'M5',pico:1}].concat(mlL?[{v:mlv.slice(0,mlL),c:'--ml',w:2.4,dash:'2 3',n:'ML'}]:[])
+      .concat(serieDe(NN,f,fut,{c:'--nn',w:1.8,n:'Neural'}),serieDe(ARB,f,fut,{c:'--arb',w:1.8,dash:'5 3',n:'Árboles'})),
     puntos:INA.map(p=>({...p,tipo:'ina'}))});
   // altura con los caudales de hoy de Yacyretá (efluente) y del Paraguay en Pto. Pilcomayo, sin cambios
   try{const key=D.fechas[t0]+'|'+D.H[t0]; if(key!==ypKey){ypKey=key;ypInit()}
@@ -832,10 +849,12 @@ function renderHoy(){
   $('kPico').textContent=fmt(pk)+' m'; $('kPicoD').textContent=pk>h+0.03?`${dname(addDays(f,kp+1))} ${dl(addDays(f,kp+1))} · si no cambian los caudales`:'sin subas con los caudales actuales';
   $('kProb').textContent=Math.round(mc.pAny*100)+' %';
   // tabla
-  let tr='<tr><th>Día</th><th>ML</th><th>M5</th><th>INA</th></tr>';
+  const cel=p=>`<td class="num">${p?fmt(p.m)+`<small>${fmt(p.lo)}–${fmt(p.hi)}</small>`:'–'}</td>`;
+  const hayNN=NN.length>0||ARB.length>0;
+  let tr='<tr><th>Día</th><th>ML</th>'+(hayNN?'<th>Neural</th><th>Árboles</th>':'')+'<th>M5</th><th>INA</th></tr>';
   for(let k=1;k<=10;k++){const d=addDays(f,k), p=ML.find(q=>q.f===d), i=INA.find(q=>q.f===d);
     if(!p&&!i&&k>7) continue;
-    tr+=`<tr><td>${dname(d)} ${dl(d)}</td><td class="num">${p?fmt(p.m)+`<small>${fmt(p.lo)}–${fmt(p.hi)}</small>`:'–'}</td><td class="num">${fmt(base.Hs[k-1])}<small>${fmt(base.lo[k-1])}–${fmt(base.hi[k-1])}</small></td><td class="num">${i?fmt(i.m)+`<small>${fmt(i.lo)}–${fmt(i.hi)}</small>`:'–'}</td></tr>`}
+    tr+=`<tr><td>${dname(d)} ${dl(d)}</td>${cel(p)}${hayNN?cel(NN.find(q=>q.f===d))+cel(ARB.find(q=>q.f===d)):''}<td class="num">${fmt(base.Hs[k-1])}<small>${fmt(base.lo[k-1])}–${fmt(base.hi[k-1])}</small></td>${cel(i)}</tr>`}
   $('tDias').innerHTML=tr;
   const o=META.obs_hasta||{};
   $('q3').innerHTML=[['Itaipú','--itaipu',cur.it,o.QI],['Iguazú','--iguazu',cur.ig,o.QG],['Paraguay','--paraguay',cur.py,o.QP]].map(([n,c,v,fo])=>`<div style="border-color:var(${c})"><small>${n}</small><b class="num">${nf.format(Math.round(v))}</b><small>m³/s${fo?' · al '+dl(fo):''}</small></div>`).join('');
